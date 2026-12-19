@@ -51,6 +51,8 @@ int poe_application_dispatch(PoeApplicationState *application, const PoeApplicat
             return 0;
         }
         poe_application_add_recent(application, &item);
+        application->selected_item = item;
+        application->has_selected_item = 1;
         poe_application_set_status(application, "Item parsed and added to Recent Checks. Market provider is not configured.");
         return 1;
     }
@@ -64,11 +66,15 @@ int poe_application_dispatch(PoeApplicationState *application, const PoeApplicat
         return 1;
     case POE_INTENT_OPEN_RECENT_ITEM:
         if (intent->data.recent_index >= application->recent_count) return 0;
+        application->selected_item = application->recent[application->recent_count - intent->data.recent_index - 1].item;
+        application->has_selected_item = 1;
         poe_application_set_status(application, "Selected item from local history.");
         return 1;
     case POE_INTENT_CLEAR_RECENT:
         memset(application->recent, 0, sizeof(application->recent));
+        memset(&application->selected_item, 0, sizeof(application->selected_item));
         application->recent_count = 0;
+        application->has_selected_item = 0;
         poe_application_set_status(application, "Recent checks cleared.");
         return 1;
     case POE_INTENT_UPDATE_SETTINGS:
