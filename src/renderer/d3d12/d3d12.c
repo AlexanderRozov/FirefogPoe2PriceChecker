@@ -2,6 +2,8 @@
 #include "renderer/renderer_internal.h"
 
 #include "platform/windows/window.h"
+#include "ui/price_check_view.h"
+#include <nuklear_d3d12.h>
 
 #include <d3d12.h>
 #include <dxgi1_4.h>
@@ -12,6 +14,9 @@
 
 typedef struct PoeD3D12State {
     HWND hwnd;
+    PoeWindow *window;
+    PoePriceCheckView ui_view;
+    int nuklear_initialized;
     ID3D12Device *device;
     ID3D12CommandQueue *command_queue;
     IDXGISwapChain3 *swap_chain;
@@ -29,7 +34,7 @@ typedef struct PoeD3D12State {
     UINT64 frame_fence_values[POE_D3D12_FRAME_COUNT];
 } PoeD3D12State;
 
-static void poe_d3d12_release_back_buffers(PoeD3D12State *state)
+static int poe_d3d12_handle_window_event(\n    void *user_data,\n    HWND hwnd,\n    UINT message,\n    WPARAM wparam,\n    LPARAM lparam)\n{\n    (void)user_data;\n    return nk_d3d12_handle_event(hwnd, message, wparam, lparam);\n}\n\nstatic void poe_d3d12_input_begin(void *opaque_state)\n{\n    PoeD3D12State *state = (PoeD3D12State *)opaque_state;\n    if (state != NULL && state->ui_view.context != NULL) {\n        nk_input_begin(state->ui_view.context);\n    }\n}\n\nstatic void poe_d3d12_input_end(void *opaque_state)\n{\n    PoeD3D12State *state = (PoeD3D12State *)opaque_state;\n    if (state != NULL && state->ui_view.context != NULL) {\n        nk_input_end(state->ui_view.context);\n    }\n}\n\nstatic void poe_d3d12_release_back_buffers(PoeD3D12State *state)
 {
     UINT index;
 
@@ -121,8 +126,7 @@ static int poe_d3d12_resize(PoeD3D12State *state, UINT width, UINT height)
     }
 
     state->width = width;
-    state->height = height;
-    return poe_d3d12_create_back_buffers(state);
+    state->height = height;\n    if (!poe_d3d12_create_back_buffers(state)) {\n        return 0;\n    }\n    if (state->nuklear_initialized) {\n        nk_d3d12_resize((int)width, (int)height);\n    }\n    return 1;
 }
 
 static void poe_d3d12_destroy(void *opaque_state)
@@ -134,7 +138,7 @@ static void poe_d3d12_destroy(void *opaque_state)
         return;
     }
 
-    if (state->command_queue != NULL && state->fence != NULL && state->fence_event != NULL) {
+    if (state->window != NULL) {\n        poe_window_set_event_handler(state->window, NULL, NULL);\n    }\n\n    if (state->nuklear_initialized) {\n        nk_d3d12_shutdown();\n        state->nuklear_initialized = 0;\n    }\n\n    if (state->command_queue != NULL && state->fence != NULL && state->fence_event != NULL) {
         (void)poe_d3d12_wait_idle(state);
     }
 
