@@ -3,6 +3,7 @@
 #include <string.h>
 #include <wchar.h>
 #include <nuklear.h>
+#include <shellapi.h>
 
 static void poe_window_clipboard_copy(nk_handle user_data, const char *text, int length)
 {
@@ -96,6 +97,60 @@ void poe_window_configure_clipboard(struct nk_context *context)
 }
 
 #define POE_WINDOW_CLASS_NAME L"FirefogPoe2PriceCheckerWindow"
+#define POE_TRAY_ICON_ID 1
+#define POE_TRAY_MENU_OPEN 1001
+#define POE_TRAY_MENU_SETTINGS 1002
+#define POE_TRAY_MENU_EXIT 1003
+
+static int poe_window_add_tray_icon(PoeWindow *window)
+{
+    NOTIFYICONDATAW icon_data;
+    if (window == NULL || window->hwnd == NULL) return 0;
+    memset(&icon_data, 0, sizeof(icon_data));
+    icon_data.cbSize = sizeof(icon_data);
+    icon_data.hWnd = window->hwnd;
+    icon_data.uID = POE_TRAY_ICON_ID;
+    icon_data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
+    icon_data.uCallbackMessage = POE_WINDOW_MESSAGE_TRAY;
+    icon_data.hIcon = LoadIconW(NULL, IDI_APPLICATION);
+    (void)wcscpy_s(icon_data.szTip, sizeof(icon_data.szTip) / sizeof(icon_data.szTip[0]),
+        L"Firefog PoE2 Price Checker");
+    if (!Shell_NotifyIconW(NIM_ADD, &icon_data)) return 0;
+    icon_data.uVersion = NOTIFYICON_VERSION_4;
+    (void)Shell_NotifyIconW(NIM_SETVERSION, &icon_data);
+    window->tray_added = 1;
+    return 1;
+}
+
+static void poe_window_remove_tray_icon(PoeWindow *window)
+{
+    NOTIFYICONDATAW icon_data;
+    if (window == NULL || !window->tray_added || window->hwnd == NULL) return;
+    memset(&icon_data, 0, sizeof(icon_data));
+    icon_data.cbSize = sizeof(icon_data);
+    icon_data.hWnd = window->hwnd;
+    icon_data.uID = POE_TRAY_ICON_ID;
+    (void)Shell_NotifyIconW(NIM_DELETE, &icon_data);
+    window->tray_added = 0;
+}
+
+static void poe_window_show_tray_menu(PoeWindow *window)
+{
+    HMENU menu;
+    POINT cursor;
+    if (window == NULL || window->hwnd == NULL) return;
+    menu = CreatePopupMenu();
+    if (menu == NULL) return;
+    (void)AppendMenuW(menu, MF_STRING, POE_TRAY_MENU_OPEN, L"Open");
+    (void)AppendMenuW(menu, MF_STRING, POE_TRAY_MENU_SETTINGS, L"Settings");
+    (void)AppendMenuW(menu, MF_SEPARATOR, 0, NULL);
+    (void)AppendMenuW(menu, MF_STRING, POE_TRAY_MENU_EXIT, L"Exit");
+    GetCursorPos(&cursor);
+    SetForegroundWindow(window->hwnd);
+    (void)TrackPopupMenu(menu, TPM_RIGHTBUTTON | TPM_BOTTOMALIGN | TPM_LEFTALIGN,
+        cursor.x, cursor.y, 0, window->hwnd, NULL);
+    DestroyMenu(menu);
+}
 
 static LRESULT CALLBACK poe_window_proc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam)
 {
@@ -108,6 +163,39 @@ static LRESULT CALLBACK poe_window_proc(HWND hwnd, UINT message, WPARAM wparam, 
     if (window == NULL) return DefWindowProcW(hwnd, message, wparam, lparam);
 
     switch (message) {
+    case POE_WINDOW_MESSAGE_TRAY:
+        if (lparam == WM_LBUTTONUP || lparam == WM_LBUTTONDBLCLK) {
+            poe_window_show(window);
+            return 0;
+        }
+        if (lparam == WM_RBUTTONUP || lparam == WM_CONTEXTMENU) {
+            poe_window_show_tray_menu(window);
+            return 0;
+        }
+        break;
+    case WM_COMMAND:
+        switch (LOWORD(wparam)) {
+        case POE_TRAY_MENU_OPEN:
+            poe_window_show(window);
+            return 0;
+        case POE_TRAY_MENU_SETTINGS:
+            poe_window_show(window);
+            PostMessageW(hwnd, POE_WINDOW_MESSAGE_OPEN_SETTINGS, 0, 0);
+            return 0;
+        case POE_TRAY_MENU_EXIT:
+            window->closing = 1;
+            DestroyWindow(hwnd);
+            return 0;
+        default:
+            break;
+        }
+        break;
+    case WM_SIZE:
+        if (wparam == SIZE_MINIMIZED && window->minimize_to_tray) {
+            ShowWindow(hwnd, SW_HIDE);
+            return 0;
+        }
+        break;
     case WM_GETMINMAXINFO: {
         MINMAXINFO *size_info = (MINMAXINFO *)lparam;
         UINT dpi = window->dpi != 0 ? window->dpi : 96;
@@ -124,10 +212,15 @@ static LRESULT CALLBACK poe_window_proc(HWND hwnd, UINT message, WPARAM wparam, 
         break;
     }
     case WM_CLOSE:
+        if (window->close_to_tray) {
+            ShowWindow(hwnd, SW_HIDE);
+            return 0;
+        }
         window->closing = 1;
         DestroyWindow(hwnd);
         return 0;
     case WM_DESTROY:
+        poe_window_remove_tray_icon(window);
         window->hwnd = NULL;
         PostQuitMessage(0);
         return 0;
@@ -153,14 +246,16 @@ static LRESULT CALLBACK poe_window_proc(HWND hwnd, UINT message, WPARAM wparam, 
     return DefWindowProcW(hwnd, message, wparam, lparam);
 }
 
-int poe_window_create(PoeWindow *window, const wchar_t *title)
+int poe_window_create(PoeWindow *window, const wchar_t *title, const PoeAppConfig *config)
 {
     WNDCLASSEXW window_class;
     HINSTANCE instance;
     RECT rect = { 0, 0, 1100, 720 };
     UINT dpi = 96;
-    if (window == NULL || title == NULL) return 0;
+    if (window == NULL || title == NULL || config == NULL || !poe_config_is_valid(config)) return 0;
     memset(window, 0, sizeof(*window));
+    window->minimize_to_tray = config->minimize_to_tray;
+    window->close_to_tray = config->close_to_tray;
 
     (void)SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     instance = GetModuleHandleW(NULL);
@@ -181,8 +276,18 @@ int poe_window_create(PoeWindow *window, const wchar_t *title)
         NULL, NULL, instance, window);
     if (window->hwnd == NULL) return 0;
     window->dpi = GetDpiForWindow(window->hwnd);
-    ShowWindow(window->hwnd, SW_SHOW);
-    UpdateWindow(window->hwnd);
+    if (!poe_window_add_tray_icon(window)) {
+        DestroyWindow(window->hwnd);
+        window->hwnd = NULL;
+        return 0;
+    }
+    poe_window_apply_settings(window, config);
+    if (config->start_minimized) {
+        ShowWindow(window->hwnd, SW_HIDE);
+    } else {
+        ShowWindow(window->hwnd, SW_SHOW);
+        UpdateWindow(window->hwnd);
+    }
     return 1;
 }
 
@@ -210,6 +315,29 @@ void poe_window_set_event_handler(PoeWindow *window, PoeWindowEventHandler handl
     if (window == NULL) return;
     window->event_handler = handler;
     window->event_handler_data = user_data;
+}
+
+void poe_window_show(PoeWindow *window)
+{
+    if (window == NULL || window->hwnd == NULL) return;
+    ShowWindow(window->hwnd, IsIconic(window->hwnd) ? SW_RESTORE : SW_SHOW);
+    SetForegroundWindow(window->hwnd);
+}
+
+void poe_window_hide(PoeWindow *window)
+{
+    if (window != NULL && window->hwnd != NULL) ShowWindow(window->hwnd, SW_HIDE);
+}
+
+void poe_window_apply_settings(PoeWindow *window, const PoeAppConfig *config)
+{
+    if (window == NULL || window->hwnd == NULL || config == NULL) return;
+    window->minimize_to_tray = config->minimize_to_tray;
+    window->close_to_tray = config->close_to_tray;
+    window->always_on_top = config->always_on_top;
+    SetWindowPos(window->hwnd,
+        config->always_on_top ? HWND_TOPMOST : HWND_NOTOPMOST,
+        0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 }
 
 float poe_window_get_scale(const PoeWindow *window)
