@@ -154,7 +154,8 @@ nk_d3d12_render(ID3D12GraphicsCommandList *command_list, enum nk_anti_aliasing A
     D3D12_VERTEX_BUFFER_VIEW vertex_buffer_view;
     D3D12_INDEX_BUFFER_VIEW index_buffer_view;
     unsigned char* ptr_data;
-    D3D12_RANGE map_range;
+    D3D12_RANGE read_range;
+    D3D12_RANGE written_range;
     D3D12_RESOURCE_BARRIER resource_barriers[3];
 
     /* Activate D3D12 pipeline state and config root signature */
@@ -176,9 +177,11 @@ nk_d3d12_render(ID3D12GraphicsCommandList *command_list, enum nk_anti_aliasing A
     ID3D12GraphicsCommandList_RSSetViewports(command_list, 1, &d3d12.viewport);
 
     /* Map upload buffer to cpu accessible pointer */
-    map_range.Begin = sizeof(float) * 4 * 4;
-    map_range.End = map_range.Begin + d3d12.max_vertex_buffer + d3d12.max_index_buffer;
-    hr = ID3D12Resource_Map(d3d12.upload_buffer[frame_index], 0, &map_range, &ptr_data);
+    read_range.Begin = 0;
+    read_range.End = 0;
+    written_range.Begin = sizeof(float) * 4 * 4;
+    written_range.End = written_range.Begin + d3d12.max_vertex_buffer + d3d12.max_index_buffer;
+    hr = ID3D12Resource_Map(d3d12.upload_buffer[frame_index], 0, &read_range, &ptr_data);
     NK_ASSERT(SUCCEEDED(hr));
     if (FAILED(hr)) {
         nk_clear(&d3d12.ctx);
@@ -213,7 +216,7 @@ nk_d3d12_render(ID3D12GraphicsCommandList *command_list, enum nk_anti_aliasing A
     {
         nk_flags convert_result = nk_convert(&d3d12.ctx, &d3d12.cmds, &vbuf, &ibuf, &config);
         if (convert_result != NK_CONVERT_SUCCESS) {
-            ID3D12Resource_Unmap(d3d12.upload_buffer[frame_index], 0, &map_range);
+            ID3D12Resource_Unmap(d3d12.upload_buffer[frame_index], 0, &written_range);
             nk_clear(&d3d12.ctx);
             nk_buffer_clear(&d3d12.cmds);
             return;
@@ -222,7 +225,7 @@ nk_d3d12_render(ID3D12GraphicsCommandList *command_list, enum nk_anti_aliasing A
     }
 
     /* Close mapping range */
-    ID3D12Resource_Unmap(d3d12.upload_buffer[frame_index], 0, &map_range);
+    ID3D12Resource_Unmap(d3d12.upload_buffer[frame_index], 0, &written_range);
 
     /* Issue GPU resource change for copying */
     resource_barriers[0].Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
@@ -337,7 +340,7 @@ nk_d3d12_resize(int width, int height)
     /* Map area to cpu accassible pointer (from upload buffer) */
     for (frame_index = 0; frame_index < 2; ++frame_index) {
         if (d3d12.upload_buffer[frame_index] != NULL &&
-            SUCCEEDED(ID3D12Resource_Map(d3d12.upload_buffer[frame_index], 0, &map_range, &ptr_data))) {
+            SUCCEEDED(ID3D12Resource_Map(d3d12.upload_buffer[frame_index], 0, &read_range, &ptr_data))) {
             nk_d3d12_get_projection_matrix(width, height, (float*)ptr_data);
             ID3D12Resource_Unmap(d3d12.upload_buffer[frame_index], 0, &map_range);
         }
@@ -894,6 +897,8 @@ nk_d3d12_font_stash_end(ID3D12GraphicsCommandList *command_list)
     D3D12_CPU_DESCRIPTOR_HANDLE srv_handle;
     const void *image;
     void* ptr_data;
+    D3D12_RANGE read_range;
+    D3D12_RANGE written_range;
     int w, h;
     int row;
     UINT row_pitch;
@@ -943,14 +948,19 @@ nk_d3d12_font_stash_end(ID3D12GraphicsCommandList *command_list)
     }
 
     /* Copy image data to upload buffer */
-    hr = ID3D12Resource_Map(d3d12.font_upload_buffer, 0, NULL, &ptr_data);
+    read_range.Begin = 0;
+    read_range.End = 0;
+    written_range.Begin = 0;
+    written_range.End = (SIZE_T)row_pitch * (SIZE_T)h;
+    hr = ID3D12Resource_Map(d3d12.font_upload_buffer, 0, &read_range, &ptr_data);
     NK_ASSERT(SUCCEEDED(hr));
+    if (FAILED(hr)) return;
     for (row = 0; row < h; ++row) {
         memcpy((unsigned char *)ptr_data + (size_t)row * row_pitch,
             (const unsigned char *)image + (size_t)row * (size_t)w * 4u,
             (size_t)w * 4u);
     }
-    ID3D12Resource_Unmap(d3d12.font_upload_buffer, 0, NULL);
+    ID3D12Resource_Unmap(d3d12.font_upload_buffer, 0, &written_range);
 
     /* Execute copy operation */
     cpy_src.pResource = d3d12.font_upload_buffer;
