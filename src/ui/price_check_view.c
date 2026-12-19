@@ -366,7 +366,15 @@ void poe_price_check_view_init(PoePriceCheckView *view, struct nk_context *conte
     view->scale = 1.0f;
     view->search_rarity = POE_ITEM_RARITY_UNKNOWN;
     (void)snprintf(view->status_text, sizeof(view->status_text), "Ready. Paste an item description to begin.");
-    if (context != NULL) poe_ui_apply_theme(context, view->theme);
+    if (context != NULL) {
+        poe_ui_apply_theme(context, view->theme);
+        view->base_window_padding = context->style.window.padding;
+        view->base_window_spacing = context->style.window.spacing;
+        view->base_button_padding = context->style.button.padding;
+        view->base_edit_padding = context->style.edit.padding;
+        view->base_combo_padding = context->style.combo.button_padding;
+        view->base_property_padding = context->style.property.padding;
+    }
 }
 
 void poe_price_check_view_set_application(PoePriceCheckView *view, PoeApplicationState *application)
@@ -387,6 +395,21 @@ void poe_price_check_view_set_scale(PoePriceCheckView *view, float scale)
 {
     if (view == NULL || scale < 0.5f || scale > 6.0f) return;
     view->scale = scale;
+    if (view->context != NULL) {
+        float factor = scale;
+        view->context->style.window.padding = nk_vec2(
+            view->base_window_padding.x * factor, view->base_window_padding.y * factor);
+        view->context->style.window.spacing = nk_vec2(
+            view->base_window_spacing.x * factor, view->base_window_spacing.y * factor);
+        view->context->style.button.padding = nk_vec2(
+            view->base_button_padding.x * factor, view->base_button_padding.y * factor);
+        view->context->style.edit.padding = nk_vec2(
+            view->base_edit_padding.x * factor, view->base_edit_padding.y * factor);
+        view->context->style.combo.button_padding = nk_vec2(
+            view->base_combo_padding.x * factor, view->base_combo_padding.y * factor);
+        view->context->style.property.padding = nk_vec2(
+            view->base_property_padding.x * factor, view->base_property_padding.y * factor);
+    }
 }
 
 void poe_price_check_view_set_paste_callback(PoePriceCheckView *view,
