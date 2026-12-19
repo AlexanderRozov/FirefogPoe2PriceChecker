@@ -148,9 +148,13 @@ static void poe_ui_build_price_page(PoePriceCheckView *view)
             char line[256];
             (void)snprintf(line, sizeof(line), "%s", parsed.name);
             nk_label(context, line, NK_TEXT_LEFT);
-            (void)snprintf(line, sizeof(line), "%s  |  %s%s",
-                parsed.base_type, poe_item_rarity_name(parsed.rarity),
-                parsed.has_item_level ? "  |  item level available" : "");
+            if (parsed.has_item_level) {
+                (void)snprintf(line, sizeof(line), "%s  |  %s  |  Item Level %d",
+                    parsed.base_type, poe_item_rarity_name(parsed.rarity), parsed.item_level);
+            } else {
+                (void)snprintf(line, sizeof(line), "%s  |  %s",
+                    parsed.base_type, poe_item_rarity_name(parsed.rarity));
+            }
             nk_label_colored(context, line, NK_TEXT_LEFT, POE_COLOR_SECONDARY);
         } else {
             nk_label_colored(context, "The parsed item preview will appear here.", NK_TEXT_LEFT, POE_COLOR_MUTED);
@@ -232,6 +236,12 @@ static void poe_ui_build_search_page(PoePriceCheckView *view)
         }
         if (matches == 0) nk_label_colored(context, "No matching items in local history.", NK_TEXT_LEFT, POE_COLOR_MUTED);
         nk_group_end(context);
+    }
+    {
+        char result_summary[80];
+        (void)snprintf(result_summary, sizeof(result_summary), "%zu local match(es)", matches);
+        nk_layout_row_dynamic(context, poe_ui_px(view, 22.0f), 1);
+        nk_label_colored(context, result_summary, NK_TEXT_LEFT, POE_COLOR_MUTED);
     }
 }
 
