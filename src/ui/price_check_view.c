@@ -670,6 +670,15 @@ void poe_price_check_view_set_hotkey_capture_callback(PoePriceCheckView *view,
     view->hotkey_capture_user_data = user_data;
 }
 
+void poe_price_check_view_cancel_hotkey_capture(PoePriceCheckView *view)
+{
+    if (view == NULL || view->hotkey_capture_action < 0) return;
+    view->hotkey_capture_action = -1;
+    if (view->hotkey_capture_callback != NULL)
+        view->hotkey_capture_callback(view->hotkey_capture_user_data, 0);
+    (void)snprintf(view->status_text, sizeof(view->status_text), "Shortcut capture cancelled.");
+}
+
 int poe_price_check_view_capture_hotkey(PoePriceCheckView *view, unsigned int virtual_key, unsigned int modifiers)
 {
     PoeApplicationIntent intent;
@@ -678,10 +687,7 @@ int poe_price_check_view_capture_hotkey(PoePriceCheckView *view, unsigned int vi
     if (view == NULL || view->hotkey_capture_action < 0 ||
         view->hotkey_capture_action >= POE_HOTKEY_ACTION_COUNT) return 0;
     if (virtual_key == 0x1B) {
-        view->hotkey_capture_action = -1;
-        if (view->hotkey_capture_callback != NULL)
-            view->hotkey_capture_callback(view->hotkey_capture_user_data, 0);
-        (void)snprintf(view->status_text, sizeof(view->status_text), "Shortcut capture cancelled.");
+        poe_price_check_view_cancel_hotkey_capture(view);
         return 1;
     }
     if (virtual_key == 0x10 || virtual_key == 0x11 || virtual_key == 0x12 ||
