@@ -144,7 +144,7 @@ static void poe_price_check_build_price_page(PoePriceCheckView *view)
     nk_layout_row_dynamic(context, 24.0f, 1);
     nk_label(context, "ITEM DESCRIPTION", NK_TEXT_LEFT);
 
-    nk_layout_row_dynamic(context, 180.0f, 1);
+    nk_layout_row_dynamic(context, 160.0f, 1);
     (void)nk_edit_string_zero_terminated(
         context,
         NK_EDIT_BOX | NK_EDIT_MULTILINE,
