@@ -473,6 +473,9 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
                 NK_TEXT_LEFT, nk_rgb(230, 90, 80));
         }
         nk_layout_row_dynamic(context, poe_ui_px(view, 32.0f), 1);
+        nk_layout_row_dynamic(context, poe_ui_px(view, 26.0f), 1);
+        nk_label_colored(context, view->status_text, NK_TEXT_LEFT, poe_ui_secondary_color(view));
+        nk_layout_row_dynamic(context, poe_ui_px(view, 32.0f), 1);
         nk_label_colored(context,
             "Windows may reject a shortcut already registered by another application. Registration errors appear in the status line.",
             NK_TEXT_LEFT, poe_ui_muted_color(view));
