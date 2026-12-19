@@ -95,7 +95,15 @@ target_link_libraries(poe_price_checker PRIVATE poe_core poe_application poe_pla
 
 if(POE_BUILD_TESTS)
     enable_testing()
-    add_executable(poe_core_tests tests/config_tests.c)
+
+    add_executable(poe_core_tests
+        tests/config_tests.c
+        tests/item_tests.c
+    )
     target_link_libraries(poe_core_tests PRIVATE poe_core)
     add_test(NAME poe_core_tests COMMAND poe_core_tests)
+
+    add_executable(poe_application_tests tests/application_tests.c)
+    target_link_libraries(poe_application_tests PRIVATE poe_application)
+    add_test(NAME poe_application_tests COMMAND poe_application_tests)
 endif()
