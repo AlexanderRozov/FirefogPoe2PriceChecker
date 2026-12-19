@@ -25,16 +25,22 @@ static const char *poe_app_get_history_item(void *user_data, size_t index)
 
 static int poe_app_config_equal(const PoeAppConfig *left, const PoeAppConfig *right)
 {
-    return left->backend == right->backend &&
-        left->language == right->language &&
-        left->theme == right->theme &&
-        left->ui_scale == right->ui_scale &&
-        left->start_minimized == right->start_minimized &&
-        left->minimize_to_tray == right->minimize_to_tray &&
-        left->close_to_tray == right->close_to_tray &&
-        left->always_on_top == right->always_on_top &&
-        left->confirm_clear_history == right->confirm_clear_history &&
-        memcmp(left->hotkeys, right->hotkeys, sizeof(left->hotkeys)) == 0;
+    unsigned int index;
+    if (left->backend != right->backend ||
+        left->language != right->language ||
+        left->theme != right->theme ||
+        left->ui_scale != right->ui_scale ||
+        left->start_minimized != right->start_minimized ||
+        left->minimize_to_tray != right->minimize_to_tray ||
+        left->close_to_tray != right->close_to_tray ||
+        left->always_on_top != right->always_on_top ||
+        left->confirm_clear_history != right->confirm_clear_history) return 0;
+    for (index = 0; index < POE_HOTKEY_ACTION_COUNT; ++index) {
+        if (left->hotkeys[index].virtual_key != right->hotkeys[index].virtual_key ||
+            left->hotkeys[index].modifiers != right->hotkeys[index].modifiers ||
+            left->hotkeys[index].enabled != right->hotkeys[index].enabled) return 0;
+    }
+    return 1;
 }
 
 static int poe_app_run(void)
