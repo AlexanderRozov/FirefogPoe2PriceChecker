@@ -1,5 +1,8 @@
 #include "core/config.h"
 
+#include <string.h>
+#include <stdio.h>
+
 static int poe_config_is_boolean(int value)
 {
     return value == 0 || value == 1;
@@ -11,6 +14,7 @@ void poe_config_defaults(PoeAppConfig *config)
     config->backend = POE_BACKEND_AUTO;
     config->language = POE_LANGUAGE_SYSTEM;
     config->theme = POE_THEME_DARK;
+    (void)snprintf(config->selected_league_id, sizeof(config->selected_league_id), "Standard");
     config->ui_scale = 1.0f;
     config->start_minimized = 0;
     config->minimize_to_tray = 1;
@@ -58,6 +62,8 @@ int poe_config_is_valid(const PoeAppConfig *config)
     if (config->backend < POE_BACKEND_AUTO || config->backend > POE_BACKEND_VULKAN) return 0;
     if (config->language < POE_LANGUAGE_SYSTEM || config->language > POE_LANGUAGE_RUSSIAN) return 0;
     if (config->theme < POE_THEME_DARK || config->theme > POE_THEME_LIGHT) return 0;
+    if (config->selected_league_id[0] == '\0' ||
+        memchr(config->selected_league_id, '\0', sizeof(config->selected_league_id)) == NULL) return 0;
     if (!(config->ui_scale >= 0.75f && config->ui_scale <= 1.50f)) return 0;
     if (!(config->overlay_opacity >= 0.25f && config->overlay_opacity <= 1.0f)) return 0;
     if (config->overlay_x < -10000 || config->overlay_x > 10000 ||
