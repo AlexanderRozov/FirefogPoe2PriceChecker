@@ -7,7 +7,7 @@ Windows 10/11 x64, C17. CMake is the sole build system; Visual Studio and CLion 
 - Core: domain model, configuration, parsing and localization. No dependency on Win32 or graphics APIs.
 - Application: use cases and orchestration.
 - Platform/Win32: window lifecycle, message dispatch and operating-system integration.
-- UI: price-check view and user interaction. The current first screen uses native Win32 child controls as a functional shell; the intended shared UI toolkit is Nuklear.
+- UI: renderer-independent Nuklear view state, page layout and user interaction. It has no dependency on Win32 or graphics APIs.
 - Renderer: backend-neutral API with DX12 and Vulkan implementations.
 
 The UI must not call renderer APIs, game APIs or trade endpoints directly. UI actions should be translated into application intents as the application layer is introduced. Platform-specific input and window events stay in the Win32 adapter. The public renderer header forward-declares the window type; the renderer implementation consumes the Win32 definition privately. The renderer target therefore does not expose or link the platform target as part of its public contract.
@@ -36,7 +36,7 @@ The initial Price Check view provides:
 - Check Price action with explicit empty-input handling.
 - Status and estimate placeholders that do not fabricate a price while no pricing provider is connected.
 
-The current Check Price action is deliberately a UI stub. It rejects empty and whitespace-only input, but does not call the Path of Exile trade API and does not claim to estimate an item's value. Item text is limited to 65,535 UTF-16 code units.
+The current Check Price action is deliberately a UI stub. It rejects empty and whitespace-only input, but does not call the Path of Exile trade API and does not claim to estimate an item's value. Item text is stored in an 8,192-byte UTF-8 buffer (up to 8,191 bytes plus the terminator).
 
 ## Platform and compliance boundaries
 
