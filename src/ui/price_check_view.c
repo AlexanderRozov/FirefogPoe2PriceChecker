@@ -1,6 +1,5 @@
 #include "ui/price_check_view.h"
 
-#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 
