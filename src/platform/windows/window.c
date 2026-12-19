@@ -9,7 +9,8 @@
 static void poe_window_release_brushes(PoeWindow *window)
 {
     if (window->background_brush != NULL) {
-        poe_window_release_brushes(window);
+        DeleteObject(window->background_brush);
+        window->background_brush = NULL;
     }
     if (window->input_brush != NULL) {
         DeleteObject(window->input_brush);
@@ -174,8 +175,7 @@ int poe_window_create(PoeWindow *window, const wchar_t *title)
         window);
 
     if (window->hwnd == NULL) {
-        DeleteObject(window->background_brush);
-        window->background_brush = NULL;
+        poe_window_release_brushes(window);
         return 0;
     }
 
