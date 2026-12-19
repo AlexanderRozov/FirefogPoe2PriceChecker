@@ -23,6 +23,7 @@ int main(void)
     config.close_to_tray = -1;
     if (poe_config_is_valid(&config)) return 12;
 
+    poe_config_defaults(&config);
     config.backend = (PoeRendererBackend)99;
     if (poe_config_is_valid(&config)) return 13;
 
