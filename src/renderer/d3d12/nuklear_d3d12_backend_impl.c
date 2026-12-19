@@ -618,7 +618,11 @@ nk_d3d12_init(ID3D12Device *device, int width, int height, unsigned int max_vert
     d3d12.font_upload_buffer = NULL;
 
     /* Init nuklear context */
-    nk_init_default(&d3d12.ctx, 0);
+    if (!nk_init_default(&d3d12.ctx, 0)) {
+        ID3D12Device_Release(d3d12.device);
+        memset(&d3d12, 0, sizeof(d3d12));
+        return NULL;
+    }
     d3d12.ctx.clip.copy = nk_d3d12_clipboard_copy;
     d3d12.ctx.clip.paste = nk_d3d12_clipboard_paste;
     d3d12.ctx.clip.userdata = nk_handle_ptr(0);
