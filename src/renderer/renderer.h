@@ -11,6 +11,8 @@ int poe_renderer_create(
     PoeRendererBackend backend,
     PoeWindow *window);
 
+void poe_renderer_input_begin(PoeRenderer *renderer);
+void poe_renderer_input_end(PoeRenderer *renderer);
 int poe_renderer_present(PoeRenderer *renderer);
 void poe_renderer_destroy(PoeRenderer *renderer);
 
