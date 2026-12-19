@@ -23,6 +23,9 @@ void poe_config_defaults(PoeAppConfig *config)
     config->hotkeys[POE_HOTKEY_OPEN_SETTINGS].virtual_key = 'S';
     config->hotkeys[POE_HOTKEY_OPEN_SETTINGS].modifiers = POE_HOTKEY_MOD_CONTROL | POE_HOTKEY_MOD_SHIFT;
     config->hotkeys[POE_HOTKEY_OPEN_SETTINGS].enabled = 1;
+    config->hotkeys[POE_HOTKEY_TOGGLE_OVERLAY].virtual_key = 'O';
+    config->hotkeys[POE_HOTKEY_TOGGLE_OVERLAY].modifiers = POE_HOTKEY_MOD_CONTROL | POE_HOTKEY_MOD_SHIFT;
+    config->hotkeys[POE_HOTKEY_TOGGLE_OVERLAY].enabled = 1;
     config->overlay_enabled = 0;
     config->overlay_x = 24;
     config->overlay_y = 24;
