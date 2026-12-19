@@ -534,6 +534,7 @@ int poe_d3d12_create(PoeRenderer *renderer, PoeWindow *window)
 
     renderer->state = state;
     renderer->ui_context = state->ui_view.context;
+    renderer->ui_view = &state->ui_view;
     renderer->destroy = poe_d3d12_destroy;
     renderer->input_begin = poe_d3d12_input_begin;
     renderer->input_end = poe_d3d12_input_end;
