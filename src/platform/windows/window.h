@@ -2,6 +2,7 @@
 #define POE_WINDOW_H
 
 #include <windows.h>
+#include <stddef.h>
 
 typedef int (*PoeWindowEventHandler)(
     void *user_data,
@@ -13,6 +14,7 @@ typedef int (*PoeWindowEventHandler)(
 struct nk_context;
 
 void poe_window_configure_clipboard(struct nk_context *context);
+int poe_window_read_clipboard_utf8(void *user_data, char *destination, size_t capacity);
 
 typedef struct PoeWindow {
     HWND hwnd;
