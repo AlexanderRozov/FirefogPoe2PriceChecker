@@ -88,7 +88,7 @@ static void poe_d3d12_update_dpi_font(PoeD3D12State *state)
     UINT dpi;
     UINT font_index;
     float scale;
-    static const UINT thresholds[] = { 84, 108, 132, 156, 180, 216, 264, 312, 360 };
+    static const UINT thresholds[] = { 108, 132, 156, 180, 204, 228, 252, 276, 300 };
 
     if (state == NULL || state->ui_view.context == NULL) return;
     dpi = GetDpiForWindow(state->hwnd);
@@ -557,7 +557,7 @@ int poe_d3d12_create(PoeRenderer *renderer, PoeWindow *window)
 
         nk_d3d12_font_stash_begin(&font_atlas);
         if (font_atlas != NULL) {
-            static const float font_sizes[10] = { 12.0f, 16.0f, 20.0f, 24.0f, 28.0f, 32.0f, 40.0f, 48.0f, 56.0f, 72.0f };
+            static const float font_sizes[10] = { 12.0f, 15.0f, 18.0f, 21.0f, 24.0f, 27.0f, 30.0f, 33.0f, 36.0f, 39.0f };
             UINT font_index;
             for (font_index = 0; font_index < 10; ++font_index) {
                 state->dpi_fonts[font_index] = nk_font_atlas_add_from_file(
