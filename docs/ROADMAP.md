@@ -16,14 +16,15 @@
 - [x] Check Price empty/whitespace-input validation and honest placeholder result state.
 - [x] Enforce an item-input length limit and minimum usable window dimensions.
 - [x] Initial dark palette and custom amber/secondary button rendering.
-- [ ] Replace temporary Win32 controls with shared Nuklear widgets.
-- [ ] Add reusable panels, text fields, tabs, tooltips and keyboard navigation.
+- [x] Replace temporary Win32 controls with shared Nuklear widgets and D3D12 draw submission.
+- [x] Add initial reusable page navigation and multiline item editor.
+- [ ] Add tooltips and complete keyboard navigation.
 - [ ] Add Recent Checks, Item Search and Settings screens.
 - [ ] Connect UI actions to application intents and view models.
 
 ## Rendering
 - [x] DX12 clear pass and synchronized presentation.
-- [ ] DX12 texture/font upload and Nuklear draw-command renderer.
+- [x] DX12 font atlas upload and Nuklear draw-command renderer.
 - [ ] Vulkan Win32 surface/swap chain, command buffers and synchronization.
 - [ ] Vulkan texture/font upload and Nuklear draw-command renderer.
 - [ ] Device-lost recovery and backend parity tests.
