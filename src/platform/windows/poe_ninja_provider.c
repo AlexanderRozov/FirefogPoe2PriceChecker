@@ -119,11 +119,15 @@ static int poe_json_parse_leagues(const char *json, size_t length, PoeLeagueCata
             !poe_json_read_member(object_start, object_end, "name",
                 league.name, sizeof(league.name))) return 0;
         (void)snprintf(league.realm, sizeof(league.realm), "poe2");
-        league.kind = (strcmp(league.id, "Standard") == 0 ||
-            strcmp(league.id, "Hardcore") == 0 ||
-            strcmp(league.id, "Early Access") == 0 ||
-            strcmp(league.id, "HC Early Access") == 0)
-            ? POE_LEAGUE_PERMANENT : POE_LEAGUE_CHALLENGE;
+        if (strcmp(league.id, "Standard") == 0 ||
+            strcmp(league.id, "Early Access") == 0) {
+            league.kind = POE_LEAGUE_PERMANENT;
+        } else if (strcmp(league.id, "Hardcore") == 0 ||
+            strncmp(league.id, "HC ", 3) == 0) {
+            league.kind = POE_LEAGUE_HARDCORE;
+        } else {
+            league.kind = POE_LEAGUE_CHALLENGE;
+        }
         league.is_active = 1;
         if (catalog->count >= POE_LEAGUE_CATALOG_CAPACITY) return 0;
         catalog->entries[catalog->count++] = league;
