@@ -22,6 +22,7 @@ typedef enum PoeSettingsPage {
     POE_SETTINGS_PAGE_DIAGNOSTICS
 } PoeSettingsPage;
 
+typedef void (*PoePriceCheckHotkeyCaptureCallback)(void *user_data, int active);
 typedef int (*PoePriceCheckPasteCallback)(void *user_data, char *destination, size_t destination_capacity);
 
 typedef struct PoePriceCheckView {
@@ -45,6 +46,8 @@ typedef struct PoePriceCheckView {
     struct nk_vec2 base_property_padding;
     PoePriceCheckPasteCallback paste_callback;
     void *paste_user_data;
+    PoePriceCheckHotkeyCaptureCallback hotkey_capture_callback;
+    void *hotkey_capture_user_data;
 } PoePriceCheckView;
 
 void poe_price_check_view_init(PoePriceCheckView *view, struct nk_context *context);
@@ -52,6 +55,7 @@ void poe_price_check_view_set_application(PoePriceCheckView *view, PoeApplicatio
 void poe_price_check_view_set_scale(PoePriceCheckView *view, float scale);
 void poe_price_check_view_set_theme(PoePriceCheckView *view, PoeTheme theme);
 void poe_price_check_view_set_paste_callback(PoePriceCheckView *view, PoePriceCheckPasteCallback callback, void *user_data);
+void poe_price_check_view_set_hotkey_capture_callback(PoePriceCheckView *view, PoePriceCheckHotkeyCaptureCallback callback, void *user_data);
 void poe_price_check_view_handle_key(PoePriceCheckView *view, unsigned int virtual_key, int control_down);
 int poe_price_check_view_capture_hotkey(PoePriceCheckView *view, unsigned int virtual_key, unsigned int modifiers);
 void poe_price_check_view_build(PoePriceCheckView *view, int width, int height);
