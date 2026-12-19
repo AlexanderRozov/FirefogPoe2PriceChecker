@@ -15,7 +15,7 @@
 typedef struct PoeD3D12State {
     HWND hwnd;
     PoePriceCheckView ui_view;
-    struct nk_font *dpi_fonts[5];
+    struct nk_font *dpi_fonts[10];
     int nuklear_initialized;
     ID3D12Device *device;
     ID3D12CommandQueue *command_queue;
@@ -70,7 +70,7 @@ static void poe_d3d12_update_dpi_font(PoeD3D12State *state)
     UINT dpi;
     UINT font_index;
     float scale;
-    static const UINT thresholds[] = { 108, 132, 156, 180 };
+    static const UINT thresholds[] = { 84, 108, 132, 156, 180, 216, 264, 312, 360 };
 
     if (state == NULL || state->ui_view.context == NULL) return;
     dpi = GetDpiForWindow(state->hwnd);
@@ -79,7 +79,7 @@ static void poe_d3d12_update_dpi_font(PoeD3D12State *state)
         scale *= state->ui_view.application->settings.ui_scale;
     dpi = (UINT)(scale * 96.0f + 0.5f);
     font_index = 0;
-    while (font_index < 4 && dpi > thresholds[font_index]) ++font_index;
+    while (font_index < 9 && dpi > thresholds[font_index]) ++font_index;
     if (state->dpi_fonts[font_index] != NULL) {
         nk_style_set_font(state->ui_view.context, &state->dpi_fonts[font_index]->handle);
     }
@@ -527,9 +527,9 @@ int poe_d3d12_create(PoeRenderer *renderer, PoeWindow *window)
 
         nk_d3d12_font_stash_begin(&font_atlas);
         if (font_atlas != NULL) {
-            static const float font_sizes[5] = { 16.0f, 20.0f, 24.0f, 28.0f, 32.0f };
+            static const float font_sizes[10] = { 12.0f, 16.0f, 20.0f, 24.0f, 28.0f, 32.0f, 40.0f, 48.0f, 56.0f, 72.0f };
             UINT font_index;
-            for (font_index = 0; font_index < 5; ++font_index) {
+            for (font_index = 0; font_index < 10; ++font_index) {
                 state->dpi_fonts[font_index] = nk_font_atlas_add_from_file(
                     font_atlas,
                     "C:\\Windows\\Fonts\\segoeui.ttf",
