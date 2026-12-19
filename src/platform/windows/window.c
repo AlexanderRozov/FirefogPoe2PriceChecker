@@ -57,7 +57,7 @@ static void poe_window_clipboard_copy(
         return;
     }
 
-    wide_text[wide_length] = L'\\0';
+    wide_text[wide_length] = L'\0';
     GlobalUnlock(clipboard_memory);
 
     if (!OpenClipboard(NULL)) {
@@ -153,7 +153,7 @@ int poe_window_read_clipboard_utf8(
         return 0;
     }
 
-    destination[0] = '\\0';
+    destination[0] = '\0';
     clipboard_data = GetClipboardData(CF_UNICODETEXT);
     if (clipboard_data == NULL) {
         CloseClipboard();
@@ -177,7 +177,7 @@ int poe_window_read_clipboard_utf8(
         NULL,
         NULL);
     if (utf8_length > 0) {
-        destination[utf8_length] = '\\0';
+        destination[utf8_length] = '\0';
         succeeded = 1;
     }
 
