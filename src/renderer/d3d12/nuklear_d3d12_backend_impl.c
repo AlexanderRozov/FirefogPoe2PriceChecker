@@ -1,13 +1,20 @@
 #define WIN32_LEAN_AND_MEAN
 #define COBJMACROS
 #include <d3d12.h>
+#include <assert.h>
+/*
+ * NK_ASSERT is defined only inside NK_IMPLEMENTATION. This file includes the
+ * Nuklear header without the implementation, so provide the same default.
+ */
+#ifndef NK_ASSERT
+#define NK_ASSERT(expr) assert(expr)
+#endif
 #include <nuklear.h>
 #include <stdlib.h>
 #include <stddef.h>
 #include <string.h>
 #include <float.h>
 #include <limits.h>
-#include <assert.h>
 
 #include "renderer/d3d12/nuklear_d3d12_backend.h"
 #include "nuklear_d3d12_vertex_shader.h"
