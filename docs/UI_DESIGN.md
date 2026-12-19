@@ -19,7 +19,9 @@ Use Exiled Exchange 2 as a visual reference only. Do not copy its source code, a
 | Accent | #C99A45 | #C99A45 |
 | Accent hover | #D9AD5C | #D9AD5C |
 
-Typography uses Windows Segoe UI at effective-DPI font sizes from 12 to 72 px. If the system font file is unavailable, the built-in Nuklear font is used. Layout metrics, padding and spacing follow monitor DPI and the user scale multiplier.
+Typography uses Windows Segoe UI with an oversampled Nuklear atlas. The atlas contains integer pixel sizes from 12 to 36 px; the renderer selects the closest effective size for the current monitor DPI and user scale instead of stretching a small set of widely spaced bitmaps. Horizontal/vertical oversampling is enabled and pixel snapping is disabled for smoother glyph edges. If the system font file is unavailable, the built-in Nuklear font is used.
+
+HarfBuzz is a text-shaping engine, not a font or rasterizer. It cannot simply be linked into the current Nuklear path: Nuklear's font callback maps Unicode codepoints to atlas glyphs, while HarfBuzz produces positioned glyph IDs. Proper HarfBuzz support therefore requires a glyph-ID atlas/cache and a shaped-text rendering path. Keep this as a deliberate renderer milestone rather than adding an unused dependency. On Windows, DirectWrite is also a viable native shaping/rasterization backend to evaluate.
 
 ## Pages
 
@@ -35,3 +37,19 @@ Ctrl+1..4 switches the main pages. Global Ctrl+Shift+P toggles the main window, 
 ## Implementation
 
 The shared Nuklear view depends on Application intents and domain models, not on Win32 or D3D12. The local D3D12 adapter converts Nuklear draw commands using per-frame upload, constant, vertex, index and descriptor resources. The same UI contract is intended for a future Vulkan adapter.
+
+
+## Price-check layout direction
+
+The EE2 RareCheck reference screenshot in its repository uses a compact vertical flow: league at the top, item category/properties, selectable explicit and pseudo-stat rows with roll inputs, then matched listing count and a dense listing table. Its strongest interaction choice is that the player explicitly selects which stats matter; the tool does not pretend to infer the item's value automatically.
+
+Firefog should preserve that fast workflow but use a calmer native layout:
+
+- A persistent top bar with league selector, item identity and refresh state.
+- A filter column with grouped properties, explicit/implicit/pseudo sections, enabled checkboxes, tier hints and editable min/max roll values.
+- A results area with a compact summary (median, range, sample count and last update) above sortable listings.
+- Separate Listings and Price trend views so live asking prices are not confused with historical aggregates.
+- Clear empty, loading, rate-limited and stale-data states; never show fabricated prices.
+- Use restrained card surfaces, consistent 8/12/16 px spacing, stronger hierarchy and a readable font size rather than reproducing the game's ornate frame.
+
+Do not copy EE2 screenshots, game artwork, icons or other assets. They are reference material for information hierarchy only.
