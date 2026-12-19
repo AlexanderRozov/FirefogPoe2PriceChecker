@@ -125,9 +125,7 @@ static void poe_ui_build_league_selector(PoePriceCheckView *view)
     size_t selected_index = 0;
     size_t index;
     if (application == NULL) return;
-    if (application->league_catalog_state != 1 ||
-        !poe_league_catalog_validate(&application->league_catalog)) {
-        nk_layout_row_dynamic(view->context, poe_ui_px(view, 26.0f), 1);
+    if (!poe_league_catalog_validate(&application->league_catalog)) {
         nk_layout_row_begin(view->context, NK_DYNAMIC, poe_ui_px(view, 30.0f), 2);
         nk_layout_row_push(view->context, 0.72f);
         nk_label_colored(view->context,
@@ -143,6 +141,14 @@ static void poe_ui_build_league_selector(PoePriceCheckView *view)
         return;
     }
 
+    if (application->league_catalog_state != 1) {
+        nk_layout_row_dynamic(view->context, poe_ui_px(view, 20.0f), 1);
+        nk_label_colored(view->context,
+            application->league_catalog_state < 0
+                ? "Refresh failed — showing the last successful league catalog."
+                : "Refreshing league catalog — showing cached leagues.",
+            NK_TEXT_LEFT, poe_ui_muted_color(view));
+    }
     catalog = &application->league_catalog;
     selected_label = application->settings.selected_league_id;
     for (index = 0; index < catalog->count; ++index) {
