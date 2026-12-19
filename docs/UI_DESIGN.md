@@ -19,7 +19,7 @@ Use Exiled Exchange 2 as a visual reference only. Do not copy its source code, a
 | Accent | #C99A45 | #C99A45 |
 | Accent hover | #D9AD5C | #D9AD5C |
 
-Typography uses Windows Segoe UI with an oversampled Nuklear atlas. The atlas contains integer pixel sizes from 12 to 36 px; the renderer selects the closest effective size for the current monitor DPI and user scale instead of stretching a small set of widely spaced bitmaps. Horizontal/vertical oversampling is enabled and pixel snapping is disabled for smoother glyph edges. If the system font file is unavailable, the built-in Nuklear font is used.
+Typography prefers Windows Segoe UI Variable when installed, falls back to classic Segoe UI, and uses an oversampled Nuklear atlas. The atlas contains integer pixel sizes from 12 to 36 px; the renderer selects the closest effective size for the current monitor DPI and user scale instead of stretching a small set of widely spaced bitmaps. Horizontal/vertical oversampling is enabled and pixel snapping is disabled for smoother glyph edges. If the system font file is unavailable, the built-in Nuklear font is used.
 
 HarfBuzz is a text-shaping engine, not a font or rasterizer. It cannot simply be linked into the current Nuklear path: Nuklear's font callback maps Unicode codepoints to atlas glyphs, while HarfBuzz produces positioned glyph IDs. Proper HarfBuzz support therefore requires a glyph-ID atlas/cache and a shaped-text rendering path. Keep this as a deliberate renderer milestone rather than adding an unused dependency. On Windows, DirectWrite is also a viable native shaping/rasterization backend to evaluate.
 
