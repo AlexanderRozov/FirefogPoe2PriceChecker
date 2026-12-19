@@ -135,6 +135,57 @@ static void poe_window_clipboard_paste(
     CloseClipboard();
 }
 
+
+int poe_window_read_clipboard_utf8(
+    void *user_data,
+    char *destination,
+    size_t capacity)
+{
+    HANDLE clipboard_data;
+    const wchar_t *wide_text;
+    int wide_length;
+    int utf8_length;
+    int succeeded = 0;
+
+    (void)user_data;
+
+    if (destination == NULL || capacity == 0 || !OpenClipboard(NULL)) {
+        return 0;
+    }
+
+    destination[0] = '\\0';
+    clipboard_data = GetClipboardData(CF_UNICODETEXT);
+    if (clipboard_data == NULL) {
+        CloseClipboard();
+        return 0;
+    }
+
+    wide_text = (const wchar_t *)GlobalLock(clipboard_data);
+    if (wide_text == NULL) {
+        CloseClipboard();
+        return 0;
+    }
+
+    wide_length = (int)wcslen(wide_text);
+    utf8_length = WideCharToMultiByte(
+        CP_UTF8,
+        WC_ERR_INVALID_CHARS,
+        wide_text,
+        wide_length,
+        destination,
+        (int)(capacity - 1),
+        NULL,
+        NULL);
+    if (utf8_length > 0) {
+        destination[utf8_length] = '\\0';
+        succeeded = 1;
+    }
+
+    GlobalUnlock(clipboard_data);
+    CloseClipboard();
+    return succeeded;
+}
+
 void poe_window_configure_clipboard(struct nk_context *context)
 {
     if (context == NULL) {
