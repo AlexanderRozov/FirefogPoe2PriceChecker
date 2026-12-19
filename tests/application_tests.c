@@ -34,18 +34,24 @@ int main(void)
     intent.data.search.rarity = POE_ITEM_RARITY_UNIQUE;
     if (!poe_application_dispatch(&application, &intent)) return 5;
     if (application.search_match_count != 1) return 6;
+    {
+        size_t recent_index = 99;
+        const PoeRecentCheck *match = poe_application_search_result_at(&application, 0, &recent_index);
+        if (match == NULL || recent_index != 0) return 7;
+        if (strcmp(match->item.name, "The Brass Dome") != 0) return 8;
+    }
 
     memset(&intent, 0, sizeof(intent));
     intent.type = POE_INTENT_OPEN_RECENT_ITEM;
     intent.data.recent_index = 0;
-    if (!poe_application_dispatch(&application, &intent)) return 7;
-    if (strcmp(application.selected_item.base_type, "Gladiator Plate") != 0) return 8;
+    if (!poe_application_dispatch(&application, &intent)) return 9;
+    if (strcmp(application.selected_item.base_type, "Gladiator Plate") != 0) return 10;
 
     memset(&intent, 0, sizeof(intent));
     intent.type = POE_INTENT_CLEAR_RECENT;
-    if (!poe_application_dispatch(&application, &intent)) return 9;
-    if (application.recent_count != 0 || application.has_selected_item) return 10;
-    if (application.history_revision != 2) return 11;
+    if (!poe_application_dispatch(&application, &intent)) return 11;
+    if (application.recent_count != 0 || application.has_selected_item) return 12;
+    if (application.history_revision != 2) return 13;
 
     return 0;
 }
