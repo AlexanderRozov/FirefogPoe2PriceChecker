@@ -65,6 +65,7 @@ int poe_settings_load(PoeAppConfig *config)
     wchar_t directory[MAX_PATH * 4];
     wchar_t file_path[MAX_PATH * 4];
     wchar_t scale_text[32];
+    wchar_t league_id[POE_CONFIG_LEAGUE_ID_CAPACITY];
     DWORD attributes;
     PoeAppConfig loaded;
 
@@ -79,6 +80,10 @@ int poe_settings_load(PoeAppConfig *config)
     loaded.backend = (PoeRendererBackend)GetPrivateProfileIntW(L"Application", L"Renderer", loaded.backend, file_path);
     loaded.language = (PoeLanguage)GetPrivateProfileIntW(L"Application", L"Language", loaded.language, file_path);
     loaded.theme = (PoeTheme)GetPrivateProfileIntW(L"Appearance", L"Theme", loaded.theme, file_path);
+    (void)GetPrivateProfileStringW(L"Market", L"LeagueId", L"Standard", league_id,
+        (DWORD)(sizeof(league_id) / sizeof(league_id[0])), file_path);
+    if (WideCharToMultiByte(CP_UTF8, 0, league_id, -1, loaded.selected_league_id,
+            (int)sizeof(loaded.selected_league_id), NULL, NULL) == 0) return 0;
     (void)GetPrivateProfileStringW(L"Appearance", L"Scale", L"1.0", scale_text,
         (DWORD)(sizeof(scale_text) / sizeof(scale_text[0])), file_path);
     loaded.ui_scale = (float)wcstod(scale_text, NULL);
@@ -142,6 +147,12 @@ int poe_settings_save(const PoeAppConfig *config)
     if (!WritePrivateProfileStringW(L"Application", L"Language", value, file_path)) return 0;
     (void)swprintf(value, value_capacity, L"%d", (int)config->theme);
     if (!WritePrivateProfileStringW(L"Appearance", L"Theme", value, file_path)) return 0;
+    {
+        wchar_t league_id[POE_CONFIG_LEAGUE_ID_CAPACITY];
+        if (MultiByteToWideChar(CP_UTF8, 0, config->selected_league_id, -1,
+                league_id, (int)(sizeof(league_id) / sizeof(league_id[0]))) == 0) return 0;
+        if (!WritePrivateProfileStringW(L"Market", L"LeagueId", league_id, file_path)) return 0;
+    }
     (void)swprintf(value, value_capacity, L"%.2f", (double)config->ui_scale);
     if (!WritePrivateProfileStringW(L"Appearance", L"Scale", value, file_path)) return 0;
 
