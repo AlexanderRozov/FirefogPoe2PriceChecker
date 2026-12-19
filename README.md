@@ -25,9 +25,9 @@ CMake options:
 - **Price Check:** paste or type copied item text, parse its name/base/rarity/item level, and add it to Recent Checks.
 - **Item Search:** filter saved checks by item text and rarity.
 - **Recent Checks:** reopen an item or clear history. The last 32 parsed items persist across sessions.
-- **Settings:** choose language preference, dark/light theme and UI scale; configure startup minimized, minimize/close-to-tray behavior, always-on-top and history-clear confirmation. Settings persist in `%APPDATA%\\Firefog\\Poe2PriceChecker\\settings.ini`.
+- **Settings:** dedicated General, Appearance, Window, Overlay, Hotkeys, Data and Diagnostics sections. General, Appearance and Window expose persisted settings; Data exposes local history behavior. Overlay and global-hotkey controls are clearly marked unavailable until their runtime subsystems exist. Settings persist in `%APPDATA%\\Firefog\\Poe2PriceChecker\\settings.ini`.
 - **System tray:** the application keeps a notification-area icon with Open, Settings, Open config folder and Exit commands. Closing or minimizing the window hides it to the tray by default; Exit is available from the tray menu.
-- **Input:** clipboard integration, Ctrl+1..4 page shortcuts and Nuklear Tab focus navigation.
+- **Input:** clipboard integration, Ctrl+1..4 page shortcuts and Nuklear Tab focus navigation. Hotkeys are currently in-window shortcuts only; no global shortcuts are registered.
 - **Display:** per-monitor-v2 DPI awareness and Segoe UI font sizes matched to effective DPI and user scale.
 
 ## Current limitations
