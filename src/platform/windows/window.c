@@ -6,6 +6,21 @@
 #define POE_WINDOW_BACKGROUND RGB(23, 25, 29)
 #define POE_WINDOW_TEXT RGB(229, 231, 235)
 
+static void poe_window_release_brushes(PoeWindow *window)
+{
+    if (window->background_brush != NULL) {
+        poe_window_release_brushes(window);
+    }
+    if (window->input_brush != NULL) {
+        DeleteObject(window->input_brush);
+        window->input_brush = NULL;
+    }
+    if (window->panel_brush != NULL) {
+        DeleteObject(window->panel_brush);
+        window->panel_brush = NULL;
+    }
+}
+
 static LRESULT CALLBACK poe_window_proc(
     HWND hwnd,
     UINT message,
@@ -55,13 +70,28 @@ static LRESULT CALLBACK poe_window_proc(
         }
         break;
 
-    case WM_CTLCOLORSTATIC:
-    case WM_CTLCOLOREDIT: {
+    case WM_CTLCOLORSTATIC: {
         HDC device_context = (HDC)wparam;
+        HWND control = (HWND)lparam;
+
         SetTextColor(device_context, POE_WINDOW_TEXT);
+        if (control == window->price_check_view.result_panel) {
+            SetBkColor(device_context, RGB(32, 35, 41));
+            SetBkMode(device_context, OPAQUE);
+            return (LRESULT)window->panel_brush;
+        }
+
         SetBkColor(device_context, POE_WINDOW_BACKGROUND);
         SetBkMode(device_context, TRANSPARENT);
         return (LRESULT)window->background_brush;
+    }
+
+    case WM_CTLCOLOREDIT: {
+        HDC device_context = (HDC)wparam;
+        SetTextColor(device_context, POE_WINDOW_TEXT);
+        SetBkColor(device_context, RGB(18, 20, 24));
+        SetBkMode(device_context, OPAQUE);
+        return (LRESULT)window->input_brush;
     }
 
     case WM_ERASEBKGND: {
@@ -85,10 +115,7 @@ static LRESULT CALLBACK poe_window_proc(
 
     case WM_NCDESTROY:
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
-        if (window->background_brush != NULL) {
-            DeleteObject(window->background_brush);
-            window->background_brush = NULL;
-        }
+        poe_window_release_brushes(window);
         break;
 
     default:
@@ -123,7 +150,12 @@ int poe_window_create(PoeWindow *window, const wchar_t *title)
     }
 
     window->background_brush = CreateSolidBrush(POE_WINDOW_BACKGROUND);
-    if (window->background_brush == NULL) {
+    window->input_brush = CreateSolidBrush(RGB(18, 20, 24));
+    window->panel_brush = CreateSolidBrush(RGB(32, 35, 41));
+    if (window->background_brush == NULL ||
+        window->input_brush == NULL ||
+        window->panel_brush == NULL) {
+        poe_window_release_brushes(window);
         return 0;
     }
 
@@ -182,8 +214,5 @@ void poe_window_destroy(PoeWindow *window)
         window->hwnd = NULL;
     }
 
-    if (window->background_brush != NULL) {
-        DeleteObject(window->background_brush);
-        window->background_brush = NULL;
-    }
+    poe_window_release_brushes(window);
 }
