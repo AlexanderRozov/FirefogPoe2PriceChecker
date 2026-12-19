@@ -54,12 +54,14 @@
 - [x] Application intents for item check, local search, history and settings.
 - [x] Market domain models for league catalogs, league identity and persisted active league ID.
 - [x] League-scoped cache-key construction.
-- [ ] Live league catalog provider, refresh lifecycle and selector UI.
+- [x] League catalog refresh lifecycle with stale-catalog retention and forced refresh support.
+- [ ] Live league HTTP provider and selector UI.
 - [x] Item query model with category, league, currency, item-level and explicit/implicit/enchant/rune/pseudo stat ranges.
 - [x] Query validation and stable query fingerprint.
 - [ ] Versioned item/stat catalog with live definitions and tier metadata.
 - [ ] Item query builder with property filters and editable min/max roll ranges.
-- [ ] Trade provider implementation with explicit compliance review, rate limiting, retries and cache.
+- [x] Trade search service contract, league-aware query cache and configurable request throttling.
+- [ ] Live trade HTTP provider, retry/backoff policy and explicit GGG compliance review.
 - [ ] Remote item search with league, category, rarity and stat filters.
 - [ ] Price result model with listing age, currency, sample count and source presentation.
 - [ ] Currency/economy provider for aggregate market data and exchange rates.
