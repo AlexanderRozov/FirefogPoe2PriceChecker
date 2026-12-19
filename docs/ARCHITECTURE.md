@@ -25,7 +25,7 @@ The DX12 implementation owns:
 - Per-frame fence values and a fence event to protect allocator reuse.
 - Back-buffer resize and orderly GPU synchronization during shutdown.
 
-The DX12 frame now renders the shared Nuklear draw list. The UI view owns only Nuklear state and page data; it does not issue graphics API calls. The D3D12 adapter owns Nuklear's D3D12 upload/render backend and translates Win32 events into Nuklear input. The upstream sample backend currently uses global renderer state, so the application intentionally supports one active D3D12 renderer instance. Backend changes will be applied by recreating the renderer at application startup.
+The DX12 frame now renders the shared Nuklear draw list. The UI view owns only Nuklear state and page data; it does not issue graphics API calls. The D3D12 adapter owns Nuklear's D3D12 upload/render backend and translates Win32 events into Nuklear input. The upstream sample backend currently uses global renderer state and a shared upload buffer, so the application intentionally supports one active D3D12 renderer instance and serializes GPU frames until a per-frame upload implementation replaces it. Backend changes will be applied by recreating the renderer at application startup.
 
 ## Price-check view
 
