@@ -316,6 +316,14 @@ static int poe_d3d12_present(void *opaque_state)
         return 0;
     }
 
+    /*
+     * The upstream Nuklear D3D12 sample backend uses one shared upload buffer.
+     * Serialize frames until the backend is replaced with per-frame upload resources.
+     */
+    if (!poe_d3d12_wait_for_fence(state, fence_value)) {
+        return 0;
+    }
+
     state->frame_fence_values[state->frame_index] = fence_value;
     state->frame_index = IDXGISwapChain3_GetCurrentBackBufferIndex(state->swap_chain);
     return 1;
