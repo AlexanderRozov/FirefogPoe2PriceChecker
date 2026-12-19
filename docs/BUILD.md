@@ -12,7 +12,7 @@
 
 ## Ninja Multi-Config + vcpkg
 
-Set `VCPKG_ROOT` to your vcpkg checkout, then run:
+Set \`VCPKG_ROOT\` to your vcpkg checkout, then run:
 
     cmake --preset windows-vcpkg
     cmake --build --preset debug
@@ -30,12 +30,20 @@ Release:
 
 Open the repository folder in Visual Studio 2026 or CLion and select the matching CMake configure preset. The project does not maintain a separate solution or IDE-specific build definition.
 
-The first CMake configure downloads Nuklear v4.13.4 into the build's FetchContent directory. Subsequent configures reuse the cached checkout. An internet connection and Git are required for the initial configure. The D3D12 adapter currently serializes frame submissions because the upstream sample backend uses one shared upload buffer.
+The first CMake configure downloads Nuklear v4.13.4 into the build's FetchContent directory. Subsequent configures reuse the cached checkout. An internet connection and Git are required for the initial configure. The application owns a local D3D12 Nuklear backend based on the public-domain upstream sample; shader bytecode headers are included from the fetched Nuklear checkout. Its upload, constant, vertex, index and descriptor resources are duplicated per swap-chain frame.
 
 ## Renderer options
 
-- `POE_RENDERER_D3D12=ON|OFF`
-- `POE_RENDERER_VULKAN=ON|OFF`
-- `POE_BUILD_TESTS=ON|OFF`
+- \`POE_RENDERER_D3D12=ON|OFF\`
+- \`POE_RENDERER_VULKAN=ON|OFF\`
+- \`POE_BUILD_TESTS=ON|OFF\`
 
-Vulkan is currently only an API/device bootstrap and is not selectable by the application yet. DX12 must remain enabled because it is the only backend with a working swap-chain presentation path. Setting `POE_RENDERER_D3D12=OFF` is rejected by CMake until Vulkan presentation is implemented.
+Vulkan is currently only an API/device bootstrap and is not selectable by the application yet. DX12 must remain enabled because it is the only backend with a working swap-chain presentation path. Setting \`POE_RENDERER_D3D12=OFF\` is rejected by CMake until Vulkan presentation is implemented.
+
+## Local data
+
+Application settings and the last 32 parsed item checks are stored under:
+
+    %APPDATA%\Firefog\Poe2PriceChecker\
+
+The settings file is \`settings.ini\`; recent item text is stored in a versioned \`history.bin\` file. The history file is replaced through a temporary file after a successful flush.
