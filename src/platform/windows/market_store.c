@@ -2,6 +2,8 @@
 
 #include <windows.h>
 #include <stdio.h>
+#include <math.h>
+#include <stdint.h>
 #include <string.h>
 
 #define POE_MARKET_RECORD_MAGIC 0x314D3250u
