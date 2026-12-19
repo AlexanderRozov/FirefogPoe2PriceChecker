@@ -31,7 +31,9 @@ static int poe_app_run(void)
     }
 
     while (!window.closing) {
-        poe_renderer_input_begin(renderer);\n        poe_window_events(&window);\n        poe_renderer_input_end(renderer);
+        poe_renderer_input_begin(renderer);
+        poe_window_events(&window);
+        poe_renderer_input_end(renderer);
 
         if (window.closing) {
             break;
