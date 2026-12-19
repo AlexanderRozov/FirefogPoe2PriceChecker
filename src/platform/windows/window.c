@@ -434,9 +434,6 @@ void poe_window_set_hotkey_capture_mode(PoeWindow *window, int active)
         for (index = 0; index < POE_HOTKEY_ACTION_COUNT; ++index)
             UnregisterHotKey(window->hwnd, POE_WINDOW_HOTKEY_ID_BASE + index);
         window->hotkey_registration_errors = 0;
-    } else if (window->has_applied_settings) {
-        PoeAppConfig settings = window->applied_settings;
-        poe_window_apply_settings(window, &settings);
     }
 }
 
