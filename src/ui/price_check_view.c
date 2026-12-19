@@ -311,19 +311,37 @@ static void poe_ui_build_recent_page(PoePriceCheckView *view)
         NK_TEXT_LEFT, poe_ui_muted_color(view));
 }
 
+static void poe_ui_settings_navigation(PoePriceCheckView *view)
+{
+    static const char *labels[] = {
+        "General", "Appearance", "Window", "Overlay", "Hotkeys", "Data", "Diagnostics"
+    };
+    int index;
+    nk_layout_row_dynamic(view->context, poe_ui_px(view, 32.0f), 7);
+    for (index = 0; index < 7; ++index) {
+        nk_bool selected = (nk_bool)(view->settings_page == (PoeSettingsPage)index);
+        if (nk_selectable_label(view->context, labels[index], NK_TEXT_CENTERED, &selected))
+            view->settings_page = (PoeSettingsPage)index;
+    }
+}
+
+static void poe_ui_settings_heading(PoePriceCheckView *view, const char *heading, const char *description)
+{
+    nk_layout_row_dynamic(view->context, poe_ui_px(view, 30.0f), 1);
+    nk_label(view->context, heading, NK_TEXT_LEFT);
+    nk_layout_row_dynamic(view->context, poe_ui_px(view, 42.0f), 1);
+    nk_label_colored(view->context, description, NK_TEXT_LEFT, poe_ui_secondary_color(view));
+}
+
 static void poe_ui_build_settings_page(PoePriceCheckView *view)
 {
     struct nk_context *context = view->context;
     PoeApplicationIntent intent;
     PoeAppConfig settings;
+    nk_bool changed = nk_false;
     int language;
     int theme;
-    nk_bool start_minimized;
-    nk_bool minimize_to_tray;
-    nk_bool close_to_tray;
-    nk_bool always_on_top;
-    nk_bool confirm_clear_history;
-    nk_bool changed = nk_false;
+    nk_bool start_minimized, minimize_to_tray, close_to_tray, always_on_top, confirm_clear_history;
 
     if (view->application == NULL) return;
     settings = view->application->settings;
@@ -335,74 +353,131 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
     always_on_top = (nk_bool)settings.always_on_top;
     confirm_clear_history = (nk_bool)settings.confirm_clear_history;
 
-    nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
-    nk_label(context, "GENERAL", NK_TEXT_LEFT);
-    nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 36.0f), 2);
-    nk_layout_row_push(context, 0.38f);
-    nk_label(context, "Language", NK_TEXT_LEFT);
-    nk_layout_row_push(context, 0.62f);
-    if (nk_combo_begin_label(context,
-            language == POE_LANGUAGE_RUSSIAN ? "Russian" :
-            language == POE_LANGUAGE_ENGLISH ? "English" : "System default",
-            nk_vec2(poe_ui_px(view, 190.0f), poe_ui_px(view, 120.0f)))) {
-        nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
-        if (nk_combo_item_label(context, "System default", NK_TEXT_LEFT)) { language = POE_LANGUAGE_SYSTEM; changed = nk_true; }
-        if (nk_combo_item_label(context, "English", NK_TEXT_LEFT)) { language = POE_LANGUAGE_ENGLISH; changed = nk_true; }
-        if (nk_combo_item_label(context, "Russian", NK_TEXT_LEFT)) { language = POE_LANGUAGE_RUSSIAN; changed = nk_true; }
-        nk_combo_end(context);
+    poe_ui_settings_navigation(view);
+    nk_layout_row_dynamic(context, poe_ui_px(view, 8.0f), 1);
+    nk_spacing(context, 1);
+
+    switch (view->settings_page) {
+    case POE_SETTINGS_PAGE_GENERAL:
+        poe_ui_settings_heading(view, "GENERAL", "Application language and startup-independent behavior.");
+        nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 36.0f), 2);
+        nk_layout_row_push(context, 0.38f);
+        nk_label(context, "Language", NK_TEXT_LEFT);
+        nk_layout_row_push(context, 0.62f);
+        if (nk_combo_begin_label(context,
+                language == POE_LANGUAGE_RUSSIAN ? "Russian" :
+                language == POE_LANGUAGE_ENGLISH ? "English" : "System default",
+                nk_vec2(poe_ui_px(view, 190.0f), poe_ui_px(view, 120.0f)))) {
+            nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
+            if (nk_combo_item_label(context, "System default", NK_TEXT_LEFT)) { language = POE_LANGUAGE_SYSTEM; changed = nk_true; }
+            if (nk_combo_item_label(context, "English", NK_TEXT_LEFT)) { language = POE_LANGUAGE_ENGLISH; changed = nk_true; }
+            if (nk_combo_item_label(context, "Russian", NK_TEXT_LEFT)) { language = POE_LANGUAGE_RUSSIAN; changed = nk_true; }
+            nk_combo_end(context);
+        }
+        nk_layout_row_end(context);
+        nk_layout_row_dynamic(context, poe_ui_px(view, 42.0f), 1);
+        nk_label_colored(context, "The language preference is saved. Translation resources are not connected yet.",
+            NK_TEXT_LEFT, poe_ui_muted_color(view));
+        break;
+
+    case POE_SETTINGS_PAGE_APPEARANCE:
+        poe_ui_settings_heading(view, "APPEARANCE", "Theme and interface scale. Display metrics also follow monitor DPI.");
+        nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 36.0f), 2);
+        nk_layout_row_push(context, 0.38f);
+        nk_label(context, "Theme", NK_TEXT_LEFT);
+        nk_layout_row_push(context, 0.62f);
+        if (nk_combo_begin_label(context, theme == POE_THEME_LIGHT ? "Light" : "Dark",
+                nk_vec2(poe_ui_px(view, 190.0f), poe_ui_px(view, 80.0f)))) {
+            nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
+            if (nk_combo_item_label(context, "Dark", NK_TEXT_LEFT)) { theme = POE_THEME_DARK; changed = nk_true; }
+            if (nk_combo_item_label(context, "Light", NK_TEXT_LEFT)) { theme = POE_THEME_LIGHT; changed = nk_true; }
+            nk_combo_end(context);
+        }
+        nk_layout_row_end(context);
+        nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 36.0f), 2);
+        nk_layout_row_push(context, 0.38f);
+        nk_label(context, "Interface scale", NK_TEXT_LEFT);
+        nk_layout_row_push(context, 0.62f);
+        if (nk_property_float(context, "Scale", 0.75f, &settings.ui_scale, 1.50f, 0.05f, 0.01f))
+            changed = nk_true;
+        nk_layout_row_end(context);
+        break;
+
+    case POE_SETTINGS_PAGE_WINDOW:
+        poe_ui_settings_heading(view, "WINDOW", "Notification-area behavior and window z-order.");
+        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+        if (nk_checkbox_label(context, "Start minimized to tray (next launch)", &start_minimized)) changed = nk_true;
+        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+        if (nk_checkbox_label(context, "Minimize window to tray", &minimize_to_tray)) changed = nk_true;
+        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+        if (nk_checkbox_label(context, "Close button hides to tray", &close_to_tray)) changed = nk_true;
+        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+        if (nk_checkbox_label(context, "Keep window above other windows", &always_on_top)) changed = nk_true;
+        break;
+
+    case POE_SETTINGS_PAGE_OVERLAY:
+        poe_ui_settings_heading(view, "OVERLAY", "Overlay configuration will become active with the dedicated overlay window and renderer.");
+        nk_layout_row_dynamic(context, poe_ui_px(view, 34.0f), 1);
+        nk_label(context, "Overlay is not available yet.", NK_TEXT_LEFT);
+        nk_layout_row_dynamic(context, poe_ui_px(view, 58.0f), 1);
+        nk_label_colored(context,
+            "Position, opacity, click-through behavior and per-widget visibility are intentionally not exposed as active controls until an actual overlay surface exists.",
+            NK_TEXT_LEFT, poe_ui_muted_color(view));
+        break;
+
+    case POE_SETTINGS_PAGE_HOTKEYS:
+        poe_ui_settings_heading(view, "HOTKEYS", "Current in-window keyboard navigation.");
+        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 2);
+        nk_label(context, "Ctrl + 1", NK_TEXT_LEFT);
+        nk_label(context, "Price Check", NK_TEXT_LEFT);
+        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 2);
+        nk_label(context, "Ctrl + 2", NK_TEXT_LEFT);
+        nk_label(context, "Item Search", NK_TEXT_LEFT);
+        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 2);
+        nk_label(context, "Ctrl + 3", NK_TEXT_LEFT);
+        nk_label(context, "Recent Checks", NK_TEXT_LEFT);
+        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 2);
+        nk_label(context, "Ctrl + 4", NK_TEXT_LEFT);
+        nk_label(context, "Settings", NK_TEXT_LEFT);
+        nk_layout_row_dynamic(context, poe_ui_px(view, 54.0f), 1);
+        nk_label_colored(context,
+            "Global hotkey registration, editable key capture and OS-level conflict detection are not implemented yet. No shortcuts are registered globally.",
+            NK_TEXT_LEFT, poe_ui_muted_color(view));
+        break;
+
+    case POE_SETTINGS_PAGE_DATA:
+        poe_ui_settings_heading(view, "DATA", "Local application data. No game files are read by this page.");
+        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+        nk_label(context, "Recent checks retained: up to 32", NK_TEXT_LEFT);
+        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+        if (nk_checkbox_label(context, "Confirm before clearing recent checks", &confirm_clear_history))
+            changed = nk_true;
+        nk_layout_row_dynamic(context, poe_ui_px(view, 54.0f), 1);
+        nk_label_colored(context, "Settings: %APPDATA%\\Firefog\\Poe2PriceChecker\\settings.ini",
+            NK_TEXT_LEFT, poe_ui_muted_color(view));
+        nk_layout_row_dynamic(context, poe_ui_px(view, 24.0f), 1);
+        nk_label_colored(context, "History is stored locally in history.bin.", NK_TEXT_LEFT, poe_ui_muted_color(view));
+        break;
+
+    case POE_SETTINGS_PAGE_DIAGNOSTICS:
+        poe_ui_settings_heading(view, "DIAGNOSTICS", "Runtime diagnostics and support information.");
+        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+        nk_label(context, "Renderer: Direct3D 12", NK_TEXT_LEFT);
+        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+        nk_label(context, "Graphics API: DXGI flip-model swap chain", NK_TEXT_LEFT);
+        nk_layout_row_dynamic(context, poe_ui_px(view, 54.0f), 1);
+        nk_label_colored(context,
+            "Persistent file logging, an in-app error viewer and log retention controls are not implemented yet.",
+            NK_TEXT_LEFT, poe_ui_muted_color(view));
+        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+        nk_label(context, "Configuration folder: %APPDATA%\\Firefog\\Poe2PriceChecker",
+            NK_TEXT_LEFT);
+        break;
+
+    default:
+        view->settings_page = POE_SETTINGS_PAGE_GENERAL;
+        break;
     }
-    nk_layout_row_end(context);
-
-    nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 36.0f), 2);
-    nk_layout_row_push(context, 0.38f);
-    nk_label(context, "Theme", NK_TEXT_LEFT);
-    nk_layout_row_push(context, 0.62f);
-    if (nk_combo_begin_label(context, theme == POE_THEME_LIGHT ? "Light" : "Dark",
-            nk_vec2(poe_ui_px(view, 190.0f), poe_ui_px(view, 80.0f)))) {
-        nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
-        if (nk_combo_item_label(context, "Dark", NK_TEXT_LEFT)) { theme = POE_THEME_DARK; changed = nk_true; }
-        if (nk_combo_item_label(context, "Light", NK_TEXT_LEFT)) { theme = POE_THEME_LIGHT; changed = nk_true; }
-        nk_combo_end(context);
-    }
-    nk_layout_row_end(context);
-
-    nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 36.0f), 2);
-    nk_layout_row_push(context, 0.38f);
-    nk_label(context, "Interface scale", NK_TEXT_LEFT);
-    nk_layout_row_push(context, 0.62f);
-    if (nk_property_float(context, "Scale", 0.75f, &settings.ui_scale, 1.50f, 0.05f, 0.01f))
-        changed = nk_true;
-    nk_layout_row_end(context);
-
-    nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
-    nk_label(context, "WINDOW AND TRAY", NK_TEXT_LEFT);
-    nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
-    if (nk_checkbox_label(context, "Start minimized to tray (next launch)", &start_minimized)) changed = nk_true;
-    nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
-    if (nk_checkbox_label(context, "Minimize window to tray", &minimize_to_tray)) changed = nk_true;
-    nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
-    if (nk_checkbox_label(context, "Close button hides to tray", &close_to_tray)) changed = nk_true;
-    nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
-    if (nk_checkbox_label(context, "Keep window above other windows", &always_on_top)) changed = nk_true;
-
-    nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
-    nk_label(context, "BEHAVIOR", NK_TEXT_LEFT);
-    nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
-    if (nk_checkbox_label(context, "Confirm before clearing recent checks", &confirm_clear_history)) changed = nk_true;
-
-    nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
-    nk_label(context, "RENDERER", NK_TEXT_LEFT);
-    nk_layout_row_dynamic(context, poe_ui_px(view, 24.0f), 1);
-    nk_label(context, "Direct3D 12 (active)", NK_TEXT_LEFT);
-    nk_layout_row_dynamic(context, poe_ui_px(view, 22.0f), 1);
-    nk_label_colored(context, "Vulkan presentation is not implemented yet.", NK_TEXT_LEFT, poe_ui_muted_color(view));
-
-    nk_layout_row_dynamic(context, poe_ui_px(view, 24.0f), 1);
-    nk_label_colored(context, "Settings and recent checks are saved locally under %APPDATA%.",
-        NK_TEXT_LEFT, poe_ui_muted_color(view));
-    nk_layout_row_dynamic(context, poe_ui_px(view, 22.0f), 1);
-    nk_label_colored(context, "Language preference is stored; translated resources are not connected yet.",
-        NK_TEXT_LEFT, poe_ui_muted_color(view));
 
     if (changed) {
         settings.language = (PoeLanguage)language;
