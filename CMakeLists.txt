@@ -96,7 +96,7 @@ if(POE_RENDERER_D3D12)
         ${nuklear_SOURCE_DIR}
         ${nuklear_SOURCE_DIR}/demo/d3d12
     )
-    target_link_libraries(poe_d3d12 PUBLIC d3d12 dxgi dxguid nuklear poe_ui)
+    target_link_libraries(poe_d3d12 PUBLIC d3d12 dxgi dxguid user32 nuklear poe_ui)
 
     target_compile_definitions(poe_renderer PRIVATE POE_HAS_D3D12=1)
     target_link_libraries(poe_renderer PUBLIC poe_d3d12 poe_platform)
