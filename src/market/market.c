@@ -184,6 +184,8 @@ int poe_market_analytics_calculate(
     size_t previous_valid_count = 0;
     size_t current_listings;
     size_t previous_listings;
+    const PoeMarketObservation *current_cohort = NULL;
+    size_t cohort_index;
     if (analytics == NULL || observations == NULL || observation_count == 0 ||
         observation_count > POE_MARKET_OBSERVATION_CAPACITY ||
         previous_count > POE_MARKET_OBSERVATION_CAPACITY ||
@@ -191,6 +193,13 @@ int poe_market_analytics_calculate(
     memset(analytics, 0, sizeof(*analytics));
     if (!poe_market_collect_prices(observations, observation_count,
             current_prices, &current_count, &current_listings, NULL)) return 0;
+    for (cohort_index = 0; cohort_index < observation_count; ++cohort_index) {
+        if (isfinite(observations[cohort_index].median_price) &&
+            observations[cohort_index].median_price > 0.0) {
+            current_cohort = &observations[cohort_index];
+            break;
+        }
+    }
     analytics->sample_count = current_count;
     analytics->listing_count = current_listings;
     analytics->minimum_price = current_prices[0];
@@ -201,7 +210,7 @@ int poe_market_analytics_calculate(
     analytics->is_low_confidence = current_count < 5 || current_listings < 5;
     if (previous_count != 0 &&
         poe_market_collect_prices(previous_period, previous_count,
-            previous_prices, &previous_valid_count, &previous_listings, &observations[0])) {
+            previous_prices, &previous_valid_count, &previous_listings, current_cohort)) {
         double previous_median = poe_market_quantile(previous_prices, previous_valid_count, 0.50);
         (void)previous_listings;
         analytics->absolute_change = analytics->median_price - previous_median;
