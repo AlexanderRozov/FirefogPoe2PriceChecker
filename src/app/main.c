@@ -143,12 +143,9 @@ static int poe_app_run(void)
     while (!window.closing) {
         if (league_catalog_thread != NULL &&
             WaitForSingleObject(league_catalog_thread, 0) == WAIT_OBJECT_0) {
-            if (league_catalog_load.succeeded) {
+            if (poe_league_catalog_validate(&league_catalog_load.catalog))
                 application.league_catalog = league_catalog_load.catalog;
-                application.league_catalog_state = 1;
-            } else {
-                application.league_catalog_state = -1;
-            }
+            application.league_catalog_state = league_catalog_load.succeeded ? 1 : -1;
             CloseHandle(league_catalog_thread);
             league_catalog_thread = NULL;
         }
