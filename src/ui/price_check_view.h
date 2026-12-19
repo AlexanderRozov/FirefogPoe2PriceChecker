@@ -21,5 +21,6 @@ int poe_price_check_view_create(PoePriceCheckView *view, HWND parent);
 void poe_price_check_view_layout(PoePriceCheckView *view, int width, int height);
 void poe_price_check_view_destroy(PoePriceCheckView *view);
 int poe_price_check_view_handle_command(PoePriceCheckView *view, HWND control, WORD notification);
+int poe_price_check_view_draw_item(PoePriceCheckView *view, const DRAWITEMSTRUCT *draw_item);
 
 #endif
