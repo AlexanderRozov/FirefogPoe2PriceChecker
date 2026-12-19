@@ -8,6 +8,7 @@
 - Windows 10/11 SDK.
 - Ninja for the vcpkg/Ninja preset.
 - Vulkan SDK is optional; DX12 is the active renderer implementation.
+- Git is required by CMake FetchContent to retrieve Nuklear v4.13.4 on the first configure.
 
 ## Ninja Multi-Config + vcpkg
 
@@ -28,6 +29,8 @@ Release:
     ctest --preset vs-debug-tests
 
 Open the repository folder in Visual Studio 2026 or CLion and select the matching CMake configure preset. The project does not maintain a separate solution or IDE-specific build definition.
+
+The first CMake configure downloads Nuklear v4.13.4 into the build's FetchContent directory. Subsequent configures reuse the cached checkout. An internet connection and Git are required for the initial configure.
 
 ## Renderer options
 
