@@ -8,6 +8,8 @@
 typedef struct PoeWindow {
     HWND hwnd;
     HBRUSH background_brush;
+    HBRUSH input_brush;
+    HBRUSH panel_brush;
     PoePriceCheckView price_check_view;
     int closing;
 } PoeWindow;
