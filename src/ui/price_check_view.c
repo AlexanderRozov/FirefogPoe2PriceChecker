@@ -74,6 +74,29 @@ static void poe_price_check_build_navigation(PoePriceCheckView *view)
     }
 }
 
+static int poe_price_check_has_item_text(const char *text)
+{
+    const unsigned char *character = (const unsigned char *)text;
+
+    if (character == NULL) {
+        return 0;
+    }
+
+    while (*character != '\0') {
+        if (*character != ' ' &&
+            *character != '\t' &&
+            *character != '\r' &&
+            *character != '\n' &&
+            *character != '\v' &&
+            *character != '\f') {
+            return 1;
+        }
+        ++character;
+    }
+
+    return 0;
+}
+
 static void poe_price_check_build_price_page(PoePriceCheckView *view)
 {
     struct nk_context *context = view->context;
@@ -92,7 +115,7 @@ static void poe_price_check_build_price_page(PoePriceCheckView *view)
     nk_layout_row_begin(context, NK_STATIC, 40.0f, 3);
     nk_layout_row_push(context, 150.0f);
     if (nk_button_label(context, "Check Price")) {
-        if (view->item_text[0] == '\0') {
+        if (!poe_price_check_has_item_text(view->item_text)) {
             (void)snprintf(
                 view->status_text,
                 sizeof(view->status_text),
@@ -230,8 +253,10 @@ void poe_price_check_view_build(
 
         poe_price_check_build_navigation(view);
 
-        nk_layout_row_dynamic(context, 10.0f, 1);
-        nk_spacing(context, 1);
+        nk_layout_row_dynamic(
+            context,
+            height > 170 ? (float)(height - 170) : 120.0f,
+            1);
 
         if (nk_group_begin(
                 context,
