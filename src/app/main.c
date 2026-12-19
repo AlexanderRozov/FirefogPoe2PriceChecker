@@ -30,6 +30,7 @@ static int poe_app_config_equal(const PoeAppConfig *left, const PoeAppConfig *ri
     if (left->backend != right->backend ||
         left->language != right->language ||
         left->theme != right->theme ||
+        strcmp(left->selected_league_id, right->selected_league_id) != 0 ||
         left->ui_scale != right->ui_scale ||
         left->start_minimized != right->start_minimized ||
         left->minimize_to_tray != right->minimize_to_tray ||
