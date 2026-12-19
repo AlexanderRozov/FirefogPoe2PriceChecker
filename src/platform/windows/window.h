@@ -10,6 +10,7 @@ struct nk_context;
 
 #define POE_WINDOW_MESSAGE_TRAY (WM_APP + 1)
 #define POE_WINDOW_MESSAGE_OPEN_SETTINGS (WM_APP + 2)
+#define POE_WINDOW_HOTKEY_ID_BASE 0x4100
 
 void poe_window_configure_clipboard(struct nk_context *context);
 int poe_window_read_clipboard_utf8(void *user_data, char *destination, size_t capacity);
@@ -22,6 +23,7 @@ typedef struct PoeWindow {
     int minimize_to_tray;
     int close_to_tray;
     int always_on_top;
+    unsigned int hotkey_registration_errors;
     PoeWindowEventHandler event_handler;
     void *event_handler_data;
 } PoeWindow;
@@ -33,6 +35,7 @@ void poe_window_set_event_handler(PoeWindow *window, PoeWindowEventHandler handl
 void poe_window_apply_settings(PoeWindow *window, const PoeAppConfig *config);
 void poe_window_show(PoeWindow *window);
 void poe_window_hide(PoeWindow *window);
+int poe_window_hotkeys_have_errors(const PoeWindow *window);
 float poe_window_get_scale(const PoeWindow *window);
 
 #endif
