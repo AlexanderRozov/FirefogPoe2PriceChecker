@@ -26,11 +26,11 @@ Typography uses Windows Segoe UI at effective-DPI font sizes from 12 to 72 px. I
 - Price Check: multiline copied-item text, Check Item, Paste and Clear actions, parsed item preview and explicit market-provider status.
 - Item Search: text query, rarity filter and result rows from persisted local checks. A future trade/catalog provider will extend this page without coupling UI to HTTP.
 - Recent Checks: persisted item/base/rarity summaries, reopen action and clear-history action with confirmation.
-- Settings: General (language), Appearance (theme and scale), Window and Tray (start minimized, minimize/close to tray, always-on-top), Behavior (clear-history confirmation) and Renderer status. The tray menu exposes Open, Settings, Open config folder and Exit. Renderer selection remains unavailable until Vulkan presentation is implemented.
+- Settings uses dedicated General, Appearance, Window, Overlay, Hotkeys, Data and Diagnostics sections. General, Appearance and Window are backed by persisted settings. Data exposes local history behavior. Overlay and Hotkeys currently document unavailable runtime capabilities rather than presenting non-functional controls. Diagnostics currently displays basic renderer/configuration context; persistent logging and an in-app error viewer remain future work. The tray menu exposes Open, Settings, Open config folder and Exit. Renderer selection remains unavailable until Vulkan presentation is implemented.
 
 ## Interaction
 
-Ctrl+1..4 switches pages. The notification-area icon remains available while the main window is hidden; its context menu provides Open, Settings and Exit. Clicking the window close button hides it to the tray by default, while Exit explicitly terminates the process.  Nuklear's Tab navigation moves focus through controls. Ctrl+C/Ctrl+X/Ctrl+V use the Win32 Unicode clipboard adapter. The primary action uses amber; secondary actions use raised surfaces. Keep status text explicit and never present an estimate without a real market response.
+Ctrl+1..4 switches the main pages. The Settings page has its own seven-section navigation. The notification-area icon remains available while the main window is hidden; its context menu provides Open, Settings and Exit. Clicking the window close button hides it to the tray by default, while Exit explicitly terminates the process.  Nuklear's Tab navigation moves focus through controls. Ctrl+C/Ctrl+X/Ctrl+V use the Win32 Unicode clipboard adapter. The primary action uses amber; secondary actions use raised surfaces. Keep status text explicit and never present an estimate without a real market response.
 
 ## Implementation
 
