@@ -89,13 +89,13 @@ int poe_settings_load(PoeAppConfig *config)
     loaded.confirm_clear_history = GetPrivateProfileIntW(L"Behavior", L"ConfirmClearHistory", loaded.confirm_clear_history, file_path) != 0;
     {
         static const wchar_t *enabled_keys[POE_HOTKEY_ACTION_COUNT] = {
-            L"ToggleWindowEnabled", L"OpenSettingsEnabled", L"ToggleOverlayEnabled"
+            L"ToggleWindowEnabled", L"OpenSettingsEnabled", L"ToggleOverlayEnabled", L"ToggleOverlayEnabled"
         };
         static const wchar_t *key_keys[POE_HOTKEY_ACTION_COUNT] = {
-            L"ToggleWindowKey", L"OpenSettingsKey", L"ToggleOverlayKey"
+            L"ToggleWindowKey", L"OpenSettingsKey", L"ToggleOverlayKey", L"ToggleOverlayKey"
         };
         static const wchar_t *modifier_keys[POE_HOTKEY_ACTION_COUNT] = {
-            L"ToggleWindowModifiers", L"OpenSettingsModifiers", L"ToggleOverlayModifiers"
+            L"ToggleWindowModifiers", L"OpenSettingsModifiers", L"ToggleOverlayModifiers", L"ToggleOverlayModifiers"
         };
         unsigned int index;
         for (index = 0; index < POE_HOTKEY_ACTION_COUNT; ++index) {
@@ -157,13 +157,13 @@ int poe_settings_save(const PoeAppConfig *config)
     if (!WritePrivateProfileStringW(L"Behavior", L"ConfirmClearHistory", value, file_path)) return 0;
     {
         static const wchar_t *enabled_keys[POE_HOTKEY_ACTION_COUNT] = {
-            L"ToggleWindowEnabled", L"OpenSettingsEnabled"
+            L"ToggleWindowEnabled", L"OpenSettingsEnabled", L"ToggleOverlayEnabled"
         };
         static const wchar_t *key_keys[POE_HOTKEY_ACTION_COUNT] = {
-            L"ToggleWindowKey", L"OpenSettingsKey"
+            L"ToggleWindowKey", L"OpenSettingsKey", L"ToggleOverlayKey"
         };
         static const wchar_t *modifier_keys[POE_HOTKEY_ACTION_COUNT] = {
-            L"ToggleWindowModifiers", L"OpenSettingsModifiers"
+            L"ToggleWindowModifiers", L"OpenSettingsModifiers", L"ToggleOverlayModifiers"
         };
         unsigned int index;
         for (index = 0; index < POE_HOTKEY_ACTION_COUNT; ++index) {
