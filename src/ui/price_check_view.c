@@ -64,17 +64,6 @@ static void poe_ui_apply_theme(struct nk_context *context, PoeTheme theme)
     (void)secondary;
 }
 
-static int poe_ui_has_text(const char *text)
-{
-    const unsigned char *cursor = (const unsigned char *)text;
-    if (cursor == NULL) return 0;
-    while (*cursor != '\0') {
-        if (!isspace(*cursor)) return 1;
-        ++cursor;
-    }
-    return 0;
-}
-
 static void poe_ui_dispatch(PoePriceCheckView *view, PoeApplicationIntent *intent)
 {
     if (view->application != NULL && poe_application_dispatch(view->application, intent)) {
@@ -176,7 +165,8 @@ static int poe_ui_search_match(const PoeRecentCheck *entry, const PoePriceCheckV
     if (view->search_rarity != POE_ITEM_RARITY_UNKNOWN && entry->item.rarity != view->search_rarity)
         return 0;
     if (text[0] == '\0') return 1;
-    return strstr(entry->item.name, text) != NULL || strstr(entry->item.base_type, text) != NULL;
+    return poe_item_contains_text(entry->item.name, text) ||
+        poe_item_contains_text(entry->item.base_type, text);
 }
 
 static void poe_ui_build_search_page(PoePriceCheckView *view)
@@ -228,6 +218,11 @@ static void poe_ui_build_search_page(PoePriceCheckView *view)
                 (void)snprintf(label, sizeof(label), "%s  —  %s  (%s)",
                     entry->item.name, entry->item.base_type, poe_item_rarity_name(entry->item.rarity));
                 if (nk_button_label(context, label)) {
+                    PoeApplicationIntent open_intent;
+                    memset(&open_intent, 0, sizeof(open_intent));
+                    open_intent.type = POE_INTENT_OPEN_RECENT_ITEM;
+                    open_intent.data.recent_index = index;
+                    poe_ui_dispatch(view, &open_intent);
                     (void)snprintf(view->item_text, sizeof(view->item_text), "%s", entry->item.raw_text);
                     view->active_page = POE_PRICE_CHECK_PAGE_PRICE;
                 }
@@ -266,6 +261,9 @@ static void poe_ui_build_recent_page(PoePriceCheckView *view)
                 (void)snprintf(label, sizeof(label), "%s  |  %s  |  %s",
                     entry->item.name, entry->item.base_type, poe_item_rarity_name(entry->item.rarity));
                 if (nk_button_label(context, label)) {
+                    intent.type = POE_INTENT_OPEN_RECENT_ITEM;
+                    intent.data.recent_index = index;
+                    poe_ui_dispatch(view, &intent);
                     (void)snprintf(view->item_text, sizeof(view->item_text), "%s", entry->item.raw_text);
                     view->active_page = POE_PRICE_CHECK_PAGE_PRICE;
                 }
