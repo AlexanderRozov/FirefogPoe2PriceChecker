@@ -129,16 +129,17 @@ static void poe_price_check_build_price_page(PoePriceCheckView *view)
     nk_label(context, "PRICE ESTIMATE", NK_TEXT_LEFT);
 
     nk_layout_row_dynamic(context, 68.0f, 1);
-    nk_group_begin(
-        context,
-        "price-result",
-        NK_WINDOW_BORDER | NK_WINDOW_NO_SCROLLBAR);
-    nk_label_wrap(
-        context,
-        view->has_checked_item
-            ? "No estimate available. The market service is not connected."
-            : "No item checked yet.");
-    nk_group_end(context);
+    if (nk_group_begin(
+            context,
+            "price-result",
+            NK_WINDOW_BORDER | NK_WINDOW_NO_SCROLLBAR)) {
+        nk_label_wrap(
+            context,
+            view->has_checked_item
+                ? "No estimate available. The market service is not connected."
+                : "No item checked yet.");
+        nk_group_end(context);
+    }
 }
 
 static void poe_price_check_build_placeholder_page(
