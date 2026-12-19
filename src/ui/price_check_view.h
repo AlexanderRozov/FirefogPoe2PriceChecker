@@ -12,6 +12,16 @@ typedef enum PoePriceCheckPage {
     POE_PRICE_CHECK_PAGE_SETTINGS
 } PoePriceCheckPage;
 
+typedef enum PoeSettingsPage {
+    POE_SETTINGS_PAGE_GENERAL = 0,
+    POE_SETTINGS_PAGE_APPEARANCE,
+    POE_SETTINGS_PAGE_WINDOW,
+    POE_SETTINGS_PAGE_OVERLAY,
+    POE_SETTINGS_PAGE_HOTKEYS,
+    POE_SETTINGS_PAGE_DATA,
+    POE_SETTINGS_PAGE_DIAGNOSTICS
+} PoeSettingsPage;
+
 typedef int (*PoePriceCheckPasteCallback)(void *user_data, char *destination, size_t destination_capacity);
 
 typedef struct PoePriceCheckView {
@@ -22,6 +32,7 @@ typedef struct PoePriceCheckView {
     char status_text[256];
     PoeItemRarity search_rarity;
     PoePriceCheckPage active_page;
+    PoeSettingsPage settings_page;
     PoeTheme theme;
     float scale;
     int confirm_clear_history;
