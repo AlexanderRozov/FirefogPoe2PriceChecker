@@ -29,11 +29,11 @@ CMake options:
 - **Settings:** dedicated General, Appearance, Window, Overlay, Hotkeys, Data and Diagnostics sections. General, Appearance and Window expose persisted settings; Data exposes local history behavior. Overlay settings control a separate layered Win32/GDI panel: position, opacity, click-through and visibility of item information, price-check status and notifications. Hotkeys support editable global combinations, duplicate detection and Win32 registration with OS-conflict reporting. Settings persist in `%APPDATA%\\Firefog\\Poe2PriceChecker\\settings.ini`.
 - **System tray:** the application keeps a notification-area icon with Open, Settings, Open config folder and Exit commands. Closing or minimizing the window hides it to the tray by default; Exit is available from the tray menu.
 - **Input:** clipboard integration, Ctrl+1..4 page shortcuts and Nuklear Tab focus navigation. Global shortcuts default to Ctrl+Shift+P (show/hide application), Ctrl+Shift+S (Settings) and Ctrl+Shift+O (show/hide overlay); all can be rebound in Settings.
-- **Display:** per-monitor-v2 DPI awareness and Segoe UI font sizes matched to effective DPI and user scale.
+- **Display:** per-monitor-v2 DPI awareness and oversampled Segoe UI font atlas sizes matched to effective DPI and user scale.
 
 ## Current limitations
 
-No trade/catalog provider is connected. Item Search is local-history search only, and Price Check does not return market prices. Language preference is stored, but translated resources are not implemented. Vulkan presentation is not implemented; DX12 is the active backend. See [docs/ROADMAP.md](docs/ROADMAP.md).
+No trade/catalog provider is connected. Item Search is local-history search only, and Price Check does not return market prices. League selection, remote item filters, price results and price analytics are not implemented yet. Language preference is stored, but translated resources are not implemented. Vulkan presentation is not implemented; DX12 is the active backend. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Compliance
 
