@@ -23,7 +23,7 @@
 - [x] Language preference, dark/light theme and UI scale settings.
 - [x] Tray/window behavior settings and clear-history confirmation preference.
 - [x] Ctrl+1..4 page shortcuts and Nuklear Tab keyboard focus navigation.
-- [x] Split Settings into dedicated General, Appearance, Window, Overlay, Hotkeys, Data and Diagnostics sections (runtime controls remain tracked below).
+- [x] Split Settings into dedicated General, Appearance, Window, Overlay, Hotkeys, Data and Diagnostics sections.
 - [x] Dark/light palettes and DPI-specific Segoe UI fonts.
 - [x] Per-monitor-v2 DPI awareness and DPI-scaled layout metrics.
 - [x] Persist overlay position, opacity, click-through preference and per-element visibility settings.
