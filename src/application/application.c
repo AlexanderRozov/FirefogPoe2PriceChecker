@@ -74,6 +74,7 @@ int poe_application_dispatch(PoeApplicationState *application, const PoeApplicat
         memset(application->recent, 0, sizeof(application->recent));
         memset(&application->selected_item, 0, sizeof(application->selected_item));
         application->recent_count = 0;
+        application->search_match_count = 0;
         application->has_selected_item = 0;
         poe_application_set_status(application, "Recent checks cleared.");
         return 1;
