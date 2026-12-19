@@ -1000,7 +1000,6 @@ void nk_d3d12_shutdown(void)
     /* DirectX 12 cleanup */
     if (d3d12.pipeline_state) ID3D12PipelineState_Release(d3d12.pipeline_state);
     if (d3d12.root_signature) ID3D12RootSignature_Release(d3d12.root_signature);
-    if (d3d12.device) ID3D12Device_Release(d3d12.device);
     for (frame_index = 0; frame_index < 2; ++frame_index) {
         if (d3d12.desc_heap[frame_index]) ID3D12DescriptorHeap_Release(d3d12.desc_heap[frame_index]);
         if (d3d12.upload_buffer[frame_index]) ID3D12Resource_Release(d3d12.upload_buffer[frame_index]);
@@ -1012,5 +1011,6 @@ void nk_d3d12_shutdown(void)
         ID3D12Resource_Release(d3d12.font_texture);
     if(d3d12.font_upload_buffer)
         ID3D12Resource_Release(d3d12.font_upload_buffer);
+    if (d3d12.device) ID3D12Device_Release(d3d12.device);
     memset(&d3d12, 0, sizeof(d3d12));
 }
