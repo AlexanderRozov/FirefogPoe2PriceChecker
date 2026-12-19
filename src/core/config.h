@@ -49,6 +49,14 @@ typedef struct PoeAppConfig {
     int always_on_top;
     int confirm_clear_history;
     PoeHotkey hotkeys[POE_HOTKEY_ACTION_COUNT];
+    int overlay_enabled;
+    int overlay_x;
+    int overlay_y;
+    float overlay_opacity;
+    int overlay_click_through;
+    int overlay_show_item_info;
+    int overlay_show_price_check;
+    int overlay_show_status;
 } PoeAppConfig;
 
 void poe_config_defaults(PoeAppConfig *config);
