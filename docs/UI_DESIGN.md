@@ -26,7 +26,7 @@ Typography uses Windows Segoe UI at effective-DPI font sizes from 12 to 72 px. I
 - Price Check: multiline copied-item text, Check Item, Paste and Clear actions, parsed item preview and explicit market-provider status.
 - Item Search: text query, rarity filter and result rows from persisted local checks. A future trade/catalog provider will extend this page without coupling UI to HTTP.
 - Recent Checks: persisted item/base/rarity summaries, reopen action and clear-history action with confirmation.
-- Settings: General (language), Appearance (theme and scale), Window and Tray (start minimized, minimize/close to tray, always-on-top), Behavior (clear-history confirmation) and Renderer status. The tray menu exposes Open, Settings and Exit. Renderer selection remains unavailable until Vulkan presentation is implemented.
+- Settings: General (language), Appearance (theme and scale), Window and Tray (start minimized, minimize/close to tray, always-on-top), Behavior (clear-history confirmation) and Renderer status. The tray menu exposes Open, Settings, Open config folder and Exit. Renderer selection remains unavailable until Vulkan presentation is implemented.
 
 ## Interaction
 
