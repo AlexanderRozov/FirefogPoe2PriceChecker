@@ -7,12 +7,12 @@
 - [x] DX12 device, direct command queue, command allocators and command list.
 - [x] DX12 flip-model swap chain, RTVs, frame fences and present loop.
 - [x] DX12 resize handling and orderly GPU wait during shutdown.
-- [ ] Persist settings and expose backend selector.
+- [x] Define typed language settings and validate application configuration.\n- [ ] Persist settings and expose backend selector.
 
 ## User interface
 - [x] Initial Price Check screen with multiline item input.
 - [x] Clipboard Paste and input Clear actions.
-- [x] Check Price empty-input validation and honest placeholder result state.
+- [x] Check Price empty/whitespace-input validation and honest placeholder result state.\n- [x] Enforce an item-input length limit and minimum usable window dimensions.
 - [x] Initial dark palette and custom amber/secondary button rendering.
 - [ ] Replace temporary Win32 controls with shared Nuklear widgets.
 - [ ] Add reusable panels, text fields, tabs, tooltips and keyboard navigation.
