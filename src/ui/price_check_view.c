@@ -108,10 +108,21 @@ static void poe_price_check_build_price_page(PoePriceCheckView *view)
 
     nk_layout_row_push(context, 90.0f);
     if (nk_button_label(context, "Paste")) {
-        (void)snprintf(
-            view->status_text,
-            sizeof(view->status_text),
-            "Clipboard integration is being moved to the platform adapter.");
+        if (view->paste_callback != NULL &&
+            view->paste_callback(
+                view->paste_user_data,
+                view->item_text,
+                sizeof(view->item_text))) {
+            (void)snprintf(
+                view->status_text,
+                sizeof(view->status_text),
+                "Item text pasted from clipboard.");
+        } else {
+            (void)snprintf(
+                view->status_text,
+                sizeof(view->status_text),
+                "Clipboard does not contain text.");
+        }
     }
 
     nk_layout_row_push(context, 90.0f);
@@ -172,6 +183,19 @@ void poe_price_check_view_init(
     if (context != NULL) {
         poe_price_check_apply_style(context);
     }
+}
+
+void poe_price_check_view_set_paste_callback(
+    PoePriceCheckView *view,
+    PoePriceCheckPasteCallback callback,
+    void *user_data)
+{
+    if (view == NULL) {
+        return;
+    }
+
+    view->paste_callback = callback;
+    view->paste_user_data = user_data;
 }
 
 void poe_price_check_view_build(
