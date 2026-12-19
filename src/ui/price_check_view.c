@@ -1,5 +1,6 @@
 #include "ui/price_check_view.h"
 
+#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -14,10 +15,14 @@
 #define POE_COLOR_ACCENT nk_rgb(201, 154, 69)
 #define POE_COLOR_ACCENT_HOVER nk_rgb(217, 173, 92)
 
-static void poe_price_check_apply_style(struct nk_context *context)
+static float poe_ui_px(const PoePriceCheckView *view, float value)
+{
+    return value * (view->scale > 0.1f ? view->scale : 1.0f);
+}
+
+static void poe_ui_apply_theme(struct nk_context *context)
 {
     struct nk_color colors[NK_COLOR_COUNT];
-
     memcpy(colors, nk_default_color_style, sizeof(colors));
     colors[NK_COLOR_TEXT] = POE_COLOR_TEXT;
     colors[NK_COLOR_WINDOW] = POE_COLOR_WINDOW;
@@ -47,87 +52,39 @@ static void poe_price_check_apply_style(struct nk_context *context)
     colors[NK_COLOR_SCROLLBAR_CURSOR_HOVER] = POE_COLOR_SECONDARY;
     colors[NK_COLOR_SCROLLBAR_CURSOR_ACTIVE] = POE_COLOR_ACCENT;
     colors[NK_COLOR_TAB_HEADER] = POE_COLOR_PANEL;
-
     nk_style_from_table(context, colors);
 }
 
-static void poe_price_check_build_navigation(PoePriceCheckView *view)
+static int poe_ui_has_text(const char *text)
 {
-    static const char *labels[] = {
-        "Price Check",
-        "Item Search",
-        "Recent Checks",
-        "Settings"
-    };
-    int index;
-
-    nk_layout_row_dynamic(view->context, 38.0f, 4);
-    for (index = 0; index < (int)(sizeof(labels) / sizeof(labels[0])); ++index) {
-        nk_bool selected = (nk_bool)(view->active_page == (PoePriceCheckPage)index);
-        if (nk_selectable_label(
-                view->context,
-                labels[index],
-                NK_TEXT_CENTERED,
-                &selected)) {
-            view->active_page = (PoePriceCheckPage)index;
-        }
+    const unsigned char *cursor = (const unsigned char *)text;
+    if (cursor == NULL) return 0;
+    while (*cursor != '\0') {
+        if (!isspace(*cursor)) return 1;
+        ++cursor;
     }
-}
-
-static int poe_price_check_has_item_text(const char *text)
-{
-    const unsigned char *character = (const unsigned char *)text;
-
-    if (character == NULL) {
-        return 0;
-    }
-
-    while (*character != '\0') {
-        if (*character != ' ' &&
-            *character != '\t' &&
-            *character != '\r' &&
-            *character != '\n' &&
-            *character != '\v' &&
-            *character != '\f') {
-            return 1;
-        }
-        ++character;
-    }
-
     return 0;
 }
 
-static nk_bool poe_price_check_primary_button(
-    struct nk_context *context,
-    const char *label)
+static void poe_ui_dispatch(PoePriceCheckView *view, PoeApplicationIntent *intent)
 {
-    (void)nk_style_push_style_item(
-        context,
-        &context->style.button.normal,
-        nk_style_item_color(POE_COLOR_ACCENT));
-    (void)nk_style_push_style_item(
-        context,
-        &context->style.button.hover,
-        nk_style_item_color(POE_COLOR_ACCENT_HOVER));
-    (void)nk_style_push_style_item(
-        context,
-        &context->style.button.active,
-        nk_style_item_color(POE_COLOR_ACCENT_HOVER));
-    (void)nk_style_push_color(
-        context,
-        &context->style.button.text_normal,
-        POE_COLOR_WINDOW);
-    (void)nk_style_push_color(
-        context,
-        &context->style.button.text_hover,
-        POE_COLOR_WINDOW);
-    (void)nk_style_push_color(
-        context,
-        &context->style.button.text_active,
-        POE_COLOR_WINDOW);
+    if (view->application != NULL && poe_application_dispatch(view->application, intent)) {
+        (void)snprintf(view->status_text, sizeof(view->status_text), "%s", view->application->status);
+    } else if (view->application != NULL) {
+        (void)snprintf(view->status_text, sizeof(view->status_text), "%s", view->application->status);
+    }
+}
 
-    nk_bool clicked = nk_button_label(context, label);
-
+static nk_bool poe_ui_primary_button(struct nk_context *context, const char *label)
+{
+    nk_bool clicked;
+    (void)nk_style_push_style_item(context, &context->style.button.normal, nk_style_item_color(POE_COLOR_ACCENT));
+    (void)nk_style_push_style_item(context, &context->style.button.hover, nk_style_item_color(POE_COLOR_ACCENT_HOVER));
+    (void)nk_style_push_style_item(context, &context->style.button.active, nk_style_item_color(POE_COLOR_ACCENT_HOVER));
+    (void)nk_style_push_color(context, &context->style.button.text_normal, POE_COLOR_WINDOW);
+    (void)nk_style_push_color(context, &context->style.button.text_hover, POE_COLOR_WINDOW);
+    (void)nk_style_push_color(context, &context->style.button.text_active, POE_COLOR_WINDOW);
+    clicked = nk_button_label(context, label);
     (void)nk_style_pop_color(context);
     (void)nk_style_pop_color(context);
     (void)nk_style_pop_color(context);
@@ -137,191 +94,305 @@ static nk_bool poe_price_check_primary_button(
     return clicked;
 }
 
-static void poe_price_check_build_price_page(PoePriceCheckView *view)
+static void poe_ui_build_navigation(PoePriceCheckView *view)
+{
+    static const char *labels[] = { "Price Check", "Item Search", "Recent Checks", "Settings" };
+    int index;
+    nk_layout_row_dynamic(view->context, poe_ui_px(view, 38.0f), 4);
+    for (index = 0; index < 4; ++index) {
+        nk_bool selected = (nk_bool)(view->active_page == (PoePriceCheckPage)index);
+        if (nk_selectable_label(view->context, labels[index], NK_TEXT_CENTERED, &selected))
+            view->active_page = (PoePriceCheckPage)index;
+    }
+}
+
+static void poe_ui_build_price_page(PoePriceCheckView *view)
 {
     struct nk_context *context = view->context;
-
-    nk_layout_row_dynamic(context, 24.0f, 1);
+    PoeApplicationIntent intent;
+    nk_layout_row_dynamic(context, poe_ui_px(view, 22.0f), 1);
     nk_label(context, "ITEM DESCRIPTION", NK_TEXT_LEFT);
+    nk_layout_row_dynamic(context, poe_ui_px(view, 160.0f), 1);
+    (void)nk_edit_string_zero_terminated(context, NK_EDIT_BOX | NK_EDIT_MULTILINE,
+        view->item_text, (int)sizeof(view->item_text), nk_filter_default);
 
-    nk_layout_row_dynamic(context, 160.0f, 1);
-    (void)nk_edit_string_zero_terminated(
-        context,
-        NK_EDIT_BOX | NK_EDIT_MULTILINE,
-        view->item_text,
-        (int)sizeof(view->item_text),
-        nk_filter_default);
-
-    nk_layout_row_begin(context, NK_STATIC, 40.0f, 3);
-    nk_layout_row_push(context, 150.0f);
-    if (poe_price_check_primary_button(context, "Check Price")) {
-        if (!poe_price_check_has_item_text(view->item_text)) {
-            (void)snprintf(
-                view->status_text,
-                sizeof(view->status_text),
-                "Enter an item description first.");
-        } else {
-            view->has_checked_item = 1;
-            (void)snprintf(
-                view->status_text,
-                sizeof(view->status_text),
-                "Item captured. Pricing provider is not connected yet.");
-        }
+    nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 38.0f), 3);
+    nk_layout_row_push(context, 0.46f);
+    if (poe_ui_primary_button(context, "Check Item")) {
+        memset(&intent, 0, sizeof(intent));
+        intent.type = POE_INTENT_CHECK_ITEM;
+        intent.data.item_text = view->item_text;
+        poe_ui_dispatch(view, &intent);
     }
-
-    nk_layout_row_push(context, 90.0f);
+    nk_layout_row_push(context, 0.27f);
     if (nk_button_label(context, "Paste")) {
         if (view->paste_callback != NULL &&
-            view->paste_callback(
-                view->paste_user_data,
-                view->item_text,
-                sizeof(view->item_text))) {
-            (void)snprintf(
-                view->status_text,
-                sizeof(view->status_text),
-                "Item text pasted from clipboard.");
-        } else {
-            (void)snprintf(
-                view->status_text,
-                sizeof(view->status_text),
-                "Clipboard does not contain text.");
-        }
+            view->paste_callback(view->paste_user_data, view->item_text, sizeof(view->item_text)))
+            (void)snprintf(view->status_text, sizeof(view->status_text), "Item text pasted from clipboard.");
+        else
+            (void)snprintf(view->status_text, sizeof(view->status_text), "Clipboard does not contain text.");
     }
-
-    nk_layout_row_push(context, 90.0f);
+    nk_layout_row_push(context, 0.27f);
     if (nk_button_label(context, "Clear")) {
         view->item_text[0] = '\0';
-        view->has_checked_item = 0;
         (void)snprintf(view->status_text, sizeof(view->status_text), "Input cleared.");
     }
     nk_layout_row_end(context);
 
-    nk_layout_row_dynamic(context, 30.0f, 1);
+    nk_layout_row_dynamic(context, poe_ui_px(view, 32.0f), 1);
     nk_label_colored(context, view->status_text, NK_TEXT_LEFT, POE_COLOR_SECONDARY);
-
-    nk_layout_row_dynamic(context, 26.0f, 1);
-    nk_label(context, "PRICE ESTIMATE", NK_TEXT_LEFT);
-
-    nk_layout_row_dynamic(context, 68.0f, 1);
-    if (nk_group_begin(
-            context,
-            "price-result",
-            NK_WINDOW_BORDER | NK_WINDOW_NO_SCROLLBAR)) {
-        nk_label_wrap(
-            context,
-            view->has_checked_item
-                ? "No estimate available. The market service is not connected."
-                : "No item checked yet.");
+    nk_layout_row_dynamic(context, poe_ui_px(view, 25.0f), 1);
+    nk_label(context, "PARSED ITEM", NK_TEXT_LEFT);
+    nk_layout_row_dynamic(context, poe_ui_px(view, 74.0f), 1);
+    if (nk_group_begin(context, "parsed-item-preview", NK_WINDOW_BORDER)) {
+        PoeItem parsed;
+        if (poe_item_parse(&parsed, view->item_text)) {
+            char line[256];
+            (void)snprintf(line, sizeof(line), "%s", parsed.name);
+            nk_label(context, line, NK_TEXT_LEFT);
+            (void)snprintf(line, sizeof(line), "%s  |  %s%s",
+                parsed.base_type, poe_item_rarity_name(parsed.rarity),
+                parsed.has_item_level ? "  |  item level available" : "");
+            nk_label_colored(context, line, NK_TEXT_LEFT, POE_COLOR_SECONDARY);
+        } else {
+            nk_label_colored(context, "The parsed item preview will appear here.", NK_TEXT_LEFT, POE_COLOR_MUTED);
+        }
         nk_group_end(context);
     }
 }
 
-static void poe_price_check_build_placeholder_page(
-    PoePriceCheckView *view,
-    const char *heading,
-    const char *description)
+static int poe_ui_search_match(const PoeRecentCheck *entry, const PoePriceCheckView *view)
 {
-    nk_layout_row_dynamic(view->context, 28.0f, 1);
-    nk_label(view->context, heading, NK_TEXT_LEFT);
-
-    nk_layout_row_dynamic(view->context, 64.0f, 1);
-    nk_label_wrap(view->context, description);
+    const char *text = view->search_text;
+    if (view->search_rarity != POE_ITEM_RARITY_UNKNOWN && entry->item.rarity != view->search_rarity)
+        return 0;
+    if (text[0] == '\0') return 1;
+    return strstr(entry->item.name, text) != NULL || strstr(entry->item.base_type, text) != NULL;
 }
 
-void poe_price_check_view_init(
-    PoePriceCheckView *view,
-    struct nk_context *context)
+static void poe_ui_build_search_page(PoePriceCheckView *view)
 {
-    if (view == NULL) {
-        return;
-    }
+    struct nk_context *context = view->context;
+    PoeApplicationIntent intent;
+    size_t index;
+    size_t matches = 0;
+    static const char *rarity_labels[] = { "All rarities", "Normal", "Magic", "Rare", "Unique" };
 
+    nk_layout_row_dynamic(context, poe_ui_px(view, 24.0f), 1);
+    nk_label(context, "SEARCH YOUR RECENTLY CHECKED ITEMS", NK_TEXT_LEFT);
+    nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 34.0f), 2);
+    nk_layout_row_push(context, 0.68f);
+    (void)nk_edit_string_zero_terminated(context, NK_EDIT_FIELD, view->search_text,
+        (int)sizeof(view->search_text), nk_filter_default);
+    nk_layout_row_push(context, 0.32f);
+    if (nk_combo_begin_label(context, rarity_labels[(int)view->search_rarity], nk_vec2(poe_ui_px(view, 180.0f), poe_ui_px(view, 180.0f)))) {
+        nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
+        for (index = 0; index < 5; ++index) {
+            if (nk_combo_item_label(context, rarity_labels[index], NK_TEXT_LEFT)) {
+                view->search_rarity = (PoeItemRarity)index;
+                nk_combo_close(context);
+                break;
+            }
+        }
+        nk_combo_end(context);
+    }
+    nk_layout_row_end(context);
+
+    memset(&intent, 0, sizeof(intent));
+    intent.type = POE_INTENT_SEARCH_ITEMS;
+    (void)snprintf(intent.data.search.text, sizeof(intent.data.search.text), "%s", view->search_text);
+    intent.data.search.rarity = view->search_rarity;
+    if (view->application != NULL) (void)poe_application_dispatch(view->application, &intent);
+
+    nk_layout_row_dynamic(context, poe_ui_px(view, 24.0f), 1);
+    nk_label_colored(context, "Local history only — connect a trade/catalog provider for market-wide search.",
+        NK_TEXT_LEFT, POE_COLOR_MUTED);
+
+    nk_layout_row_dynamic(context, poe_ui_px(view, 250.0f), 1);
+    if (nk_group_begin(context, "item-search-results", NK_WINDOW_BORDER | NK_WINDOW_SCROLL_AUTO_HIDE)) {
+        if (view->application != NULL) {
+            for (index = 0; index < view->application->recent_count; ++index) {
+                const PoeRecentCheck *entry = poe_application_recent_at(view->application, index);
+                char label[384];
+                if (entry == NULL || !poe_ui_search_match(entry, view)) continue;
+                ++matches;
+                (void)snprintf(label, sizeof(label), "%s  —  %s  (%s)",
+                    entry->item.name, entry->item.base_type, poe_item_rarity_name(entry->item.rarity));
+                if (nk_button_label(context, label)) {
+                    (void)snprintf(view->item_text, sizeof(view->item_text), "%s", entry->item.raw_text);
+                    view->active_page = POE_PRICE_CHECK_PAGE_PRICE;
+                }
+            }
+        }
+        if (matches == 0) nk_label_colored(context, "No matching items in local history.", NK_TEXT_LEFT, POE_COLOR_MUTED);
+        nk_group_end(context);
+    }
+}
+
+static void poe_ui_build_recent_page(PoePriceCheckView *view)
+{
+    struct nk_context *context = view->context;
+    size_t index;
+    PoeApplicationIntent intent;
+    nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 34.0f), 2);
+    nk_layout_row_push(context, 0.72f);
+    nk_label(context, "RECENT ITEM CHECKS", NK_TEXT_LEFT);
+    nk_layout_row_push(context, 0.28f);
+    if (nk_button_label(context, "Clear History")) {
+        memset(&intent, 0, sizeof(intent));
+        intent.type = POE_INTENT_CLEAR_RECENT;
+        poe_ui_dispatch(view, &intent);
+    }
+    nk_layout_row_end(context);
+
+    nk_layout_row_dynamic(context, poe_ui_px(view, 300.0f), 1);
+    if (nk_group_begin(context, "recent-check-list", NK_WINDOW_BORDER | NK_WINDOW_SCROLL_AUTO_HIDE)) {
+        if (view->application == NULL || view->application->recent_count == 0) {
+            nk_label_colored(context, "No checks recorded in this session.", NK_TEXT_LEFT, POE_COLOR_MUTED);
+        } else {
+            for (index = 0; index < view->application->recent_count; ++index) {
+                const PoeRecentCheck *entry = poe_application_recent_at(view->application, index);
+                char label[384];
+                if (entry == NULL) continue;
+                (void)snprintf(label, sizeof(label), "%s  |  %s  |  %s",
+                    entry->item.name, entry->item.base_type, poe_item_rarity_name(entry->item.rarity));
+                if (nk_button_label(context, label)) {
+                    (void)snprintf(view->item_text, sizeof(view->item_text), "%s", entry->item.raw_text);
+                    view->active_page = POE_PRICE_CHECK_PAGE_PRICE;
+                }
+            }
+        }
+        nk_group_end(context);
+    }
+    nk_layout_row_dynamic(context, poe_ui_px(view, 26.0f), 1);
+    nk_label_colored(context, "History is kept in memory for this session (up to 32 entries).",
+        NK_TEXT_LEFT, POE_COLOR_MUTED);
+}
+
+static void poe_ui_build_settings_page(PoePriceCheckView *view)
+{
+    struct nk_context *context = view->context;
+    PoeApplicationIntent intent;
+    PoeAppConfig settings;
+    nk_bool changed = nk_false;
+    int language;
+    int backend;
+
+    if (view->application == NULL) return;
+    settings = view->application->settings;
+    language = (int)settings.language;
+    backend = (int)settings.backend;
+
+    nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
+    nk_label(context, "APPLICATION", NK_TEXT_LEFT);
+    nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 36.0f), 2);
+    nk_layout_row_push(context, 0.42f);
+    nk_label(context, "Language", NK_TEXT_LEFT);
+    nk_layout_row_push(context, 0.58f);
+    if (nk_combo_begin_label(context,
+            language == POE_LANGUAGE_RUSSIAN ? "Russian" :
+            language == POE_LANGUAGE_ENGLISH ? "English" : "System default",
+            nk_vec2(poe_ui_px(view, 190.0f), poe_ui_px(view, 120.0f)))) {
+        nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
+        if (nk_combo_item_label(context, "System default", NK_TEXT_LEFT)) { language = POE_LANGUAGE_SYSTEM; changed = nk_true; }
+        if (nk_combo_item_label(context, "English", NK_TEXT_LEFT)) { language = POE_LANGUAGE_ENGLISH; changed = nk_true; }
+        if (nk_combo_item_label(context, "Russian", NK_TEXT_LEFT)) { language = POE_LANGUAGE_RUSSIAN; changed = nk_true; }
+        nk_combo_end(context);
+    }
+    nk_layout_row_end(context);
+
+    nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 36.0f), 2);
+    nk_layout_row_push(context, 0.42f);
+    nk_label(context, "Renderer", NK_TEXT_LEFT);
+    nk_layout_row_push(context, 0.58f);
+    nk_label(context, backend == POE_BACKEND_VULKAN ? "Vulkan (not available)" : "Direct3D 12", NK_TEXT_LEFT);
+    nk_layout_row_end(context);
+
+    nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
+    nk_label(context, "DISPLAY", NK_TEXT_LEFT);
+    nk_layout_row_dynamic(context, poe_ui_px(view, 34.0f), 1);
+    nk_label(context, "UI scale follows Windows display DPI automatically.", NK_TEXT_LEFT);
+    nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+    nk_label_colored(context, "Settings are currently session-only; persistence will be added with the configuration store.",
+        NK_TEXT_LEFT, POE_COLOR_MUTED);
+
+    if (changed) {
+        settings.language = (PoeLanguage)language;
+        memset(&intent, 0, sizeof(intent));
+        intent.type = POE_INTENT_UPDATE_SETTINGS;
+        intent.data.settings = settings;
+        poe_ui_dispatch(view, &intent);
+    }
+}
+
+void poe_price_check_view_init(PoePriceCheckView *view, struct nk_context *context)
+{
+    if (view == NULL) return;
     memset(view, 0, sizeof(*view));
     view->context = context;
-    (void)snprintf(
-        view->status_text,
-        sizeof(view->status_text),
-        "Ready. Paste an item description to begin.");
-
-    if (context != NULL) {
-        poe_price_check_apply_style(context);
-    }
+    view->scale = 1.0f;
+    view->search_rarity = POE_ITEM_RARITY_UNKNOWN;
+    (void)snprintf(view->status_text, sizeof(view->status_text), "Ready. Paste an item description to begin.");
+    if (context != NULL) poe_ui_apply_theme(context);
 }
 
-void poe_price_check_view_set_paste_callback(
-    PoePriceCheckView *view,
-    PoePriceCheckPasteCallback callback,
-    void *user_data)
+void poe_price_check_view_set_application(PoePriceCheckView *view, PoeApplicationState *application)
 {
-    if (view == NULL) {
-        return;
-    }
+    if (view != NULL) view->application = application;
+}
 
+void poe_price_check_view_set_scale(PoePriceCheckView *view, float scale)
+{
+    if (view == NULL || scale < 0.75f || scale > 4.0f) return;
+    view->scale = scale;
+}
+
+void poe_price_check_view_set_paste_callback(PoePriceCheckView *view,
+    PoePriceCheckPasteCallback callback, void *user_data)
+{
+    if (view == NULL) return;
     view->paste_callback = callback;
     view->paste_user_data = user_data;
 }
 
-void poe_price_check_view_build(
-    PoePriceCheckView *view,
-    int width,
-    int height)
+void poe_price_check_view_handle_key(PoePriceCheckView *view, unsigned int virtual_key, int control_down)
+{
+    if (view == NULL || !control_down) return;
+    if (virtual_key >= '1' && virtual_key <= '4')
+        view->active_page = (PoePriceCheckPage)(virtual_key - '1');
+}
+
+void poe_price_check_view_build(PoePriceCheckView *view, int width, int height)
 {
     struct nk_context *context;
-
-    if (view == NULL || view->context == NULL || width <= 0 || height <= 0) {
-        return;
-    }
-
+    if (view == NULL || view->context == NULL || width <= 0 || height <= 0) return;
     context = view->context;
-    if (nk_begin(
-            context,
-            "Firefog PoE2 Price Checker",
-            nk_rect(0.0f, 0.0f, (float)width, (float)height),
-            NK_WINDOW_NO_SCROLLBAR)) {
-        nk_layout_row_dynamic(context, 34.0f, 1);
-        nk_label(context, "PRICE CHECK", NK_TEXT_LEFT);
 
-        nk_layout_row_dynamic(context, 24.0f, 1);
-        nk_label_colored(
-            context,
-            "A compact market companion for Path of Exile 2.",
-            NK_TEXT_LEFT,
-            POE_COLOR_SECONDARY);
-
-        nk_layout_row_dynamic(context, 12.0f, 1);
+    if (nk_begin(context, "Firefog PoE2 Price Checker",
+        nk_rect(0.0f, 0.0f, (float)width, (float)height), NK_WINDOW_NO_SCROLLBAR)) {
+        nk_layout_row_dynamic(context, poe_ui_px(view, 34.0f), 1);
+        nk_label(context, "FIREF0G  /  PATH OF EXILE 2", NK_TEXT_LEFT);
+        nk_layout_row_dynamic(context, poe_ui_px(view, 22.0f), 1);
+        nk_label_colored(context, "Market companion  •  Item parsing  •  Local history",
+            NK_TEXT_LEFT, POE_COLOR_SECONDARY);
+        nk_layout_row_dynamic(context, poe_ui_px(view, 12.0f), 1);
         nk_spacing(context, 1);
+        poe_ui_build_navigation(view);
 
-        poe_price_check_build_navigation(view);
-
-        nk_layout_row_dynamic(
-            context,
-            height > 150 ? (float)(height - 150) : 120.0f,
-            1);
-
-        if (nk_group_begin(
-                context,
-                "page-content",
-                NK_WINDOW_BORDER | NK_WINDOW_NO_SCROLLBAR)) {
-            if (view->active_page == POE_PRICE_CHECK_PAGE_PRICE) {
-                poe_price_check_build_price_page(view);
-            } else if (view->active_page == POE_PRICE_CHECK_PAGE_SEARCH) {
-                poe_price_check_build_placeholder_page(
-                    view,
-                    "ITEM SEARCH",
-                    "Search by item name and category. The search provider is not connected yet.");
-            } else if (view->active_page == POE_PRICE_CHECK_PAGE_RECENT) {
-                poe_price_check_build_placeholder_page(
-                    view,
-                    "RECENT CHECKS",
-                    "Previously checked items will appear here when history storage is implemented.");
-            } else {
-                poe_price_check_build_placeholder_page(
-                    view,
-                    "SETTINGS",
-                    "Language, renderer and cache settings will be available here.");
+        nk_layout_row_dynamic(context, (float)height - poe_ui_px(view, 126.0f), 1);
+        if (nk_group_begin(context, "page-content", NK_WINDOW_BORDER | NK_WINDOW_SCROLL_AUTO_HIDE)) {
+            switch (view->active_page) {
+            case POE_PRICE_CHECK_PAGE_PRICE: poe_ui_build_price_page(view); break;
+            case POE_PRICE_CHECK_PAGE_SEARCH: poe_ui_build_search_page(view); break;
+            case POE_PRICE_CHECK_PAGE_RECENT: poe_ui_build_recent_page(view); break;
+            case POE_PRICE_CHECK_PAGE_SETTINGS: poe_ui_build_settings_page(view); break;
+            default: view->active_page = POE_PRICE_CHECK_PAGE_PRICE; break;
             }
             nk_group_end(context);
         }
+        nk_layout_row_dynamic(context, poe_ui_px(view, 22.0f), 1);
+        nk_label_colored(context, view->application != NULL ? view->application->status : view->status_text,
+            NK_TEXT_LEFT, POE_COLOR_MUTED);
     }
     nk_end(context);
 }
