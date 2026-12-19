@@ -22,8 +22,8 @@ typedef struct PoePriceCheckView {
     char status_text[256];
     PoeItemRarity search_rarity;
     PoePriceCheckPage active_page;
+    PoeTheme theme;
     float scale;
-    int show_all_rarities;
     PoePriceCheckPasteCallback paste_callback;
     void *paste_user_data;
 } PoePriceCheckView;
@@ -31,6 +31,7 @@ typedef struct PoePriceCheckView {
 void poe_price_check_view_init(PoePriceCheckView *view, struct nk_context *context);
 void poe_price_check_view_set_application(PoePriceCheckView *view, PoeApplicationState *application);
 void poe_price_check_view_set_scale(PoePriceCheckView *view, float scale);
+void poe_price_check_view_set_theme(PoePriceCheckView *view, PoeTheme theme);
 void poe_price_check_view_set_paste_callback(PoePriceCheckView *view, PoePriceCheckPasteCallback callback, void *user_data);
 void poe_price_check_view_handle_key(PoePriceCheckView *view, unsigned int virtual_key, int control_down);
 void poe_price_check_view_build(PoePriceCheckView *view, int width, int height);
