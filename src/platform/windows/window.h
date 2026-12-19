@@ -25,8 +25,6 @@ typedef struct PoeWindow {
     int always_on_top;
     unsigned int hotkey_registration_errors;
     int hotkey_capture_mode;
-    int has_applied_settings;
-    PoeAppConfig applied_settings;
     unsigned int overlay_toggle_requests;
     PoeWindowEventHandler event_handler;
     void *event_handler_data;
