@@ -404,7 +404,9 @@ void poe_window_apply_settings(PoeWindow *window, const PoeAppConfig *config)
         UnregisterHotKey(window->hwnd, POE_WINDOW_HOTKEY_ID_BASE + index);
     }
     window->hotkey_registration_errors = 0;
-    if (!window->hotkey_capture_mode && poe_config_is_valid(config)) {
+    if (window->hotkey_capture_mode) {
+        window->hotkey_registration_errors = 0;
+    } else if (poe_config_is_valid(config)) {
         for (index = 0; index < POE_HOTKEY_ACTION_COUNT; ++index) {
             const PoeHotkey *hotkey = &config->hotkeys[index];
             if (!hotkey->enabled) continue;
