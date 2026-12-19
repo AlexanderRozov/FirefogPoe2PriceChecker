@@ -8,6 +8,9 @@
 typedef int (*PoeWindowEventHandler)(void *user_data, HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam);
 struct nk_context;
 
+#define POE_WINDOW_MESSAGE_TRAY (WM_APP + 1)
+#define POE_WINDOW_MESSAGE_OPEN_SETTINGS (WM_APP + 2)
+
 void poe_window_configure_clipboard(struct nk_context *context);
 int poe_window_read_clipboard_utf8(void *user_data, char *destination, size_t capacity);
 
