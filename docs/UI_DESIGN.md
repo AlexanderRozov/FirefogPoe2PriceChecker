@@ -22,7 +22,7 @@ Use Exiled Exchange 2 as a visual reference only. Do not copy its source code, a
 | Warning | #D5A34F |
 | Error | #C96A64 |
 
-Typography: Segoe UI, 13–14 px body text, 12 px secondary text and 16–18 px section headings.
+Typography: the current Nuklear built-in font at its default size. A bundled or system Segoe UI font can be added in a later typography pass.
 
 ## Price Check
 
