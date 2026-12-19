@@ -58,6 +58,7 @@ void poe_price_check_view_set_paste_callback(PoePriceCheckView *view, PoePriceCh
 void poe_price_check_view_set_hotkey_capture_callback(PoePriceCheckView *view, PoePriceCheckHotkeyCaptureCallback callback, void *user_data);
 void poe_price_check_view_handle_key(PoePriceCheckView *view, unsigned int virtual_key, int control_down);
 int poe_price_check_view_capture_hotkey(PoePriceCheckView *view, unsigned int virtual_key, unsigned int modifiers);
+void poe_price_check_view_cancel_hotkey_capture(PoePriceCheckView *view);
 void poe_price_check_view_build(PoePriceCheckView *view, int width, int height);
 
 #endif
