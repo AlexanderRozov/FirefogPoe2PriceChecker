@@ -3,6 +3,7 @@
 #include <stdlib.h>
 
 #include "platform/windows/window.h"
+#include "ui/price_check_view.h"
 
 #ifdef POE_HAS_D3D12
 int poe_d3d12_create(PoeRenderer *renderer, PoeWindow *window);
@@ -68,6 +69,10 @@ int poe_renderer_create(
 
     renderer->window = window;
     poe_window_configure_clipboard((struct nk_context *)renderer->ui_context);
+    poe_price_check_view_set_paste_callback(
+        (PoePriceCheckView *)renderer->ui_view,
+        poe_window_read_clipboard_utf8,
+        NULL);
     poe_window_set_event_handler(
         window,
         poe_renderer_handle_window_event,
