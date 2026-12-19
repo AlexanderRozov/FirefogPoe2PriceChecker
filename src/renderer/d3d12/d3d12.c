@@ -13,11 +13,14 @@
 #include <string.h>
 
 #define POE_D3D12_FRAME_COUNT 2
+#define POE_D3D12_FONT_MIN_SIZE 12
+#define POE_D3D12_FONT_MAX_SIZE 36
+#define POE_D3D12_FONT_COUNT (POE_D3D12_FONT_MAX_SIZE - POE_D3D12_FONT_MIN_SIZE + 1)
 
 typedef struct PoeD3D12State {
     HWND hwnd;
     PoePriceCheckView ui_view;
-    struct nk_font *dpi_fonts[10];
+    struct nk_font *dpi_fonts[POE_D3D12_FONT_COUNT];
     char system_font_path[MAX_PATH];
     int nuklear_initialized;
     ID3D12Device *device;
@@ -86,18 +89,29 @@ static void poe_d3d12_input_end(void *opaque_state)
 static void poe_d3d12_update_dpi_font(PoeD3D12State *state)
 {
     UINT dpi;
+    UINT font_size;
     UINT font_index;
     float scale;
-    static const UINT thresholds[] = { 108, 132, 156, 180, 204, 228, 252, 276, 300 };
 
     if (state == NULL || state->ui_view.context == NULL) return;
+
     dpi = GetDpiForWindow(state->hwnd);
     scale = (float)dpi / 96.0f;
     if (state->ui_view.application != NULL)
         scale *= state->ui_view.application->settings.ui_scale;
-    dpi = (UINT)(scale * 96.0f + 0.5f);
-    font_index = 0;
-    while (font_index < 9 && dpi > thresholds[font_index]) ++font_index;
+
+    /*
+     * Use a font baked at the effective pixel size instead of scaling one of
+     * a few widely spaced atlas sizes. This avoids fractional bitmap scaling
+     * at common 100%, 125%, 150% and 200% display scales.
+     */
+    font_size = (UINT)(12.0f * scale + 0.5f);
+    if (font_size < POE_D3D12_FONT_MIN_SIZE)
+        font_size = POE_D3D12_FONT_MIN_SIZE;
+    if (font_size > POE_D3D12_FONT_MAX_SIZE)
+        font_size = POE_D3D12_FONT_MAX_SIZE;
+
+    font_index = font_size - POE_D3D12_FONT_MIN_SIZE;
     if (state->dpi_fonts[font_index] != NULL) {
         nk_style_set_font(state->ui_view.context, &state->dpi_fonts[font_index]->handle);
     }
@@ -557,18 +571,29 @@ int poe_d3d12_create(PoeRenderer *renderer, PoeWindow *window)
 
         nk_d3d12_font_stash_begin(&font_atlas);
         if (font_atlas != NULL) {
-            static const float font_sizes[10] = { 12.0f, 15.0f, 18.0f, 21.0f, 24.0f, 27.0f, 30.0f, 33.0f, 36.0f, 39.0f };
             UINT font_index;
-            for (font_index = 0; font_index < 10; ++font_index) {
+            for (font_index = 0; font_index < POE_D3D12_FONT_COUNT; ++font_index) {
+                struct nk_font_config font_config =
+                    nk_font_config((float)(POE_D3D12_FONT_MIN_SIZE + font_index));
+
+                /*
+                 * Oversampling improves edge coverage when the atlas is baked.
+                 * Keep pixel snapping disabled so sub-pixel glyph positioning
+                 * remains available to Nuklear's layout.
+                 */
+                font_config.oversample_h = 3;
+                font_config.oversample_v = 2;
+                font_config.pixel_snap = NK_FALSE;
+
                 state->dpi_fonts[font_index] = nk_font_atlas_add_from_file(
                     font_atlas,
                     state->system_font_path,
-                    font_sizes[font_index],
-                    NULL);
+                    (float)(POE_D3D12_FONT_MIN_SIZE + font_index),
+                    &font_config);
             }
             if (state->dpi_fonts[0] == NULL) {
                 struct nk_font *fallback = nk_font_atlas_add_default(font_atlas, 16.0f, NULL);
-                for (font_index = 0; font_index < 10; ++font_index)
+                for (font_index = 0; font_index < POE_D3D12_FONT_COUNT; ++font_index)
                     state->dpi_fonts[font_index] = fallback;
             } else {
                 font_atlas->default_font = state->dpi_fonts[0];
