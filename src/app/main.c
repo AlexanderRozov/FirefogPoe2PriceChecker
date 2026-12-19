@@ -76,11 +76,18 @@ static int poe_app_run(void)
     }
 
     if (!poe_window_create(&window, L"Firefog PoE2 Price Checker", &application.settings)) {
-        MessageBoxW(NULL, L"The application window could not be created.",
-            L"Startup error", MB_OK | MB_ICONERROR);
+        wchar_t error_message[256];
+        (void)swprintf_s(error_message, sizeof(error_message) / sizeof(error_message[0]),
+            L"The application window could not be created. Win32 error: %lu.",
+            (unsigned long)window.creation_error);
+        MessageBoxW(NULL, error_message, L"Startup error", MB_OK | MB_ICONERROR);
         (void)poe_settings_save(&application.settings);
         (void)poe_history_save(application.recent_count, poe_app_get_history_item, &application);
         return 1;
+    }
+    if (!window.tray_added) {
+        (void)snprintf(application.status, sizeof(application.status),
+            "The main window started, but the system tray icon could not be registered.");
     }
 
     if (!poe_overlay_window_create(&overlay, &application) && application.settings.overlay_enabled) {
