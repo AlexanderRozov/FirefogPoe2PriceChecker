@@ -30,7 +30,7 @@ Release:
 
 Open the repository folder in Visual Studio 2026 or CLion and select the matching CMake configure preset. The project does not maintain a separate solution or IDE-specific build definition.
 
-The first CMake configure downloads Nuklear v4.13.4 into the build's FetchContent directory. Subsequent configures reuse the cached checkout. An internet connection and Git are required for the initial configure.
+The first CMake configure downloads Nuklear v4.13.4 into the build's FetchContent directory. Subsequent configures reuse the cached checkout. An internet connection and Git are required for the initial configure. The D3D12 adapter currently serializes frame submissions because the upstream sample backend uses one shared upload buffer.
 
 ## Renderer options
 
