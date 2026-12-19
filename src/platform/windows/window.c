@@ -164,10 +164,8 @@ int poe_window_create(PoeWindow *window, const wchar_t *title)
 
     (void)SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     instance = GetModuleHandleW(NULL);
-    if (AdjustWindowRectExForDpi != NULL) {
-        dpi = GetDpiForSystem();
-        (void)AdjustWindowRectExForDpi(&rect, WS_OVERLAPPEDWINDOW, FALSE, 0, dpi);
-    }
+    dpi = GetDpiForSystem();
+    (void)AdjustWindowRectExForDpi(&rect, WS_OVERLAPPEDWINDOW, FALSE, 0, dpi);
     window->dpi = dpi;
 
     memset(&window_class, 0, sizeof(window_class));
