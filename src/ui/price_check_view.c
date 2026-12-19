@@ -429,9 +429,9 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
         break;
 
     case POE_SETTINGS_PAGE_OVERLAY:
-        poe_ui_settings_heading(view, "OVERLAY", "Saved overlay preferences. Runtime window and rendering are the next implementation stage.");
+        poe_ui_settings_heading(view, "OVERLAY", "Configure the always-on-top companion panel.");
         nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
-        if (nk_checkbox_label(context, "Enable overlay when runtime is available", &overlay_enabled)) changed = nk_true;
+        if (nk_checkbox_label(context, "Enable overlay", &overlay_enabled)) changed = nk_true;
         nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
         if (nk_checkbox_label(context, "Click-through (do not intercept mouse input)", &overlay_click_through)) changed = nk_true;
         nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
@@ -455,7 +455,7 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
         nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
         if (nk_checkbox_label(context, "Status and notifications", &overlay_show_status)) changed = nk_true;
         nk_layout_row_dynamic(context, poe_ui_px(view, 48.0f), 1);
-        nk_label_colored(context, "These values are persisted now. The overlay does not appear until its separate Win32 surface and renderer are implemented.", NK_TEXT_LEFT, poe_ui_muted_color(view));
+        nk_label_colored(context, "The overlay is a separate layered Win32 window. Drag it to reposition when click-through is disabled.", NK_TEXT_LEFT, poe_ui_muted_color(view));
         break;
 
     case POE_SETTINGS_PAGE_HOTKEYS: {
