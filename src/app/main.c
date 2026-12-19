@@ -2,6 +2,7 @@
 #include "application/application.h"
 #include "platform/windows/settings_store.h"
 #include "platform/windows/window.h"
+#include "platform/windows/overlay_window.h"
 #include "renderer/renderer.h"
 
 #include <stdio.h>
@@ -55,12 +56,14 @@ static int poe_app_run(void)
     PoeAppConfig config;
     PoeApplicationState application;
     PoeWindow window;
+    PoeOverlayWindow overlay;
     PoeRenderer *renderer = NULL;
     size_t loaded_history_count = 0;
     unsigned long long last_history_save_attempt = 0;
     PoeAppConfig last_applied_settings;
     int exit_code = 0;
 
+    memset(&overlay, 0, sizeof(overlay));
     poe_config_defaults(&config);
     (void)poe_settings_load(&config);
     if (config.backend == POE_BACKEND_VULKAN) config.backend = POE_BACKEND_AUTO;
@@ -80,6 +83,11 @@ static int poe_app_run(void)
         return 1;
     }
 
+    if (!poe_overlay_window_create(&overlay, &application)) {
+        (void)snprintf(application.status, sizeof(application.status),
+            "Overlay window initialization failed; the main application remains available.");
+    }
+
     if (!poe_renderer_create(&renderer, config.backend, &window, &application)) {
         MessageBoxW(window.hwnd, L"Direct3D 12 initialization failed. Check the graphics driver and Windows version.",
             L"Renderer error", MB_OK | MB_ICONERROR);
@@ -96,8 +104,14 @@ static int poe_app_run(void)
         poe_window_events(&window);
         poe_renderer_input_end(renderer);
         if (window.closing) break;
+        if (poe_window_take_overlay_toggle_request(&window)) {
+            application.settings.overlay_enabled = !application.settings.overlay_enabled;
+            poe_overlay_window_apply_settings(&overlay);
+        }
+        poe_overlay_window_refresh(&overlay);
         if (!poe_app_config_equal(&last_applied_settings, &application.settings)) {
             poe_window_apply_settings(&window, &application.settings);
+            poe_overlay_window_apply_settings(&overlay);
             if (poe_window_hotkeys_have_errors(&window))
                 (void)snprintf(application.status, sizeof(application.status),
                     "One or more global shortcuts could not be registered. They may be used by another application.");
@@ -123,6 +137,7 @@ static int poe_app_run(void)
 
 cleanup:
     poe_renderer_destroy(renderer);
+    poe_overlay_window_destroy(&overlay);
     (void)poe_settings_save(&application.settings);
     (void)poe_history_save(application.recent_count, poe_app_get_history_item, &application);
     poe_window_destroy(&window);
