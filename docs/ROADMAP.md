@@ -7,35 +7,45 @@
 - [x] DX12 device, direct command queue, command allocators and command list.
 - [x] DX12 flip-model swap chain, RTVs, frame fences and present loop.
 - [x] DX12 resize handling and orderly GPU wait during shutdown.
-- [x] Define typed language settings and validate application configuration.
-- [ ] Persist settings and expose backend selector.
+- [x] Typed and validated configuration for renderer, language, theme and UI scale.
+- [x] Persist renderer preference, language, theme and scale in AppData.
+- [ ] Expose a renderer selector after Vulkan presentation is implemented.
 
 ## User interface
-- [x] Initial Price Check screen with multiline item input.
-- [x] Clipboard Paste and input Clear actions.
-- [x] Check Price empty/whitespace-input validation and honest placeholder result state.
-- [x] Enforce an item-input length limit and minimum usable window dimensions.
-- [x] Initial dark palette and custom amber/secondary button rendering.
-- [x] Replace temporary Win32 controls with shared Nuklear widgets and D3D12 draw submission.
-- [x] Connect Win32 keyboard, mouse and Unicode clipboard input to Nuklear.
-- [x] Add initial reusable page navigation and multiline item editor.
-- [ ] Add tooltips and complete keyboard navigation.
-- [x] Add initial navigation placeholders for Item Search, Recent Checks and Settings.
-- [ ] Implement Item Search, Recent Checks and Settings content.
-- [ ] Connect UI actions to application intents and view models.
+- [x] Shared Nuklear UI with Price Check, Item Search, Recent Checks and Settings pages.
+- [x] Clipboard Paste, Clear and UTF-8 multiline item input.
+- [x] Parse copied item text into a normalized item model.
+- [x] Search local recent checks by item name/base type and rarity.
+- [x] Reopen recent items and clear the session history.
+- [x] Language, theme and UI scale settings.
+- [x] Ctrl+1..4 page shortcuts and Nuklear Tab keyboard focus navigation.
+- [x] Dark/light palettes and DPI-specific Segoe UI fonts.
+- [x] Per-monitor-v2 DPI awareness and DPI-scaled layout metrics.
+- [ ] Localization resources and translated UI strings.
+- [ ] Persistent recent-check history and item detail view.
+- [ ] Tooltips, accessible focus indicators and complete shortcut help.
 
 ## Rendering
-- [x] DX12 clear pass and synchronized presentation.
-- [x] DX12 font atlas upload and Nuklear draw-command renderer.
-- [x] Serialize Nuklear backend submissions to protect its shared upload buffer.
+- [x] DX12 clear pass, swap chain and synchronized presentation.
+- [x] Local Nuklear D3D12 backend derived from the public-domain Nuklear sample.
+- [x] Per-frame upload, constant, vertex, index and descriptor resources.
+- [x] Wait only when a frame's allocator/resources are reused.
 - [ ] Vulkan Win32 surface/swap chain, command buffers and synchronization.
 - [ ] Vulkan texture/font upload and Nuklear draw-command renderer.
-- [ ] Device-lost recovery and backend parity tests.
+- [ ] Device-lost recovery and backend parity checks.
 - [ ] GPU selection and diagnostics for hybrid-GPU systems.
 
-## Price checker
-- [ ] Item parser and normalized item model.
-- [ ] Trade API client, throttling and cache.
+## Price checker and market data
+- [x] Initial plain-text item parser and normalized item model.
+- [x] Application intents for item check, local search, history and settings.
+- [ ] Official trade API client, rate limiting and cache.
+- [ ] Remote item search with league, category, rarity and stat filters.
 - [ ] Price result model, confidence and source presentation.
-- [ ] RU/EN localization.
-- [ ] Settings, diagnostics and packaging.
+- [ ] Localization (RU/EN).
+- [ ] Diagnostics and packaging.
+
+## Known functional boundaries
+- Item Search currently searches only the session's Recent Checks; it is not a remote trade search.
+- Recent Checks are bounded to 32 entries and are not yet persisted.
+- Price Check parses and records an item but does not request or display market prices.
+- Vulkan is not a presentation backend yet; the application currently runs on DX12.
