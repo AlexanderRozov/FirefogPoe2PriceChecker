@@ -97,6 +97,46 @@ static int poe_price_check_has_item_text(const char *text)
     return 0;
 }
 
+static nk_bool poe_price_check_primary_button(
+    struct nk_context *context,
+    const char *label)
+{
+    (void)nk_style_push_style_item(
+        context,
+        &context->style.button.normal,
+        nk_style_item_color(POE_COLOR_ACCENT));
+    (void)nk_style_push_style_item(
+        context,
+        &context->style.button.hover,
+        nk_style_item_color(POE_COLOR_ACCENT_HOVER));
+    (void)nk_style_push_style_item(
+        context,
+        &context->style.button.active,
+        nk_style_item_color(POE_COLOR_ACCENT_HOVER));
+    (void)nk_style_push_color(
+        context,
+        &context->style.button.text_normal,
+        POE_COLOR_WINDOW);
+    (void)nk_style_push_color(
+        context,
+        &context->style.button.text_hover,
+        POE_COLOR_WINDOW);
+    (void)nk_style_push_color(
+        context,
+        &context->style.button.text_active,
+        POE_COLOR_WINDOW);
+
+    nk_bool clicked = nk_button_label(context, label);
+
+    (void)nk_style_pop_color(context);
+    (void)nk_style_pop_color(context);
+    (void)nk_style_pop_color(context);
+    (void)nk_style_pop_style_item(context);
+    (void)nk_style_pop_style_item(context);
+    (void)nk_style_pop_style_item(context);
+    return clicked;
+}
+
 static void poe_price_check_build_price_page(PoePriceCheckView *view)
 {
     struct nk_context *context = view->context;
@@ -114,7 +154,7 @@ static void poe_price_check_build_price_page(PoePriceCheckView *view)
 
     nk_layout_row_begin(context, NK_STATIC, 40.0f, 3);
     nk_layout_row_push(context, 150.0f);
-    if (nk_button_label(context, "Check Price")) {
+    if (poe_price_check_primary_button(context, "Check Price")) {
         if (!poe_price_check_has_item_text(view->item_text)) {
             (void)snprintf(
                 view->status_text,
@@ -255,7 +295,7 @@ void poe_price_check_view_build(
 
         nk_layout_row_dynamic(
             context,
-            height > 170 ? (float)(height - 170) : 120.0f,
+            height > 150 ? (float)(height - 150) : 120.0f,
             1);
 
         if (nk_group_begin(
