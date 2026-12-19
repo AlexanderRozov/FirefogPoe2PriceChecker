@@ -58,7 +58,10 @@ int poe_item_parse(PoeItem *item, const char *text)
                 item->item_level = (int)parsed;
                 item->has_item_level = 1;
             }
-        } else if (length > 0 && line[0] != '-' && !isspace((unsigned char)line[0])) {
+        } else if (length > 0 && line[0] != '-' &&
+                   !isspace((unsigned char)line[0]) &&
+                   memchr(line, ':', length) == NULL &&
+                   !(length == 11 && memcmp(line, "Unidentified", 11) == 0)) {
             if (item->name[0] == '\0') {
                 poe_item_copy_trimmed(item->name, sizeof(item->name), line, length);
             } else if (item->base_type[0] == '\0') {
