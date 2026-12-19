@@ -1,5 +1,6 @@
 #include "core/config.h"
 #include "application/application.h"
+#include "platform/windows/settings_store.h"
 #include "platform/windows/window.h"
 #include "renderer/renderer.h"
 
@@ -12,6 +13,8 @@ static int poe_app_run(void)
     int exit_code = 0;
 
     poe_config_defaults(&config);
+    (void)poe_settings_load(&config);
+    if (config.backend == POE_BACKEND_VULKAN) config.backend = POE_BACKEND_AUTO;
     poe_application_init(&application, &config);
 
     if (!poe_window_create(&window, L"Firefog PoE2 Price Checker")) {
@@ -43,6 +46,7 @@ static int poe_app_run(void)
 
 cleanup:
     poe_renderer_destroy(renderer);
+    (void)poe_settings_save(&application.settings);
     poe_window_destroy(&window);
     return exit_code;
 }
