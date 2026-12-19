@@ -104,9 +104,12 @@ static int poe_app_run(void)
         poe_window_events(&window);
         poe_renderer_input_end(renderer);
         if (window.closing) break;
-        if (poe_window_take_overlay_toggle_request(&window)) {
-            application.settings.overlay_enabled = !application.settings.overlay_enabled;
-            poe_overlay_window_apply_settings(&overlay);
+        {
+            int overlay_toggle_requests = poe_window_take_overlay_toggle_request(&window);
+            if ((overlay_toggle_requests & 1) != 0) {
+                application.settings.overlay_enabled = !application.settings.overlay_enabled;
+                poe_overlay_window_apply_settings(&overlay);
+            }
         }
         poe_overlay_window_refresh(&overlay);
         if (!poe_app_config_equal(&last_applied_settings, &application.settings)) {
