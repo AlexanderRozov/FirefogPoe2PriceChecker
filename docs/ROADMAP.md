@@ -17,6 +17,7 @@
 - [x] Enforce an item-input length limit and minimum usable window dimensions.
 - [x] Initial dark palette and custom amber/secondary button rendering.
 - [x] Replace temporary Win32 controls with shared Nuklear widgets and D3D12 draw submission.
+- [x] Connect Win32 keyboard, mouse and Unicode clipboard input to Nuklear.
 - [x] Add initial reusable page navigation and multiline item editor.
 - [ ] Add tooltips and complete keyboard navigation.
 - [ ] Add Recent Checks, Item Search and Settings screens.
