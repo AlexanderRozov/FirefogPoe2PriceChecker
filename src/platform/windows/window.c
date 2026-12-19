@@ -47,6 +47,14 @@ static LRESULT CALLBACK poe_window_proc(
         }
         break;
 
+    case WM_DRAWITEM:
+        if (poe_price_check_view_draw_item(
+                &window->price_check_view,
+                (const DRAWITEMSTRUCT *)lparam)) {
+            return TRUE;
+        }
+        break;
+
     case WM_CTLCOLORSTATIC:
     case WM_CTLCOLOREDIT: {
         HDC device_context = (HDC)wparam;
