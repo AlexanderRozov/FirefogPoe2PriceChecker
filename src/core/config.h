@@ -18,6 +18,26 @@ typedef enum PoeTheme {
     POE_THEME_LIGHT
 } PoeTheme;
 
+#define POE_HOTKEY_ACTION_COUNT 2
+
+typedef enum PoeHotkeyAction {
+    POE_HOTKEY_TOGGLE_WINDOW = 0,
+    POE_HOTKEY_OPEN_SETTINGS = 1
+} PoeHotkeyAction;
+
+enum {
+    POE_HOTKEY_MOD_ALT = 1u << 0,
+    POE_HOTKEY_MOD_CONTROL = 1u << 1,
+    POE_HOTKEY_MOD_SHIFT = 1u << 2,
+    POE_HOTKEY_MOD_WINDOWS = 1u << 3
+};
+
+typedef struct PoeHotkey {
+    unsigned int virtual_key;
+    unsigned int modifiers;
+    int enabled;
+} PoeHotkey;
+
 typedef struct PoeAppConfig {
     PoeRendererBackend backend;
     PoeLanguage language;
@@ -28,9 +48,11 @@ typedef struct PoeAppConfig {
     int close_to_tray;
     int always_on_top;
     int confirm_clear_history;
+    PoeHotkey hotkeys[POE_HOTKEY_ACTION_COUNT];
 } PoeAppConfig;
 
 void poe_config_defaults(PoeAppConfig *config);
 int poe_config_is_valid(const PoeAppConfig *config);
+int poe_config_hotkeys_have_conflicts(const PoeHotkey hotkeys[POE_HOTKEY_ACTION_COUNT]);
 
 #endif
