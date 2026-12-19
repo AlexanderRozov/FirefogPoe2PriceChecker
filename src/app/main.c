@@ -3,6 +3,7 @@
 #include "platform/windows/settings_store.h"
 #include "platform/windows/window.h"
 #include "platform/windows/overlay_window.h"
+#include "platform/windows/poe_ninja_provider.h"
 #include "renderer/renderer.h"
 
 #include <stdio.h>
@@ -52,6 +53,20 @@ static int poe_app_config_equal(const PoeAppConfig *left, const PoeAppConfig *ri
     return 1;
 }
 
+static DWORD WINAPI poe_app_league_catalog_worker(void *user_data)
+{
+    PoeApplicationState *application = (PoeApplicationState *)user_data;
+    PoeLeagueCatalog catalog;
+    if (application == NULL) return 0;
+    if (poe_ninja_league_catalog_provider(NULL, &catalog)) {
+        application->league_catalog = catalog;
+        (void)InterlockedExchange((volatile LONG *)&application->league_catalog_state, 1);
+    } else {
+        (void)InterlockedExchange((volatile LONG *)&application->league_catalog_state, -1);
+    }
+    return 0;
+}
+
 static int poe_app_run(void)
 {
     PoeAppConfig config;
@@ -59,6 +74,7 @@ static int poe_app_run(void)
     PoeWindow window;
     PoeOverlayWindow overlay;
     PoeRenderer *renderer = NULL;
+    HANDLE league_catalog_thread = NULL;
     size_t loaded_history_count = 0;
     unsigned long long last_history_save_attempt = 0;
     PoeAppConfig last_applied_settings;
@@ -104,6 +120,8 @@ static int poe_app_run(void)
     }
 
     last_applied_settings = application.settings;
+    league_catalog_thread = CreateThread(NULL, 0, poe_app_league_catalog_worker,
+        &application, 0, NULL);
     if (poe_window_hotkeys_have_errors(&window))
         (void)snprintf(application.status, sizeof(application.status),
             "One or more global shortcuts could not be registered. They may be used by another application.");
@@ -155,6 +173,10 @@ static int poe_app_run(void)
     }
 
 cleanup:
+    if (league_catalog_thread != NULL) {
+        (void)WaitForSingleObject(league_catalog_thread, 6000);
+        CloseHandle(league_catalog_thread);
+    }
     poe_renderer_destroy(renderer);
     poe_overlay_window_destroy(&overlay);
     (void)poe_settings_save(&application.settings);
