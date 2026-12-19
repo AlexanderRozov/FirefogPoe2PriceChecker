@@ -342,6 +342,7 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
     int language;
     int theme;
     nk_bool start_minimized, minimize_to_tray, close_to_tray, always_on_top, confirm_clear_history;
+    PoeHotkey hotkeys[POE_HOTKEY_ACTION_COUNT];
 
     if (view->application == NULL) return;
     settings = view->application->settings;
@@ -352,6 +353,7 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
     close_to_tray = (nk_bool)settings.close_to_tray;
     always_on_top = (nk_bool)settings.always_on_top;
     confirm_clear_history = (nk_bool)settings.confirm_clear_history;
+    memcpy(hotkeys, settings.hotkeys, sizeof(hotkeys));
 
     poe_ui_settings_navigation(view);
     nk_layout_row_dynamic(context, poe_ui_px(view, 8.0f), 1);
@@ -425,25 +427,59 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
             NK_TEXT_LEFT, poe_ui_muted_color(view));
         break;
 
-    case POE_SETTINGS_PAGE_HOTKEYS:
-        poe_ui_settings_heading(view, "HOTKEYS", "Current in-window keyboard navigation.");
-        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 2);
-        nk_label(context, "Ctrl + 1", NK_TEXT_LEFT);
-        nk_label(context, "Price Check", NK_TEXT_LEFT);
-        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 2);
-        nk_label(context, "Ctrl + 2", NK_TEXT_LEFT);
-        nk_label(context, "Item Search", NK_TEXT_LEFT);
-        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 2);
-        nk_label(context, "Ctrl + 3", NK_TEXT_LEFT);
-        nk_label(context, "Recent Checks", NK_TEXT_LEFT);
-        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 2);
-        nk_label(context, "Ctrl + 4", NK_TEXT_LEFT);
-        nk_label(context, "Settings", NK_TEXT_LEFT);
-        nk_layout_row_dynamic(context, poe_ui_px(view, 54.0f), 1);
+    case POE_SETTINGS_PAGE_HOTKEYS: {
+        static const char *action_names[POE_HOTKEY_ACTION_COUNT] = {
+            "Show / hide application", "Open Settings"
+        };
+        unsigned int index;
+        poe_ui_settings_heading(view, "HOTKEYS", "Global shortcuts. Click a binding and press a key combination.");
+        for (index = 0; index < POE_HOTKEY_ACTION_COUNT; ++index) {
+            char binding_label[96];
+            PoeHotkey *binding = &hotkeys[index];
+            const char *key_name = binding->virtual_key >= 'A' && binding->virtual_key <= 'Z'
+                ? NULL : NULL;
+            char key_buffer[16];
+            size_t position = 0;
+            if ((binding->modifiers & POE_HOTKEY_MOD_CONTROL) != 0) { memcpy(binding_label + position, "Ctrl + ", 7); position += 7; }
+            if ((binding->modifiers & POE_HOTKEY_MOD_ALT) != 0) { memcpy(binding_label + position, "Alt + ", 6); position += 6; }
+            if ((binding->modifiers & POE_HOTKEY_MOD_SHIFT) != 0) { memcpy(binding_label + position, "Shift + ", 8); position += 8; }
+            if ((binding->modifiers & POE_HOTKEY_MOD_WINDOWS) != 0) { memcpy(binding_label + position, "Win + ", 6); position += 6; }
+            if (binding->virtual_key >= 'A' && binding->virtual_key <= 'Z') {
+                key_buffer[0] = (char)binding->virtual_key; key_buffer[1] = '\0';
+            } else if (binding->virtual_key >= '0' && binding->virtual_key <= '9') {
+                key_buffer[0] = (char)binding->virtual_key; key_buffer[1] = '\0';
+            } else {
+                (void)snprintf(key_buffer, sizeof(key_buffer), "VK %u", binding->virtual_key);
+            }
+            (void)key_name;
+            (void)snprintf(binding_label + position, sizeof(binding_label) - position, "%s", key_buffer);
+            nk_layout_row_dynamic(context, poe_ui_px(view, 26.0f), 1);
+            nk_label(context, action_names[index], NK_TEXT_LEFT);
+            nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 34.0f), 3);
+            nk_layout_row_push(context, 0.18f);
+            if (nk_checkbox_label(context, "On", (nk_bool *)&binding->enabled)) changed = nk_true;
+            nk_layout_row_push(context, 0.52f);
+            if (nk_button_label(context, view->hotkey_capture_action == (int)index
+                    ? "Press keys..." : binding_label))
+                view->hotkey_capture_action = (int)index;
+            nk_layout_row_push(context, 0.30f);
+            if (view->hotkey_capture_action == (int)index)
+                nk_label_colored(context, "Waiting...", NK_TEXT_LEFT, poe_ui_secondary_color(view));
+            else
+                nk_label(context, "Click to rebind", NK_TEXT_LEFT);
+            nk_layout_row_end(context);
+        }
+        if (poe_config_hotkeys_have_conflicts(hotkeys)) {
+            nk_layout_row_dynamic(context, poe_ui_px(view, 32.0f), 1);
+            nk_label_colored(context, "Conflict: two actions use the same combination.",
+                NK_TEXT_LEFT, nk_rgb(230, 90, 80));
+        }
+        nk_layout_row_dynamic(context, poe_ui_px(view, 32.0f), 1);
         nk_label_colored(context,
-            "Global hotkey registration, editable key capture and OS-level conflict detection are not implemented yet. No shortcuts are registered globally.",
+            "Windows may reject a shortcut already registered by another application. Registration errors appear in the status line.",
             NK_TEXT_LEFT, poe_ui_muted_color(view));
         break;
+    }
 
     case POE_SETTINGS_PAGE_DATA:
         poe_ui_settings_heading(view, "DATA", "Local application data. No game files are read by this page.");
@@ -487,6 +523,7 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
         settings.close_to_tray = (int)close_to_tray;
         settings.always_on_top = (int)always_on_top;
         settings.confirm_clear_history = (int)confirm_clear_history;
+        memcpy(settings.hotkeys, hotkeys, sizeof(hotkeys));
         memset(&intent, 0, sizeof(intent));
         intent.type = POE_INTENT_UPDATE_SETTINGS;
         intent.data.settings = settings;
@@ -501,6 +538,7 @@ void poe_price_check_view_init(PoePriceCheckView *view, struct nk_context *conte
     memset(view, 0, sizeof(*view));
     view->context = context;
     view->scale = 1.0f;
+    view->hotkey_capture_action = -1;
     view->search_rarity = POE_ITEM_RARITY_UNKNOWN;
     (void)snprintf(view->status_text, sizeof(view->status_text), "Ready. Paste an item description to begin.");
     if (context != NULL) {
@@ -555,6 +593,48 @@ void poe_price_check_view_set_paste_callback(PoePriceCheckView *view,
     if (view == NULL) return;
     view->paste_callback = callback;
     view->paste_user_data = user_data;
+}
+
+int poe_price_check_view_capture_hotkey(PoePriceCheckView *view, unsigned int virtual_key, unsigned int modifiers)
+{
+    PoeApplicationIntent intent;
+    PoeAppConfig settings;
+    PoeHotkey candidate;
+    if (view == NULL || view->hotkey_capture_action < 0 ||
+        view->hotkey_capture_action >= POE_HOTKEY_ACTION_COUNT) return 0;
+    if (virtual_key == 0x1B) {
+        view->hotkey_capture_action = -1;
+        (void)snprintf(view->status_text, sizeof(view->status_text), "Shortcut capture cancelled.");
+        return 1;
+    }
+    if (virtual_key == 0x10 || virtual_key == 0x11 || virtual_key == 0x12 ||
+        virtual_key == 0x5B || virtual_key == 0x5C) return 1;
+    if (virtual_key == 0 || virtual_key > 255) return 1;
+    if (modifiers == 0) {
+        (void)snprintf(view->status_text, sizeof(view->status_text), "Use at least one modifier: Ctrl, Alt, Shift or Win.");
+        return 1;
+    }
+    if (view->application == NULL) return 1;
+    settings = view->application->settings;
+    candidate.virtual_key = virtual_key;
+    candidate.modifiers = modifiers;
+    candidate.enabled = settings.hotkeys[view->hotkey_capture_action].enabled;
+    settings.hotkeys[view->hotkey_capture_action] = candidate;
+    if (poe_config_hotkeys_have_conflicts(settings.hotkeys)) {
+        (void)snprintf(view->status_text, sizeof(view->status_text), "Shortcut conflict: this combination is already assigned.");
+        return 1;
+    }
+    if (!poe_config_is_valid(&settings)) {
+        (void)snprintf(view->status_text, sizeof(view->status_text), "Invalid shortcut combination.");
+        return 1;
+    }
+    memset(&intent, 0, sizeof(intent));
+    intent.type = POE_INTENT_UPDATE_SETTINGS;
+    intent.data.settings = settings;
+    poe_ui_dispatch(view, &intent);
+    view->hotkey_capture_action = -1;
+    (void)snprintf(view->status_text, sizeof(view->status_text), "Shortcut updated. Windows registration will be refreshed.");
+    return 1;
 }
 
 void poe_price_check_view_handle_key(PoePriceCheckView *view, unsigned int virtual_key, int control_down)
