@@ -34,7 +34,14 @@ static int poe_app_config_equal(const PoeAppConfig *left, const PoeAppConfig *ri
         left->minimize_to_tray != right->minimize_to_tray ||
         left->close_to_tray != right->close_to_tray ||
         left->always_on_top != right->always_on_top ||
-        left->confirm_clear_history != right->confirm_clear_history) return 0;
+        left->confirm_clear_history != right->confirm_clear_history ||
+        left->overlay_enabled != right->overlay_enabled ||
+        left->overlay_x != right->overlay_x || left->overlay_y != right->overlay_y ||
+        left->overlay_opacity != right->overlay_opacity ||
+        left->overlay_click_through != right->overlay_click_through ||
+        left->overlay_show_item_info != right->overlay_show_item_info ||
+        left->overlay_show_price_check != right->overlay_show_price_check ||
+        left->overlay_show_status != right->overlay_show_status) return 0;
     for (index = 0; index < POE_HOTKEY_ACTION_COUNT; ++index) {
         if (left->hotkeys[index].virtual_key != right->hotkeys[index].virtual_key ||
             left->hotkeys[index].modifiers != right->hotkeys[index].modifiers ||
