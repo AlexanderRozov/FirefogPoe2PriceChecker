@@ -24,6 +24,9 @@ typedef struct PoeWindow {
     int close_to_tray;
     int always_on_top;
     unsigned int hotkey_registration_errors;
+    int hotkey_capture_mode;
+    int has_applied_settings;
+    PoeAppConfig applied_settings;
     unsigned int overlay_toggle_requests;
     PoeWindowEventHandler event_handler;
     void *event_handler_data;
@@ -37,6 +40,7 @@ void poe_window_apply_settings(PoeWindow *window, const PoeAppConfig *config);
 void poe_window_show(PoeWindow *window);
 void poe_window_hide(PoeWindow *window);
 int poe_window_hotkeys_have_errors(const PoeWindow *window);
+void poe_window_set_hotkey_capture_mode(PoeWindow *window, int active);
 int poe_window_take_overlay_toggle_request(PoeWindow *window);
 float poe_window_get_scale(const PoeWindow *window);
 
