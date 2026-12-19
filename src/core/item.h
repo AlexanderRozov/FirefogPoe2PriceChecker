@@ -26,8 +26,8 @@ typedef struct PoeItem {
     int has_item_level;
 } PoeItem;
 
-/* Parses the common plain-text item format copied from Path of Exile. */
 int poe_item_parse(PoeItem *item, const char *text);
+int poe_item_contains_text(const char *value, const char *query);
 const char *poe_item_rarity_name(PoeItemRarity rarity);
 
 #endif
