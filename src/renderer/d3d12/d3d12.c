@@ -45,6 +45,10 @@ int poe_d3d12_handle_event(
     LPARAM lparam)
 {
     PoeD3D12State *state = (PoeD3D12State *)user_data;
+    if (state != NULL && message == POE_WINDOW_MESSAGE_OPEN_SETTINGS) {
+        poe_price_check_view_handle_key(&state->ui_view, (unsigned int)'4', 1);
+        return 1;
+    }
     if (state != NULL && (message == WM_KEYDOWN || message == WM_SYSKEYDOWN) &&
         (GetKeyState(VK_CONTROL) & 0x8000) != 0) {
         poe_price_check_view_handle_key(&state->ui_view, (unsigned int)wparam, 1);
