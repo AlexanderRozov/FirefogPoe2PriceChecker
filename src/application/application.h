@@ -50,5 +50,7 @@ typedef struct PoeApplicationState {
 void poe_application_init(PoeApplicationState *application, const PoeAppConfig *settings);
 int poe_application_dispatch(PoeApplicationState *application, const PoeApplicationIntent *intent);
 const PoeRecentCheck *poe_application_recent_at(const PoeApplicationState *application, size_t index);
+const PoeRecentCheck *poe_application_search_result_at(
+    const PoeApplicationState *application, size_t result_index, size_t *recent_index);
 
 #endif
