@@ -52,15 +52,20 @@
 ## Price checker and market data
 - [x] Initial plain-text item parser and normalized item model.
 - [x] Application intents for item check, local search, history and settings.
-- [ ] League catalog, league identity and persisted active league selection.
-- [ ] Versioned item/stat catalog with explicit, implicit, crafted and pseudo-stat definitions.
+- [x] Market domain models for league catalogs, league identity and persisted active league ID.
+- [x] League-scoped cache-key construction.
+- [ ] Live league catalog provider, refresh lifecycle and selector UI.
+- [x] Item query model with category, league, currency, item-level and explicit/implicit/enchant/rune/pseudo stat ranges.
+- [x] Query validation and stable query fingerprint.
+- [ ] Versioned item/stat catalog with live definitions and tier metadata.
 - [ ] Item query builder with property filters and editable min/max roll ranges.
-- [ ] Trade provider abstraction with explicit compliance review, rate limiting, retries and cache.
+- [ ] Trade provider implementation with explicit compliance review, rate limiting, retries and cache.
 - [ ] Remote item search with league, category, rarity and stat filters.
 - [ ] Price result model with listing age, currency, sample count and source presentation.
 - [ ] Currency/economy provider for aggregate market data and exchange rates.
 - [ ] Separate market observation store; do not mix market snapshots with Recent Checks.
-- [ ] Historical analytics: median/quantiles, sample size, outlier handling and hourly/daily buckets.
+- [x] Pure analytics calculations for median, quartiles, range, sample/listing counts and period-over-period change; mixed league/query/currency cohorts are rejected.
+- [ ] Outlier policy and hourly/daily aggregation pipeline.
 - [ ] Price trend chart with stale-data and low-confidence indicators.
 - [ ] Item editor for quality, catalysts and socketables.
 - [ ] Specialized flows for rare, unique, currency, gem, map/waystone and other item categories.
