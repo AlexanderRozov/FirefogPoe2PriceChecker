@@ -48,6 +48,7 @@ typedef struct PoeApplicationState {
     size_t search_match_count;
     PoeLeagueCatalog league_catalog;
     volatile long league_catalog_state;
+    int league_refresh_requested;
 } PoeApplicationState;
 
 void poe_application_init(PoeApplicationState *application, const PoeAppConfig *settings);
