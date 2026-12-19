@@ -55,17 +55,19 @@
 - [x] Market domain models for league catalogs, league identity and persisted active league ID.
 - [x] League-scoped cache-key construction.
 - [x] League catalog refresh lifecycle with stale-catalog retention and forced refresh support.
-- [ ] Live league HTTP provider and selector UI.
+- [x] Live poe.ninja economy-league HTTP provider, background refresh, selector UI and saved-ID persistence.
 - [x] Item query model with category, league, currency, item-level and explicit/implicit/enchant/rune/pseudo stat ranges.
 - [x] Query validation and stable query fingerprint.
 - [ ] Versioned item/stat catalog with live definitions and tier metadata.
 - [ ] Item query builder with property filters and editable min/max roll ranges.
 - [x] Trade search service contract, league-aware query cache and configurable request throttling.
-- [ ] Live trade HTTP provider, retry/backoff policy and explicit GGG compliance review.
+- [x] Manual handoff to the official Trade website for the selected league (user-driven search only).
+- [ ] Supported live market overview provider for poe.ninja economy categories.
+- [ ] Live individual-listing provider (only if GGG documents and permits a public API); do not use undocumented trade endpoints.
 - [ ] Remote item search with league, category, rarity and stat filters.
 - [ ] Price result model with listing age, currency, sample count and source presentation.
-- [ ] Currency/economy provider for aggregate market data and exchange rates.
-- [ ] Separate market observation store; do not mix market snapshots with Recent Checks.
+- [ ] poe.ninja economy overview provider for aggregate market data, sparkline history and exchange rates.
+- [x] Separate versioned market observation file; ingestion and analytics read pipeline still pending.
 - [x] Pure analytics calculations for median, quartiles, range, sample/listing counts and period-over-period change; mixed league/query/currency cohorts are rejected.
 - [ ] Outlier policy and hourly/daily aggregation pipeline.
 - [ ] Price trend chart with stale-data and low-confidence indicators.
@@ -75,9 +77,9 @@
 - [ ] Diagnostics and packaging.
 
 ## Known functional boundaries
-- Item Search searches persisted local Recent Checks; it is not a remote trade search.
+- Item Search searches persisted local Recent Checks; it is not a remote trade search. PoE 2 arbitrary-item Trade API endpoints are not used because they are undocumented.
 - Recent Checks persist locally and are limited to the last 32 parsed items.
-- Price Check parses and records an item but does not request or display market prices.
+- Price Check parses and records an item, selects a live economy league and can open the official Trade site; it does not yet fetch or display market prices.
 - Language preference is persisted, but translated resource tables are not implemented.
 - Vulkan is not a presentation backend yet; the application currently runs on DX12.
 
