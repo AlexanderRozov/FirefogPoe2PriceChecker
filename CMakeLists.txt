@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.25)
 
 project(FirefogPoe2PriceChecker C)
 
+include(FetchContent)
+
 option(POE_RENDERER_D3D12 "Build the Direct3D 12 renderer" ON)
 option(POE_RENDERER_VULKAN "Build the Vulkan capability probe" ON)
 option(POE_BUILD_TESTS "Build unit tests" ON)
@@ -35,6 +37,31 @@ set(POE_WINDOWS_DEFINITIONS
     _WIN32_WINNT=0x0A00
 )
 
+FetchContent_Declare(
+    nuklear
+    GIT_REPOSITORY https://github.com/Immediate-Mode-UI/Nuklear.git
+    GIT_TAG v4.13.4
+    GIT_SHALLOW TRUE
+)
+FetchContent_GetProperties(nuklear)
+if(NOT nuklear_POPULATED)
+    FetchContent_Populate(nuklear)
+endif()
+
+add_library(nuklear STATIC
+    src/ui/nuklear_impl.c
+)
+target_include_directories(nuklear PUBLIC ${nuklear_SOURCE_DIR})
+target_compile_definitions(nuklear PUBLIC
+    NK_INCLUDE_FIXED_TYPES
+    NK_INCLUDE_STANDARD_IO
+    NK_INCLUDE_STANDARD_VARARGS
+    NK_INCLUDE_DEFAULT_ALLOCATOR
+    NK_INCLUDE_VERTEX_BUFFER_OUTPUT
+    NK_INCLUDE_FONT_BAKING
+    NK_INCLUDE_DEFAULT_FONT
+)
+
 add_library(poe_core STATIC
     src/core/config.c
 )
@@ -44,15 +71,14 @@ add_library(poe_ui STATIC
     src/ui/price_check_view.c
 )
 target_include_directories(poe_ui PUBLIC src)
-target_compile_definitions(poe_ui PRIVATE ${POE_WINDOWS_DEFINITIONS})
-target_link_libraries(poe_ui PUBLIC user32 gdi32)
+target_link_libraries(poe_ui PUBLIC nuklear)
 
 add_library(poe_platform STATIC
     src/platform/windows/window.c
 )
 target_include_directories(poe_platform PUBLIC src)
 target_compile_definitions(poe_platform PRIVATE ${POE_WINDOWS_DEFINITIONS})
-target_link_libraries(poe_platform PUBLIC poe_ui user32 gdi32)
+target_link_libraries(poe_platform PUBLIC user32)
 
 add_library(poe_renderer STATIC
     src/renderer/renderer.c
@@ -63,10 +89,15 @@ target_compile_definitions(poe_renderer PRIVATE ${POE_WINDOWS_DEFINITIONS})
 if(POE_RENDERER_D3D12)
     add_library(poe_d3d12 STATIC
         src/renderer/d3d12/d3d12.c
+        src/renderer/d3d12/nuklear_d3d12_impl.c
     )
-    target_include_directories(poe_d3d12 PUBLIC src)
+    target_include_directories(poe_d3d12 PRIVATE
+        src
+        ${nuklear_SOURCE_DIR}
+        ${nuklear_SOURCE_DIR}/demo/d3d12
+    )
     target_compile_definitions(poe_d3d12 PRIVATE ${POE_WINDOWS_DEFINITIONS})
-    target_link_libraries(poe_d3d12 PUBLIC d3d12 dxgi dxguid)
+    target_link_libraries(poe_d3d12 PUBLIC d3d12 dxgi dxguid nuklear poe_ui)
 
     target_compile_definitions(poe_renderer PRIVATE POE_HAS_D3D12=1)
     target_link_libraries(poe_renderer PUBLIC poe_d3d12)
