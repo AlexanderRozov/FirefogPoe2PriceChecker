@@ -303,6 +303,8 @@ int poe_window_create(PoeWindow *window, const wchar_t *title, const PoeAppConfi
     UINT dpi = 96;
     if (window == NULL || title == NULL || config == NULL || !poe_config_is_valid(config)) return 0;
     memset(window, 0, sizeof(*window));
+    window->applied_settings = *config;
+    window->has_applied_settings = 1;
     window->minimize_to_tray = config->minimize_to_tray;
     window->close_to_tray = config->close_to_tray;
 
@@ -402,7 +404,7 @@ void poe_window_apply_settings(PoeWindow *window, const PoeAppConfig *config)
         UnregisterHotKey(window->hwnd, POE_WINDOW_HOTKEY_ID_BASE + index);
     }
     window->hotkey_registration_errors = 0;
-    if (poe_config_is_valid(config)) {
+    if (!window->hotkey_capture_mode && poe_config_is_valid(config)) {
         for (index = 0; index < POE_HOTKEY_ACTION_COUNT; ++index) {
             const PoeHotkey *hotkey = &config->hotkeys[index];
             if (!hotkey->enabled) continue;
@@ -419,6 +421,23 @@ void poe_window_apply_settings(PoeWindow *window, const PoeAppConfig *config)
     SetWindowPos(window->hwnd,
         config->always_on_top ? HWND_TOPMOST : HWND_NOTOPMOST,
         0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+}
+
+void poe_window_set_hotkey_capture_mode(PoeWindow *window, int active)
+{
+    unsigned int index;
+    if (window == NULL || window->hwnd == NULL) return;
+    active = active != 0;
+    if (window->hotkey_capture_mode == active) return;
+    window->hotkey_capture_mode = active;
+    if (active) {
+        for (index = 0; index < POE_HOTKEY_ACTION_COUNT; ++index)
+            UnregisterHotKey(window->hwnd, POE_WINDOW_HOTKEY_ID_BASE + index);
+        window->hotkey_registration_errors = 0;
+    } else if (window->has_applied_settings) {
+        PoeAppConfig settings = window->applied_settings;
+        poe_window_apply_settings(window, &settings);
+    }
 }
 
 int poe_window_hotkeys_have_errors(const PoeWindow *window)
