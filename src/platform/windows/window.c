@@ -260,6 +260,11 @@ static LRESULT CALLBACK poe_window_proc(HWND hwnd, UINT message, WPARAM wparam, 
         DestroyWindow(hwnd);
         return 0;
     case WM_DESTROY:
+        {
+            unsigned int index;
+            for (index = 0; index < POE_HOTKEY_ACTION_COUNT; ++index)
+                UnregisterHotKey(hwnd, POE_WINDOW_HOTKEY_ID_BASE + index);
+        }
         poe_window_remove_tray_icon(window);
         window->hwnd = NULL;
         PostQuitMessage(0);
