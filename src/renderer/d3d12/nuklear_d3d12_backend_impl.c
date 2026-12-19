@@ -1,3 +1,4 @@
+#define WIN32_LEAN_AND_MEAN
 #define COBJMACROS
 #include <d3d12.h>
 #include <nuklear.h>
