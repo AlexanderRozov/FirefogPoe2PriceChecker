@@ -11,6 +11,16 @@
 #define POE_HISTORY_VERSION 1u
 #define POE_HISTORY_MAX_ENTRIES 32u
 
+static int poe_settings_copy(wchar_t *destination, size_t capacity, const wchar_t *source)
+{
+    size_t length;
+    if (destination == NULL || source == NULL || capacity == 0) return 0;
+    length = wcslen(source);
+    if (length >= capacity) return 0;
+    memcpy(destination, source, (length + 1) * sizeof(wchar_t));
+    return 1;
+}
+
 static int poe_settings_append(wchar_t *buffer, size_t capacity, const wchar_t *suffix)
 {
     size_t length = wcslen(buffer);
@@ -36,7 +46,7 @@ static int poe_settings_path(wchar_t *directory, size_t directory_capacity,
     if (create_directory && !CreateDirectoryW(directory, NULL) &&
         GetLastError() != ERROR_ALREADY_EXISTS) return 0;
     if (wcslen(directory) >= file_capacity) return 0;
-    wcscpy(file_path, directory);
+    if (!poe_settings_copy(file_path, file_capacity, directory)) return 0;
     if (!poe_settings_append(file_path, file_capacity, L"\\settings.ini")) return 0;
     return 1;
 }
@@ -46,7 +56,7 @@ static int poe_history_path(wchar_t *directory, size_t directory_capacity,
 {
     if (!poe_settings_path(directory, directory_capacity, file_path, file_capacity, create_directory))
         return 0;
-    wcscpy(file_path, directory);
+    if (!poe_settings_copy(file_path, file_capacity, directory)) return 0;
     return poe_settings_append(file_path, file_capacity, L"\\history.bin");
 }
 
@@ -160,7 +170,7 @@ int poe_history_save(size_t item_count, PoeHistoryGetItemCallback get_item, void
     if (item_count > POE_HISTORY_MAX_ENTRIES || get_item == NULL ||
         !poe_history_path(directory, sizeof(directory) / sizeof(directory[0]),
             file_path, sizeof(file_path) / sizeof(file_path[0]), 1)) return 0;
-    wcscpy(temporary_path, file_path);
+    if (!poe_settings_copy(temporary_path, sizeof(temporary_path) / sizeof(temporary_path[0]), file_path)) return 0;
     if (!poe_settings_append(temporary_path, sizeof(temporary_path) / sizeof(temporary_path[0]), L".tmp"))
         return 0;
 
