@@ -2,44 +2,36 @@
 
 ## Visual direction
 
-Use Exiled Exchange 2 as a visual reference only. Do not copy its source code, artwork, icons or other assets. Keep the interface compact and information-dense, with restrained borders, layered dark surfaces and a warm amber primary action.
+Use Exiled Exchange 2 as a visual reference only. Do not copy its source code, artwork, icons or other assets. Keep the interface compact and information-dense, with restrained borders, layered surfaces and a warm amber primary action.
 
 ## Palette
 
-| Role | Color |
-| --- | --- |
-| Window | #17191D |
-| Panel | #202329 |
-| Raised panel | #282D34 |
-| Input | #121418 |
-| Border | #383E47 |
-| Primary text | #E5E7EB |
-| Secondary text | #A1A7B0 |
-| Muted text | #737B86 |
-| Accent | #C99A45 |
-| Accent hover | #D9AD5C |
-| Success | #79A879 |
-| Warning | #D5A34F |
-| Error | #C96A64 |
+| Role | Dark | Light |
+| --- | --- | --- |
+| Window | #17191D | #F5F6F8 |
+| Panel | #202329 | #E8EBEF |
+| Raised panel | #282D34 | #DCE0E6 |
+| Input | #121418 | #FFFFFF |
+| Border | #383E47 | #C3C9D1 |
+| Primary text | #E5E7EB | #22262C |
+| Secondary text | #A1A7B0 | #535B66 |
+| Muted text | #737B86 | #707882 |
+| Accent | #C99A45 | #C99A45 |
+| Accent hover | #D9AD5C | #D9AD5C |
 
-Typography: the current Nuklear built-in font at its default size. A bundled or system Segoe UI font can be added in a later typography pass.
+Typography uses the Windows Segoe UI font at DPI-specific sizes (16, 20, 24, 28 and 32 px). If the system font file is unavailable, the built-in Nuklear font is used. Layout metrics follow the monitor DPI and a user scale multiplier.
 
-## Price Check
+## Pages
 
-The first screen contains a title, short description, multiline item-description field, Check Price primary action, Paste and Clear secondary actions, a status line and a result area.
+- Price Check: multiline copied-item text, Check Item, Paste and Clear actions, parsed item preview and explicit market-provider status.
+- Item Search: text query, rarity filter and result rows from local recent checks. A future trade/catalog provider will extend this page without coupling UI to HTTP.
+- Recent Checks: session history with item/base/rarity summary, reopen action and clear-history action.
+- Settings: language, dark/light theme, UI scale and active renderer status. Renderer selection remains unavailable until Vulkan presentation is implemented.
 
-The current implementation uses Nuklear with the D3D12 sample renderer backend. It supports multiline UTF-8 text entry, Ctrl+C/Ctrl+X/Ctrl+V through Win32 clipboard callbacks, a Paste button, clearing, empty/whitespace validation and explicit placeholder states. The market provider is not connected; the UI must never display a fabricated estimate.
+## Interaction
 
-## Interaction states
+Ctrl+1..4 switches pages. Nuklear's Tab navigation moves focus through controls. Ctrl+C/Ctrl+X/Ctrl+V use the Win32 Unicode clipboard adapter. The primary action uses amber; secondary actions use raised surfaces. Keep status text explicit and never present an estimate without a real market response.
 
-Buttons must distinguish normal, hover, pressed, focused and disabled states. The primary action uses the amber accent; secondary actions use raised dark surfaces and subtle borders. Destructive actions should use a restrained red treatment when introduced.
+## Implementation
 
-## Planned screens
-
-- Item Search: search field, category filters and compact result rows.
-- Recent Checks: item, check time and last known price, with confirmation before clearing history.
-- Settings: language, renderer selection, theme, cache and diagnostics.
-
-## UI implementation direction
-
-The shared Nuklear view is now separate from Win32 and graphics APIs. The D3D12 adapter consumes its draw commands; the same view API is intended for the future Vulkan adapter. Do not let UI code depend on D3D12 or Vulkan types.
+The shared Nuklear view depends on Application intents and domain models, not on Win32 or D3D12. The local D3D12 adapter converts Nuklear draw commands using per-frame upload and GPU buffers. The same UI contract is intended for a future Vulkan adapter.
