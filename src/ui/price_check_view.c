@@ -377,7 +377,7 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
     nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
     nk_label(context, "WINDOW AND TRAY", NK_TEXT_LEFT);
     nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
-    if (nk_checkbox_label(context, "Start minimized to tray", &start_minimized)) changed = nk_true;
+    if (nk_checkbox_label(context, "Start minimized to tray (next launch)", &start_minimized)) changed = nk_true;
     nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
     if (nk_checkbox_label(context, "Minimize window to tray", &minimize_to_tray)) changed = nk_true;
     nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
