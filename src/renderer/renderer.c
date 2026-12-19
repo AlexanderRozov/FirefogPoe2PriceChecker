@@ -17,6 +17,13 @@ static int poe_renderer_handle_window_event(void *user_data, HWND hwnd,
     return renderer->handle_event(renderer->state, hwnd, message, wparam, lparam);
 }
 
+static void poe_renderer_hotkey_capture_changed(void *user_data, int active)
+{
+    PoeRenderer *renderer = (PoeRenderer *)user_data;
+    if (renderer != NULL && renderer->window != NULL)
+        poe_window_set_hotkey_capture_mode(renderer->window, active);
+}
+
 static int poe_renderer_create_d3d12(PoeRenderer *renderer, PoeWindow *window)
 {
 #ifdef POE_HAS_D3D12
@@ -47,6 +54,8 @@ int poe_renderer_create(PoeRenderer **out_renderer, PoeRendererBackend backend,
     }
 
     renderer->window = window;
+    poe_price_check_view_set_hotkey_capture_callback((PoePriceCheckView *)renderer->ui_view,
+        poe_renderer_hotkey_capture_changed, renderer);
     poe_window_configure_clipboard((struct nk_context *)renderer->ui_context);
     poe_price_check_view_set_application((PoePriceCheckView *)renderer->ui_view, application);
     poe_price_check_view_set_paste_callback((PoePriceCheckView *)renderer->ui_view,
