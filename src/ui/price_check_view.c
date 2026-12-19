@@ -513,8 +513,11 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
             if (nk_checkbox_label(context, "On", &enabled)) { binding->enabled = (int)enabled; changed = nk_true; }
             nk_layout_row_push(context, 0.52f);
             if (nk_button_label(context, view->hotkey_capture_action == (int)index
-                    ? "Press keys..." : binding_label))
+                    ? "Press keys..." : binding_label)) {
                 view->hotkey_capture_action = (int)index;
+                if (view->hotkey_capture_callback != NULL)
+                    view->hotkey_capture_callback(view->hotkey_capture_user_data, 1);
+            }
             nk_layout_row_push(context, 0.30f);
             if (view->hotkey_capture_action == (int)index)
                 nk_label_colored(context, "Waiting...", NK_TEXT_LEFT, poe_ui_secondary_color(view));
@@ -659,6 +662,14 @@ void poe_price_check_view_set_paste_callback(PoePriceCheckView *view,
     view->paste_user_data = user_data;
 }
 
+void poe_price_check_view_set_hotkey_capture_callback(PoePriceCheckView *view,
+    PoePriceCheckHotkeyCaptureCallback callback, void *user_data)
+{
+    if (view == NULL) return;
+    view->hotkey_capture_callback = callback;
+    view->hotkey_capture_user_data = user_data;
+}
+
 int poe_price_check_view_capture_hotkey(PoePriceCheckView *view, unsigned int virtual_key, unsigned int modifiers)
 {
     PoeApplicationIntent intent;
@@ -668,6 +679,8 @@ int poe_price_check_view_capture_hotkey(PoePriceCheckView *view, unsigned int vi
         view->hotkey_capture_action >= POE_HOTKEY_ACTION_COUNT) return 0;
     if (virtual_key == 0x1B) {
         view->hotkey_capture_action = -1;
+        if (view->hotkey_capture_callback != NULL)
+            view->hotkey_capture_callback(view->hotkey_capture_user_data, 0);
         (void)snprintf(view->status_text, sizeof(view->status_text), "Shortcut capture cancelled.");
         return 1;
     }
@@ -697,6 +710,8 @@ int poe_price_check_view_capture_hotkey(PoePriceCheckView *view, unsigned int vi
     intent.data.settings = settings;
     poe_ui_dispatch(view, &intent);
     view->hotkey_capture_action = -1;
+    if (view->hotkey_capture_callback != NULL)
+        view->hotkey_capture_callback(view->hotkey_capture_user_data, 0);
     (void)snprintf(view->status_text, sizeof(view->status_text), "Shortcut updated. Windows registration will be refreshed.");
     return 1;
 }
