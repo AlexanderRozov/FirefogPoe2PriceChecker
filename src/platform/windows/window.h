@@ -4,13 +4,7 @@
 #include <windows.h>
 #include <stddef.h>
 
-typedef int (*PoeWindowEventHandler)(
-    void *user_data,
-    HWND hwnd,
-    UINT message,
-    WPARAM wparam,
-    LPARAM lparam);
-
+typedef int (*PoeWindowEventHandler)(void *user_data, HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam);
 struct nk_context;
 
 void poe_window_configure_clipboard(struct nk_context *context);
@@ -18,6 +12,7 @@ int poe_window_read_clipboard_utf8(void *user_data, char *destination, size_t ca
 
 typedef struct PoeWindow {
     HWND hwnd;
+    UINT dpi;
     int closing;
     PoeWindowEventHandler event_handler;
     void *event_handler_data;
@@ -26,9 +21,7 @@ typedef struct PoeWindow {
 int poe_window_create(PoeWindow *window, const wchar_t *title);
 void poe_window_events(PoeWindow *window);
 void poe_window_destroy(PoeWindow *window);
-void poe_window_set_event_handler(
-    PoeWindow *window,
-    PoeWindowEventHandler handler,
-    void *user_data);
+void poe_window_set_event_handler(PoeWindow *window, PoeWindowEventHandler handler, void *user_data);
+float poe_window_get_scale(const PoeWindow *window);
 
 #endif
