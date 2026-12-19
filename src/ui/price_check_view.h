@@ -24,6 +24,12 @@ typedef struct PoePriceCheckView {
     PoePriceCheckPage active_page;
     PoeTheme theme;
     float scale;
+    struct nk_vec2 base_window_padding;
+    struct nk_vec2 base_window_spacing;
+    struct nk_vec2 base_button_padding;
+    struct nk_vec2 base_edit_padding;
+    struct nk_vec2 base_combo_padding;
+    struct nk_vec2 base_property_padding;
     PoePriceCheckPasteCallback paste_callback;
     void *paste_user_data;
 } PoePriceCheckView;
