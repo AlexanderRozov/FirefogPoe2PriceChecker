@@ -39,7 +39,12 @@ int poe_item_parse(PoeItem *item, const char *text)
 
     if (item == NULL || text == NULL || text[0] == '\0') return 0;
     memset(item, 0, sizeof(*item));
-    strncpy(item->raw_text, text, sizeof(item->raw_text) - 1);
+    {
+        size_t text_length = strlen(text);
+        if (text_length >= sizeof(item->raw_text)) text_length = sizeof(item->raw_text) - 1;
+        memcpy(item->raw_text, text, text_length);
+        item->raw_text[text_length] = '\0';
+    }
 
     line = item->raw_text;
     while (*line != '\0') {
@@ -49,7 +54,8 @@ int poe_item_parse(PoeItem *item, const char *text)
 
         if (length > 0 && line[length - 1] == '\r') --length;
         if (poe_item_line_value(line, length, "Rarity: ", value, sizeof(value))) {
-            strncpy(item->rarity_text, value, sizeof(item->rarity_text) - 1);
+            poe_item_copy_trimmed(item->rarity_text, sizeof(item->rarity_text),
+                value, strlen(value));
             item->rarity = poe_item_parse_rarity(value);
         } else if (poe_item_line_value(line, length, "Item Level: ", value, sizeof(value))) {
             char *end_number = NULL;
@@ -76,7 +82,8 @@ int poe_item_parse(PoeItem *item, const char *text)
 
     if (!found_content) return 0;
     if (item->base_type[0] == '\0' && item->name[0] != '\0')
-        strncpy(item->base_type, item->name, sizeof(item->base_type) - 1);
+        poe_item_copy_trimmed(item->base_type, sizeof(item->base_type),
+            item->name, strlen(item->name));
     return item->name[0] != '\0' || item->base_type[0] != '\0';
 }
 
