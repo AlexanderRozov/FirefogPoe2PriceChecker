@@ -6,6 +6,7 @@
 #include <stddef.h>
 #include <string.h>
 #include <float.h>
+#include <limits.h>
 #include <assert.h>
 
 #include "renderer/d3d12/nuklear_d3d12_backend.h"
@@ -786,7 +787,7 @@ nk_d3d12_init(ID3D12Device *device, int width, int height, unsigned int max_vert
     desc.RasterizerState.FillMode = D3D12_FILL_MODE_SOLID;
     desc.RasterizerState.CullMode= D3D12_CULL_MODE_NONE;
     desc.RasterizerState.DepthClipEnable = TRUE;
-    desc.InputLayout.NumElements = _countof(layout);
+    desc.InputLayout.NumElements = (UINT)(sizeof(layout) / sizeof(layout[0]));
     desc.InputLayout.pInputElementDescs = layout;
     desc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
     desc.NumRenderTargets = 1;
