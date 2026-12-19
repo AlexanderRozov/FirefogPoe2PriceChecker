@@ -6,6 +6,7 @@
 #define NK_INCLUDE_FONT_BAKING
 #define NK_INCLUDE_DEFAULT_FONT
 #include <nuklear.h>
+#include <d3d12.h>
 
 #define NK_D3D12_IMPLEMENTATION
 #include <nuklear_d3d12.h>
