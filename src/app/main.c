@@ -4,22 +4,49 @@
 #include "platform/windows/window.h"
 #include "renderer/renderer.h"
 
+#include <stdio.h>
+#include <string.h>
+
+static int poe_app_load_history_item(void *user_data, const char *item_text)
+{
+    PoeApplicationIntent intent;
+    memset(&intent, 0, sizeof(intent));
+    intent.type = POE_INTENT_CHECK_ITEM;
+    intent.data.item_text = item_text;
+    return poe_application_dispatch((PoeApplicationState *)user_data, &intent);
+}
+
+static const char *poe_app_get_history_item(void *user_data, size_t index)
+{
+    const PoeApplicationState *application = (const PoeApplicationState *)user_data;
+    if (application == NULL || index >= application->recent_count) return NULL;
+    return application->recent[index].item.raw_text;
+}
+
 static int poe_app_run(void)
 {
     PoeAppConfig config;
     PoeApplicationState application;
     PoeWindow window;
     PoeRenderer *renderer = NULL;
+    size_t loaded_history_count = 0;
     int exit_code = 0;
 
     poe_config_defaults(&config);
     (void)poe_settings_load(&config);
     if (config.backend == POE_BACKEND_VULKAN) config.backend = POE_BACKEND_AUTO;
     poe_application_init(&application, &config);
+    (void)poe_history_load(poe_app_load_history_item, &application, &loaded_history_count);
+    if (loaded_history_count > 0) {
+        (void)snprintf(application.status, sizeof(application.status),
+            "Loaded %u saved item checks.", (unsigned)loaded_history_count);
+    }
 
     if (!poe_window_create(&window, L"Firefog PoE2 Price Checker")) {
         MessageBoxW(NULL, L"The application window could not be created.",
             L"Startup error", MB_OK | MB_ICONERROR);
+        (void)poe_settings_save(&application.settings);
+        (void)poe_history_save(application.recent_count, poe_app_get_history_item, &application);
         return 1;
     }
 
@@ -47,6 +74,7 @@ static int poe_app_run(void)
 cleanup:
     poe_renderer_destroy(renderer);
     (void)poe_settings_save(&application.settings);
+    (void)poe_history_save(application.recent_count, poe_app_get_history_item, &application);
     poe_window_destroy(&window);
     return exit_code;
 }
