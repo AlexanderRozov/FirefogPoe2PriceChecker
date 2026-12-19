@@ -329,30 +329,26 @@ nk_d3d12_get_projection_matrix(int width, int height, float *result)
 NK_API void
 nk_d3d12_resize(int width, int height)
 {
-    D3D12_RANGE map_range;
-    void* ptr_data;
+    D3D12_RANGE read_range;
+    D3D12_RANGE written_range;
+    void *ptr_data;
     unsigned int frame_index;
 
-    /* Describe area to be mapped (the upload buffer region where the constant buffer / projection matrix) lives */
-    map_range.Begin = 0;
-    map_range.End = sizeof(float) * 4 * 4;
+    read_range.Begin = 0;
+    read_range.End = 0;
+    written_range.Begin = 0;
+    written_range.End = sizeof(float) * 4 * 4;
 
-    /* Map area to cpu accassible pointer (from upload buffer) */
     for (frame_index = 0; frame_index < 2; ++frame_index) {
         if (d3d12.upload_buffer[frame_index] != NULL &&
             SUCCEEDED(ID3D12Resource_Map(d3d12.upload_buffer[frame_index], 0, &read_range, &ptr_data))) {
-            nk_d3d12_get_projection_matrix(width, height, (float*)ptr_data);
-            ID3D12Resource_Unmap(d3d12.upload_buffer[frame_index], 0, &map_range);
+            nk_d3d12_get_projection_matrix(width, height, (float *)ptr_data);
+            ID3D12Resource_Unmap(d3d12.upload_buffer[frame_index], 0, &written_range);
         }
     }
+
     d3d12.viewport.Width = (float)width;
     d3d12.viewport.Height = (float)height;
-
-    /*
-        NOTE:
-        When mapping and copying succeeds, the data will still be in CPU sided memory
-        copying to the GPU is done in the nk_d3d12_render function
-    */
 }
 
 NK_API int
