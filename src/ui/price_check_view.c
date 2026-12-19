@@ -460,7 +460,7 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
 
     case POE_SETTINGS_PAGE_HOTKEYS: {
         static const char *action_names[POE_HOTKEY_ACTION_COUNT] = {
-            "Show / hide application", "Open Settings"
+            "Show / hide application", "Open Settings", "Show / hide overlay"
         };
         unsigned int index;
         poe_ui_settings_heading(view, "HOTKEYS", "Global shortcuts. Click a binding and press a key combination.");
