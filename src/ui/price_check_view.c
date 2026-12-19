@@ -170,16 +170,6 @@ static void poe_ui_build_price_page(PoePriceCheckView *view)
     }
 }
 
-static int poe_ui_search_match(const PoeRecentCheck *entry, const PoePriceCheckView *view)
-{
-    const char *text = view->search_text;
-    if (view->search_rarity != POE_ITEM_RARITY_UNKNOWN && entry->item.rarity != view->search_rarity)
-        return 0;
-    if (text[0] == '\0') return 1;
-    return poe_item_contains_text(entry->item.name, text) ||
-        poe_item_contains_text(entry->item.base_type, text);
-}
-
 static void poe_ui_build_search_page(PoePriceCheckView *view)
 {
     struct nk_context *context = view->context;
@@ -221,10 +211,12 @@ static void poe_ui_build_search_page(PoePriceCheckView *view)
     nk_layout_row_dynamic(context, poe_ui_px(view, 250.0f), 1);
     if (nk_group_begin(context, "item-search-results", NK_WINDOW_BORDER | NK_WINDOW_SCROLL_AUTO_HIDE)) {
         if (view->application != NULL) {
-            for (index = 0; index < view->application->recent_count; ++index) {
-                const PoeRecentCheck *entry = poe_application_recent_at(view->application, index);
+            for (index = 0; index < view->application->search_match_count; ++index) {
+                size_t recent_index = 0;
+                const PoeRecentCheck *entry = poe_application_search_result_at(
+                    view->application, index, &recent_index);
                 char label[384];
-                if (entry == NULL || !poe_ui_search_match(entry, view)) continue;
+                if (entry == NULL) continue;
                 ++matches;
                 (void)snprintf(label, sizeof(label), "%s  —  %s  (%s)",
                     entry->item.name, entry->item.base_type, poe_item_rarity_name(entry->item.rarity));
@@ -232,7 +224,7 @@ static void poe_ui_build_search_page(PoePriceCheckView *view)
                     PoeApplicationIntent open_intent;
                     memset(&open_intent, 0, sizeof(open_intent));
                     open_intent.type = POE_INTENT_OPEN_RECENT_ITEM;
-                    open_intent.data.recent_index = index;
+                    open_intent.data.recent_index = recent_index;
                     poe_ui_dispatch(view, &open_intent);
                     if (view->application->has_selected_item)
                         (void)snprintf(view->item_text, sizeof(view->item_text), "%s",
