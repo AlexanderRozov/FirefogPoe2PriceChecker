@@ -23,6 +23,11 @@ typedef struct PoeAppConfig {
     PoeLanguage language;
     PoeTheme theme;
     float ui_scale;
+    int start_minimized;
+    int minimize_to_tray;
+    int close_to_tray;
+    int always_on_top;
+    int confirm_clear_history;
 } PoeAppConfig;
 
 void poe_config_defaults(PoeAppConfig *config);
