@@ -283,21 +283,21 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
     struct nk_context *context = view->context;
     PoeApplicationIntent intent;
     PoeAppConfig settings;
-    nk_bool changed = nk_false;
     int language;
-    int backend;
+    int theme;
+    nk_bool changed = nk_false;
 
     if (view->application == NULL) return;
     settings = view->application->settings;
     language = (int)settings.language;
-    backend = (int)settings.backend;
+    theme = (int)settings.theme;
 
     nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
-    nk_label(context, "APPLICATION", NK_TEXT_LEFT);
+    nk_label(context, "GENERAL", NK_TEXT_LEFT);
     nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 36.0f), 2);
-    nk_layout_row_push(context, 0.42f);
+    nk_layout_row_push(context, 0.38f);
     nk_label(context, "Language", NK_TEXT_LEFT);
-    nk_layout_row_push(context, 0.58f);
+    nk_layout_row_push(context, 0.62f);
     if (nk_combo_begin_label(context,
             language == POE_LANGUAGE_RUSSIAN ? "Russian" :
             language == POE_LANGUAGE_ENGLISH ? "English" : "System default",
@@ -311,26 +311,45 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
     nk_layout_row_end(context);
 
     nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 36.0f), 2);
-    nk_layout_row_push(context, 0.42f);
-    nk_label(context, "Renderer", NK_TEXT_LEFT);
-    nk_layout_row_push(context, 0.58f);
-    nk_label(context, backend == POE_BACKEND_VULKAN ? "Vulkan (not available)" : "Direct3D 12", NK_TEXT_LEFT);
+    nk_layout_row_push(context, 0.38f);
+    nk_label(context, "Theme", NK_TEXT_LEFT);
+    nk_layout_row_push(context, 0.62f);
+    if (nk_combo_begin_label(context, theme == POE_THEME_LIGHT ? "Light" : "Dark",
+            nk_vec2(poe_ui_px(view, 190.0f), poe_ui_px(view, 80.0f)))) {
+        nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
+        if (nk_combo_item_label(context, "Dark", NK_TEXT_LEFT)) { theme = POE_THEME_DARK; changed = nk_true; }
+        if (nk_combo_item_label(context, "Light", NK_TEXT_LEFT)) { theme = POE_THEME_LIGHT; changed = nk_true; }
+        nk_combo_end(context);
+    }
+    nk_layout_row_end(context);
+
+    nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 36.0f), 2);
+    nk_layout_row_push(context, 0.38f);
+    nk_label(context, "Interface scale", NK_TEXT_LEFT);
+    nk_layout_row_push(context, 0.62f);
+    if (nk_property_float(context, "Scale", 0.75f, &settings.ui_scale, 1.50f, 0.05f, 0.01f))
+        changed = nk_true;
     nk_layout_row_end(context);
 
     nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
-    nk_label(context, "DISPLAY", NK_TEXT_LEFT);
-    nk_layout_row_dynamic(context, poe_ui_px(view, 34.0f), 1);
-    nk_label(context, "UI scale follows Windows display DPI automatically.", NK_TEXT_LEFT);
-    nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
-    nk_label_colored(context, "Settings are currently session-only; persistence will be added with the configuration store.",
+    nk_label(context, "RENDERER", NK_TEXT_LEFT);
+    nk_layout_row_dynamic(context, poe_ui_px(view, 24.0f), 1);
+    nk_label(context, "Direct3D 12 (active)", NK_TEXT_LEFT);
+    nk_layout_row_dynamic(context, poe_ui_px(view, 22.0f), 1);
+    nk_label_colored(context, "Vulkan presentation is not implemented yet.", NK_TEXT_LEFT, POE_COLOR_MUTED);
+
+    nk_layout_row_dynamic(context, poe_ui_px(view, 24.0f), 1);
+    nk_label_colored(context, "Settings are saved to %APPDATA%\\Firefog\\Poe2PriceChecker on exit.",
         NK_TEXT_LEFT, POE_COLOR_MUTED);
 
     if (changed) {
         settings.language = (PoeLanguage)language;
+        settings.theme = (PoeTheme)theme;
         memset(&intent, 0, sizeof(intent));
         intent.type = POE_INTENT_UPDATE_SETTINGS;
         intent.data.settings = settings;
         poe_ui_dispatch(view, &intent);
+        poe_price_check_view_set_theme(view, settings.theme);
     }
 }
 
@@ -347,7 +366,9 @@ void poe_price_check_view_init(PoePriceCheckView *view, struct nk_context *conte
 
 void poe_price_check_view_set_application(PoePriceCheckView *view, PoeApplicationState *application)
 {
-    if (view != NULL) view->application = application;
+    if (view == NULL) return;
+    view->application = application;
+    if (application != NULL) poe_price_check_view_set_theme(view, application->settings.theme);
 }
 
 void poe_price_check_view_set_theme(PoePriceCheckView *view, PoeTheme theme)
