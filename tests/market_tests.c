@@ -1,4 +1,5 @@
 #include "market/market.h"
+#include "market/trade_service.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -83,11 +84,49 @@ static void test_price_analytics(void)
     assert(!poe_market_analytics_calculate(current, 5, previous, 3, &analytics));
 }
 
+
+static int fake_trade_provider(void *user_data, const PoeItemQuery *query,
+    PoeTradeSearchResult *result)
+{
+    unsigned int *calls = (unsigned int *)user_data;
+    (void)query;
+    ++*calls;
+    (void)snprintf(result->search_id, sizeof(result->search_id), "search-%u", *calls);
+    (void)snprintf(result->trade_url, sizeof(result->trade_url),
+        "https://www.pathofexile.com/trade2/search/poe2/%s", result->search_id);
+    result->total = 12;
+    result->fetched_at_utc = 1000;
+    return 1;
+}
+
+static void test_trade_service_cache_and_rate_limit(void)
+{
+    PoeTradeSearchService service;
+    PoeItemQuery query;
+    PoeTradeSearchResult result;
+    unsigned int calls = 0;
+    memset(&query, 0, sizeof(query));
+    (void)snprintf(query.league_id, sizeof(query.league_id), "Standard");
+    (void)snprintf(query.base_type, sizeof(query.base_type), "Expert Dualstring Bow");
+    query.category = POE_ITEM_CATEGORY_WEAPON;
+    poe_trade_search_service_init(&service, fake_trade_provider, &calls, 1000, 5000);
+    assert(poe_trade_search(&service, &query, 100, &result) == POE_TRADE_SEARCH_OK);
+    assert(calls == 1);
+    assert(poe_trade_search(&service, &query, 200, &result) == POE_TRADE_SEARCH_CACHE_HIT);
+    assert(calls == 1);
+    query.league_id[0] = 'H';
+    (void)memmove(query.league_id + 1, "ardcore", 8);
+    assert(poe_trade_search(&service, &query, 300, &result) == POE_TRADE_SEARCH_RATE_LIMITED);
+    assert(poe_trade_search(&service, &query, 1200, &result) == POE_TRADE_SEARCH_OK);
+    assert(calls == 2);
+}
+
 int main(void)
 {
     test_league_catalog_and_cache_key();
     test_item_query_validation_and_fingerprint();
     test_price_analytics();
+    test_trade_service_cache_and_rate_limit();
     (void)puts("Market domain tests passed.");
     return 0;
 }
