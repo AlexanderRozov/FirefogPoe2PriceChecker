@@ -8,7 +8,9 @@
 - [x] DX12 flip-model swap chain, RTVs, frame fences and present loop.
 - [x] DX12 resize handling and orderly GPU wait during shutdown.
 - [x] Typed and validated configuration for renderer, language, theme and UI scale.
-- [x] Persist renderer preference, language, theme and scale in AppData.
+- [x] Persist renderer preference, language, theme, scale and window behavior in AppData.
+- [x] Win32 notification-area icon with Open, Settings and Exit actions.
+- [x] Hide-on-minimize and close-to-tray behavior, start minimized and always-on-top preferences.
 - [x] Persist the last 32 recent item checks with versioned, bounded records.
 - [ ] Expose a renderer selector after Vulkan presentation is implemented.
 
@@ -19,9 +21,12 @@
 - [x] Search recent checks by item text and rarity.
 - [x] Reopen recent items and clear saved history.
 - [x] Language preference, dark/light theme and UI scale settings.
+- [x] Tray/window behavior settings and clear-history confirmation preference.
 - [x] Ctrl+1..4 page shortcuts and Nuklear Tab keyboard focus navigation.
 - [x] Dark/light palettes and DPI-specific Segoe UI fonts.
 - [x] Per-monitor-v2 DPI awareness and DPI-scaled layout metrics.
+- [ ] Settings navigation with dedicated General, Appearance, Overlay, Hotkeys, Game, Data and Diagnostics subpages.
+- [ ] Configurable global hotkeys and shortcut conflict detection.
 - [ ] Localization resources and translated UI strings.
 - [ ] Item detail view and richer search filters.
 - [ ] Tooltips, accessible focus indicators and complete shortcut help.
