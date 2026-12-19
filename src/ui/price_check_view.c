@@ -266,7 +266,9 @@ static void poe_ui_build_recent_page(PoePriceCheckView *view)
                     intent.type = POE_INTENT_OPEN_RECENT_ITEM;
                     intent.data.recent_index = index;
                     poe_ui_dispatch(view, &intent);
-                    (void)snprintf(view->item_text, sizeof(view->item_text), "%s", entry->item.raw_text);
+                    if (view->application->has_selected_item)
+                        (void)snprintf(view->item_text, sizeof(view->item_text), "%s",
+                            view->application->selected_item.raw_text);
                     view->active_page = POE_PRICE_CHECK_PAGE_PRICE;
                 }
             }
