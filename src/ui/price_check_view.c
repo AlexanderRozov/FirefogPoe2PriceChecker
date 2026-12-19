@@ -240,21 +240,33 @@ static void poe_ui_build_recent_page(PoePriceCheckView *view)
     struct nk_context *context = view->context;
     size_t index;
     PoeApplicationIntent intent;
+
     nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 34.0f), 2);
     nk_layout_row_push(context, 0.72f);
     nk_label(context, "RECENT ITEM CHECKS", NK_TEXT_LEFT);
     nk_layout_row_push(context, 0.28f);
-    if (nk_button_label(context, "Clear History")) {
-        memset(&intent, 0, sizeof(intent));
-        intent.type = POE_INTENT_CLEAR_RECENT;
-        poe_ui_dispatch(view, &intent);
-    }
+    if (!view->confirm_clear_history && nk_button_label(context, "Clear History"))
+        view->confirm_clear_history = 1;
     nk_layout_row_end(context);
+
+    if (view->confirm_clear_history) {
+        nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 34.0f), 2);
+        nk_layout_row_push(context, 0.5f);
+        if (poe_ui_primary_button(context, "Confirm Clear")) {
+            memset(&intent, 0, sizeof(intent));
+            intent.type = POE_INTENT_CLEAR_RECENT;
+            poe_ui_dispatch(view, &intent);
+            view->confirm_clear_history = 0;
+        }
+        nk_layout_row_push(context, 0.5f);
+        if (nk_button_label(context, "Cancel")) view->confirm_clear_history = 0;
+        nk_layout_row_end(context);
+    }
 
     nk_layout_row_dynamic(context, poe_ui_px(view, 300.0f), 1);
     if (nk_group_begin(context, "recent-check-list", NK_WINDOW_BORDER | NK_WINDOW_SCROLL_AUTO_HIDE)) {
         if (view->application == NULL || view->application->recent_count == 0) {
-            nk_label_colored(context, "No checks recorded in this session.", NK_TEXT_LEFT, POE_COLOR_MUTED);
+            nk_label_colored(context, "No saved checks yet.", NK_TEXT_LEFT, POE_COLOR_MUTED);
         } else {
             for (index = 0; index < view->application->recent_count; ++index) {
                 const PoeRecentCheck *entry = poe_application_recent_at(view->application, index);
