@@ -8,6 +8,23 @@
 int poe_d3d12_create(PoeRenderer *renderer, PoeWindow *window);
 #endif
 
+static int poe_renderer_handle_window_event(
+    void *user_data,
+    HWND hwnd,
+    UINT message,
+    WPARAM wparam,
+    LPARAM lparam)
+{
+    PoeRenderer *renderer = (PoeRenderer *)user_data;
+
+    if (renderer == NULL || renderer->handle_event == NULL) {
+        return 0;
+    }
+
+    return renderer->handle_event(
+        renderer->state, hwnd, message, wparam, lparam);
+}
+
 static int poe_renderer_create_d3d12(
     PoeRenderer *renderer,
     PoeWindow *window)
@@ -49,6 +66,12 @@ int poe_renderer_create(
         return 0;
     }
 
+    renderer->window = window;
+    poe_window_set_event_handler(
+        window,
+        poe_renderer_handle_window_event,
+        renderer);
+
     *out_renderer = renderer;
     return 1;
 }
@@ -80,6 +103,10 @@ void poe_renderer_destroy(PoeRenderer *renderer)
 {
     if (renderer == NULL) {
         return;
+    }
+
+    if (renderer->window != NULL) {
+        poe_window_set_event_handler(renderer->window, NULL, NULL);
     }
 
     if (renderer->destroy != NULL) {
