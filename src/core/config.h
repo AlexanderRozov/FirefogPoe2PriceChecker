@@ -13,9 +13,16 @@ typedef enum PoeLanguage {
     POE_LANGUAGE_RUSSIAN
 } PoeLanguage;
 
+typedef enum PoeTheme {
+    POE_THEME_DARK = 0,
+    POE_THEME_LIGHT
+} PoeTheme;
+
 typedef struct PoeAppConfig {
     PoeRendererBackend backend;
     PoeLanguage language;
+    PoeTheme theme;
+    float ui_scale;
 } PoeAppConfig;
 
 void poe_config_defaults(PoeAppConfig *config);
