@@ -7,10 +7,11 @@
 
 static int poe_market_text_is_valid(const char *value, size_t capacity, int allow_empty)
 {
-    size_t length;
-    if (value == NULL) return 0;
-    length = strlen(value);
-    return length < capacity && (allow_empty || length != 0);
+    const char *terminator;
+    if (value == NULL || capacity == 0) return 0;
+    terminator = (const char *)memchr(value, '\\0', capacity);
+    if (terminator == NULL) return 0;
+    return allow_empty || terminator != value;
 }
 
 int poe_league_catalog_validate(const PoeLeagueCatalog *catalog)
@@ -23,7 +24,9 @@ int poe_league_catalog_validate(const PoeLeagueCatalog *catalog)
         const PoeLeague *league = &catalog->entries[index];
         if (!poe_market_text_is_valid(league->id, sizeof(league->id), 0) ||
             !poe_market_text_is_valid(league->name, sizeof(league->name), 0) ||
-            !poe_market_text_is_valid(league->realm, sizeof(league->realm), 0)) return 0;
+            !poe_market_text_is_valid(league->realm, sizeof(league->realm), 0) ||
+            league->kind < POE_LEAGUE_PERMANENT || league->kind > POE_LEAGUE_OTHER ||
+            (league->is_active != 0 && league->is_active != 1)) return 0;
         for (other = index + 1; other < catalog->count; ++other)
             if (strcmp(league->id, catalog->entries[other].id) == 0) return 0;
     }
@@ -33,7 +36,8 @@ int poe_league_catalog_validate(const PoeLeagueCatalog *catalog)
 const PoeLeague *poe_league_find(const PoeLeagueCatalog *catalog, const char *league_id)
 {
     size_t index;
-    if (catalog == NULL || league_id == NULL) return NULL;
+    if (catalog == NULL || !poe_market_text_is_valid(league_id, POE_LEAGUE_ID_CAPACITY, 0) ||
+        catalog->count > POE_LEAGUE_CATALOG_CAPACITY) return NULL;
     for (index = 0; index < catalog->count; ++index)
         if (strcmp(catalog->entries[index].id, league_id) == 0)
             return &catalog->entries[index];
@@ -159,6 +163,11 @@ static int poe_market_collect_prices(const PoeMarketObservation *observations,
     *listing_count = 0;
     for (index = 0; index < count; ++index) {
         const PoeMarketObservation *observation = &observations[index];
+        if (!poe_market_text_is_valid(observation->league_id, sizeof(observation->league_id), 0) ||
+            !poe_market_text_is_valid(observation->query_fingerprint,
+                sizeof(observation->query_fingerprint), 0) ||
+            !poe_market_text_is_valid(observation->currency_id,
+                sizeof(observation->currency_id), 0)) return 0;
         if (!isfinite(observation->median_price) || observation->median_price <= 0.0)
             continue;
         if (cohort == NULL) cohort = observation;
