@@ -1,5 +1,6 @@
 #include "market/market.h"
 #include "market/trade_service.h"
+#include "market/league_service.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -121,12 +122,44 @@ static void test_trade_service_cache_and_rate_limit(void)
     assert(calls == 2);
 }
 
+
+static int fake_league_provider(void *user_data, PoeLeagueCatalog *catalog)
+{
+    unsigned int *calls = (unsigned int *)user_data;
+    ++*calls;
+    catalog->count = 1;
+    catalog->is_valid = 1;
+    (void)snprintf(catalog->entries[0].id, sizeof(catalog->entries[0].id), "Standard");
+    (void)snprintf(catalog->entries[0].name, sizeof(catalog->entries[0].name), "Standard");
+    (void)snprintf(catalog->entries[0].realm, sizeof(catalog->entries[0].realm), "poe2");
+    catalog->entries[0].kind = POE_LEAGUE_PERMANENT;
+    catalog->entries[0].is_active = 1;
+    catalog->refreshed_at_utc = 1234;
+    return 1;
+}
+
+static void test_league_service_refresh(void)
+{
+    PoeLeagueService service;
+    unsigned int calls = 0;
+    poe_league_service_init(&service, fake_league_provider, &calls, 60000);
+    assert(poe_league_service_catalog(&service) == NULL);
+    assert(poe_league_service_refresh(&service, 100, 0) == POE_LEAGUE_REFRESH_OK);
+    assert(calls == 1);
+    assert(poe_league_service_refresh(&service, 200, 0) == POE_LEAGUE_REFRESH_NOT_DUE);
+    assert(calls == 1);
+    assert(poe_league_service_refresh(&service, 300, 1) == POE_LEAGUE_REFRESH_OK);
+    assert(calls == 2);
+    assert(poe_league_find(poe_league_service_catalog(&service), "Standard") != NULL);
+}
+
 int main(void)
 {
     test_league_catalog_and_cache_key();
     test_item_query_validation_and_fingerprint();
     test_price_analytics();
     test_trade_service_cache_and_rate_limit();
+    test_league_service_refresh();
     (void)puts("Market domain tests passed.");
     return 0;
 }
