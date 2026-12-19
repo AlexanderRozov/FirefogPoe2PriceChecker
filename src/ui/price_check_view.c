@@ -311,6 +311,36 @@ static void poe_ui_build_recent_page(PoePriceCheckView *view)
         NK_TEXT_LEFT, poe_ui_muted_color(view));
 }
 
+static void poe_ui_format_virtual_key(unsigned int virtual_key, char *destination, size_t capacity)
+{
+    if (destination == NULL || capacity == 0) return;
+    if ((virtual_key >= 'A' && virtual_key <= 'Z') ||
+        (virtual_key >= '0' && virtual_key <= '9')) {
+        (void)snprintf(destination, capacity, "%c", (char)virtual_key);
+        return;
+    }
+    if (virtual_key >= 0x70 && virtual_key <= 0x87) {
+        (void)snprintf(destination, capacity, "F%u", virtual_key - 0x6Fu);
+        return;
+    }
+    switch (virtual_key) {
+    case 0x09: (void)snprintf(destination, capacity, "Tab"); break;
+    case 0x0D: (void)snprintf(destination, capacity, "Enter"); break;
+    case 0x20: (void)snprintf(destination, capacity, "Space"); break;
+    case 0x21: (void)snprintf(destination, capacity, "Page Up"); break;
+    case 0x22: (void)snprintf(destination, capacity, "Page Down"); break;
+    case 0x23: (void)snprintf(destination, capacity, "End"); break;
+    case 0x24: (void)snprintf(destination, capacity, "Home"); break;
+    case 0x25: (void)snprintf(destination, capacity, "Left"); break;
+    case 0x26: (void)snprintf(destination, capacity, "Up"); break;
+    case 0x27: (void)snprintf(destination, capacity, "Right"); break;
+    case 0x28: (void)snprintf(destination, capacity, "Down"); break;
+    case 0x2D: (void)snprintf(destination, capacity, "Insert"); break;
+    case 0x2E: (void)snprintf(destination, capacity, "Delete"); break;
+    default: (void)snprintf(destination, capacity, "VK %u", virtual_key); break;
+    }
+}
+
 static void poe_ui_settings_navigation(PoePriceCheckView *view)
 {
     static const char *labels[] = {
@@ -474,13 +504,7 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
             if ((binding->modifiers & POE_HOTKEY_MOD_ALT) != 0) { memcpy(binding_label + position, "Alt + ", 6); position += 6; }
             if ((binding->modifiers & POE_HOTKEY_MOD_SHIFT) != 0) { memcpy(binding_label + position, "Shift + ", 8); position += 8; }
             if ((binding->modifiers & POE_HOTKEY_MOD_WINDOWS) != 0) { memcpy(binding_label + position, "Win + ", 6); position += 6; }
-            if (binding->virtual_key >= 'A' && binding->virtual_key <= 'Z') {
-                key_buffer[0] = (char)binding->virtual_key; key_buffer[1] = '\0';
-            } else if (binding->virtual_key >= '0' && binding->virtual_key <= '9') {
-                key_buffer[0] = (char)binding->virtual_key; key_buffer[1] = '\0';
-            } else {
-                (void)snprintf(key_buffer, sizeof(key_buffer), "VK %u", binding->virtual_key);
-            }
+            poe_ui_format_virtual_key(binding->virtual_key, key_buffer, sizeof(key_buffer));
             (void)snprintf(binding_label + position, sizeof(binding_label) - position, "%s", key_buffer);
             nk_layout_row_dynamic(context, poe_ui_px(view, 26.0f), 1);
             nk_label(context, action_names[index], NK_TEXT_LEFT);
