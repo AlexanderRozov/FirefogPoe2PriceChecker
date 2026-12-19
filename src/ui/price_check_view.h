@@ -2,7 +2,7 @@
 #define POE_PRICE_CHECK_VIEW_H
 
 #include <stddef.h>
-
+#include "application/application.h"
 #include <nuklear.h>
 
 typedef enum PoePriceCheckPage {
@@ -12,33 +12,27 @@ typedef enum PoePriceCheckPage {
     POE_PRICE_CHECK_PAGE_SETTINGS
 } PoePriceCheckPage;
 
-typedef int (*PoePriceCheckPasteCallback)(
-    void *user_data,
-    char *destination,
-    size_t destination_capacity);
+typedef int (*PoePriceCheckPasteCallback)(void *user_data, char *destination, size_t destination_capacity);
 
 typedef struct PoePriceCheckView {
     struct nk_context *context;
-    char item_text[8192];
+    PoeApplicationState *application;
+    char item_text[POE_ITEM_TEXT_CAPACITY];
+    char search_text[160];
     char status_text[256];
+    PoeItemRarity search_rarity;
     PoePriceCheckPage active_page;
-    int has_checked_item;
+    float scale;
+    int show_all_rarities;
     PoePriceCheckPasteCallback paste_callback;
     void *paste_user_data;
 } PoePriceCheckView;
 
-void poe_price_check_view_init(
-    PoePriceCheckView *view,
-    struct nk_context *context);
-
-void poe_price_check_view_set_paste_callback(
-    PoePriceCheckView *view,
-    PoePriceCheckPasteCallback callback,
-    void *user_data);
-
-void poe_price_check_view_build(
-    PoePriceCheckView *view,
-    int width,
-    int height);
+void poe_price_check_view_init(PoePriceCheckView *view, struct nk_context *context);
+void poe_price_check_view_set_application(PoePriceCheckView *view, PoeApplicationState *application);
+void poe_price_check_view_set_scale(PoePriceCheckView *view, float scale);
+void poe_price_check_view_set_paste_callback(PoePriceCheckView *view, PoePriceCheckPasteCallback callback, void *user_data);
+void poe_price_check_view_handle_key(PoePriceCheckView *view, unsigned int virtual_key, int control_down);
+void poe_price_check_view_build(PoePriceCheckView *view, int width, int height);
 
 #endif
