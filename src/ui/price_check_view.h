@@ -24,6 +24,7 @@ typedef struct PoePriceCheckView {
     PoePriceCheckPage active_page;
     PoeTheme theme;
     float scale;
+    int confirm_clear_history;
     struct nk_vec2 base_window_padding;
     struct nk_vec2 base_window_spacing;
     struct nk_vec2 base_button_padding;
