@@ -9,6 +9,7 @@ struct PoeRenderer {
     void *state;
     PoeWindow *window;
     void *ui_context;
+    void *ui_view;
     void (*destroy)(void *state);
     void (*input_begin)(void *state);
     void (*input_end)(void *state);
