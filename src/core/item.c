@@ -61,23 +61,40 @@ int poe_item_parse(PoeItem *item, const char *text)
         } else if (length > 0 && line[0] != '-' &&
                    !isspace((unsigned char)line[0]) &&
                    memchr(line, ':', length) == NULL &&
-                   !(length == 11 && memcmp(line, "Unidentified", 11) == 0)) {
-            if (item->name[0] == '\0') {
+                   !(length == sizeof("Unidentified") - 1 &&
+                     memcmp(line, "Unidentified", sizeof("Unidentified") - 1) == 0)) {
+            if (item->name[0] == '\0')
                 poe_item_copy_trimmed(item->name, sizeof(item->name), line, length);
-            } else if (item->base_type[0] == '\0') {
+            else if (item->base_type[0] == '\0')
                 poe_item_copy_trimmed(item->base_type, sizeof(item->base_type), line, length);
-            }
         }
+
         if (length > 0) found_content = 1;
         if (end == NULL) break;
         line = end + 1;
     }
 
     if (!found_content) return 0;
-    if (item->base_type[0] == '\0' && item->name[0] != '\0') {
+    if (item->base_type[0] == '\0' && item->name[0] != '\0')
         strncpy(item->base_type, item->name, sizeof(item->base_type) - 1);
-    }
     return item->name[0] != '\0' || item->base_type[0] != '\0';
+}
+
+int poe_item_contains_text(const char *value, const char *query)
+{
+    const unsigned char *candidate;
+    size_t query_length;
+    if (value == NULL || query == NULL) return 0;
+    query_length = strlen(query);
+    if (query_length == 0) return 1;
+
+    for (candidate = (const unsigned char *)value; *candidate != '\0'; ++candidate) {
+        size_t index = 0;
+        while (index < query_length && candidate[index] != '\0' &&
+            tolower(candidate[index]) == tolower((unsigned char)query[index])) ++index;
+        if (index == query_length) return 1;
+    }
+    return 0;
 }
 
 const char *poe_item_rarity_name(PoeItemRarity rarity)
