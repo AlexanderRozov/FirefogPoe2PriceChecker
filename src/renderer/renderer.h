@@ -5,11 +5,13 @@
 
 typedef struct PoeWindow PoeWindow;
 typedef struct PoeRenderer PoeRenderer;
+typedef struct PoeApplicationState PoeApplicationState;
 
 int poe_renderer_create(
     PoeRenderer **out_renderer,
     PoeRendererBackend backend,
-    PoeWindow *window);
+    PoeWindow *window,
+    PoeApplicationState *application);
 
 void poe_renderer_input_begin(PoeRenderer *renderer);
 void poe_renderer_input_end(PoeRenderer *renderer);
