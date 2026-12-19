@@ -312,7 +312,9 @@ static int poe_d3d12_present(void *opaque_state)
         ID3D12GraphicsCommandList_ClearRenderTargetView(state->command_list, rtv_handle, clear_color, 0, NULL);
     }
 
-    poe_price_check_view_set_scale(&state->ui_view, poe_window_get_scale(&(PoeWindow){ .hwnd = state->hwnd }));
+    poe_price_check_view_set_scale(&state->ui_view,
+        poe_window_get_scale(&(PoeWindow){ .hwnd = state->hwnd }) *
+        (state->ui_view.application != NULL ? state->ui_view.application->settings.ui_scale : 1.0f));
     poe_d3d12_update_dpi_font(state);
     poe_price_check_view_build(&state->ui_view, (int)state->width, (int)state->height);
     nk_d3d12_render(state->command_list, NK_ANTI_ALIASING_ON, state->frame_index);
