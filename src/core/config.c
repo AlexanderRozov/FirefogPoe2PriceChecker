@@ -23,6 +23,14 @@ void poe_config_defaults(PoeAppConfig *config)
     config->hotkeys[POE_HOTKEY_OPEN_SETTINGS].virtual_key = 'S';
     config->hotkeys[POE_HOTKEY_OPEN_SETTINGS].modifiers = POE_HOTKEY_MOD_CONTROL | POE_HOTKEY_MOD_SHIFT;
     config->hotkeys[POE_HOTKEY_OPEN_SETTINGS].enabled = 1;
+    config->overlay_enabled = 0;
+    config->overlay_x = 24;
+    config->overlay_y = 24;
+    config->overlay_opacity = 0.90f;
+    config->overlay_click_through = 0;
+    config->overlay_show_item_info = 1;
+    config->overlay_show_price_check = 1;
+    config->overlay_show_status = 1;
 }
 
 int poe_config_hotkeys_have_conflicts(const PoeHotkey hotkeys[POE_HOTKEY_ACTION_COUNT])
@@ -48,6 +56,9 @@ int poe_config_is_valid(const PoeAppConfig *config)
     if (config->language < POE_LANGUAGE_SYSTEM || config->language > POE_LANGUAGE_RUSSIAN) return 0;
     if (config->theme < POE_THEME_DARK || config->theme > POE_THEME_LIGHT) return 0;
     if (!(config->ui_scale >= 0.75f && config->ui_scale <= 1.50f)) return 0;
+    if (!(config->overlay_opacity >= 0.25f && config->overlay_opacity <= 1.0f)) return 0;
+    if (config->overlay_x < -10000 || config->overlay_x > 10000 ||
+        config->overlay_y < -10000 || config->overlay_y > 10000) return 0;
     {
         unsigned int index;
         for (index = 0; index < POE_HOTKEY_ACTION_COUNT; ++index) {
@@ -62,6 +73,11 @@ int poe_config_is_valid(const PoeAppConfig *config)
         !poe_config_is_boolean(config->minimize_to_tray) ||
         !poe_config_is_boolean(config->close_to_tray) ||
         !poe_config_is_boolean(config->always_on_top) ||
-        !poe_config_is_boolean(config->confirm_clear_history)) return 0;
+        !poe_config_is_boolean(config->confirm_clear_history) ||
+        !poe_config_is_boolean(config->overlay_enabled) ||
+        !poe_config_is_boolean(config->overlay_click_through) ||
+        !poe_config_is_boolean(config->overlay_show_item_info) ||
+        !poe_config_is_boolean(config->overlay_show_price_check) ||
+        !poe_config_is_boolean(config->overlay_show_status)) return 0;
     return 1;
 }
