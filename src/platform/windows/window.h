@@ -3,19 +3,26 @@
 
 #include <windows.h>
 
-#include "ui/price_check_view.h"
+typedef int (*PoeWindowEventHandler)(
+    void *user_data,
+    HWND hwnd,
+    UINT message,
+    WPARAM wparam,
+    LPARAM lparam);
 
 typedef struct PoeWindow {
     HWND hwnd;
-    HBRUSH background_brush;
-    HBRUSH input_brush;
-    HBRUSH panel_brush;
-    PoePriceCheckView price_check_view;
     int closing;
+    PoeWindowEventHandler event_handler;
+    void *event_handler_data;
 } PoeWindow;
 
 int poe_window_create(PoeWindow *window, const wchar_t *title);
 void poe_window_events(PoeWindow *window);
 void poe_window_destroy(PoeWindow *window);
+void poe_window_set_event_handler(
+    PoeWindow *window,
+    PoeWindowEventHandler handler,
+    void *user_data);
 
 #endif
