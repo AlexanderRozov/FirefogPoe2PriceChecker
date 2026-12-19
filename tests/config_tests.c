@@ -5,7 +5,6 @@ int main(void)
     PoeAppConfig config;
 
     poe_config_defaults(&config);
-
     if (config.backend != POE_BACKEND_AUTO) return 1;
     if (config.language != POE_LANGUAGE_SYSTEM) return 2;
     if (config.theme != POE_THEME_DARK) return 3;
@@ -20,28 +19,24 @@ int main(void)
     if (!poe_config_is_valid(&config)) return 12;
 
     config.always_on_top = 2;
-    if (poe_config_is_valid(&config)) return 17;
+    if (poe_config_is_valid(&config)) return 13;
     poe_config_defaults(&config);
     config.close_to_tray = -1;
-    if (poe_config_is_valid(&config)) return 18;
-
+    if (poe_config_is_valid(&config)) return 14;
     poe_config_defaults(&config);
     config.backend = (PoeRendererBackend)99;
-    if (poe_config_is_valid(&config)) return 13;
-
+    if (poe_config_is_valid(&config)) return 15;
     poe_config_defaults(&config);
     config.language = (PoeLanguage)99;
-    if (poe_config_is_valid(&config)) return 14;
-
+    if (poe_config_is_valid(&config)) return 16;
     poe_config_defaults(&config);
     config.theme = (PoeTheme)99;
-    if (poe_config_is_valid(&config)) return 15;
-
+    if (poe_config_is_valid(&config)) return 17;
     poe_config_defaults(&config);
     config.ui_scale = 0.5f;
-    if (poe_config_is_valid(&config)) return 16;
-
+    if (poe_config_is_valid(&config)) return 18;
     if (poe_config_is_valid(NULL)) return 19;
+
     poe_config_defaults(&config);
     config.hotkeys[POE_HOTKEY_OPEN_SETTINGS] = config.hotkeys[POE_HOTKEY_TOGGLE_WINDOW];
     if (!poe_config_hotkeys_have_conflicts(config.hotkeys)) return 20;
