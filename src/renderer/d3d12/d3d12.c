@@ -40,7 +40,11 @@ int poe_d3d12_handle_event(
     WPARAM wparam,
     LPARAM lparam)
 {
-    (void)user_data;
+    PoeD3D12State *state = (PoeD3D12State *)user_data;
+    if (state != NULL && (message == WM_KEYDOWN || message == WM_SYSKEYDOWN) &&
+        (GetKeyState(VK_CONTROL) & 0x8000) != 0) {
+        poe_price_check_view_handle_key(&state->ui_view, (unsigned int)wparam, 1);
+    }
     return nk_d3d12_handle_event(hwnd, message, wparam, lparam);
 }
 
@@ -292,6 +296,7 @@ static int poe_d3d12_present(void *opaque_state)
         ID3D12GraphicsCommandList_ClearRenderTargetView(state->command_list, rtv_handle, clear_color, 0, NULL);
     }
 
+    poe_price_check_view_set_scale(&state->ui_view, poe_window_get_scale(&(PoeWindow){ .hwnd = state->hwnd }));
     poe_price_check_view_build(&state->ui_view, (int)state->width, (int)state->height);
     nk_d3d12_render(state->command_list, NK_ANTI_ALIASING_ON);
 
@@ -501,8 +506,20 @@ int poe_d3d12_create(PoeRenderer *renderer, PoeWindow *window)
 
         state->nuklear_initialized = 1;
         poe_price_check_view_init(&state->ui_view, context);
+        poe_price_check_view_set_application(&state->ui_view, renderer->application);
 
         nk_d3d12_font_stash_begin(&font_atlas);
+        if (font_atlas != NULL) {
+            struct nk_font *font = nk_font_atlas_add_from_file(
+                font_atlas,
+                "C:\\Windows\\Fonts\\segoeui.ttf",
+                16.0f,
+                NULL);
+            if (font == NULL) {
+                font = nk_font_atlas_add_default(font_atlas, 16.0f, NULL);
+            }
+            (void)font;
+        }
 
         if (FAILED(ID3D12CommandAllocator_Reset(state->command_allocators[0])) ||
             FAILED(ID3D12GraphicsCommandList_Reset(
