@@ -276,7 +276,7 @@ static void poe_ui_build_recent_page(PoePriceCheckView *view)
         nk_group_end(context);
     }
     nk_layout_row_dynamic(context, poe_ui_px(view, 26.0f), 1);
-    nk_label_colored(context, "History is kept in memory for this session (up to 32 entries).",
+    nk_label_colored(context, "The last 32 checks are saved locally and restored when the application starts.",
         NK_TEXT_LEFT, POE_COLOR_MUTED);
 }
 
@@ -341,7 +341,10 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
     nk_label_colored(context, "Vulkan presentation is not implemented yet.", NK_TEXT_LEFT, POE_COLOR_MUTED);
 
     nk_layout_row_dynamic(context, poe_ui_px(view, 24.0f), 1);
-    nk_label_colored(context, "Settings are saved to %APPDATA%\\Firefog\\Poe2PriceChecker on exit.",
+    nk_label_colored(context, "Settings and recent checks are saved locally under %APPDATA%.",
+        NK_TEXT_LEFT, POE_COLOR_MUTED);
+    nk_layout_row_dynamic(context, poe_ui_px(view, 22.0f), 1);
+    nk_label_colored(context, "Language preference is stored; translated resources are not connected yet.",
         NK_TEXT_LEFT, POE_COLOR_MUTED);
 
     if (changed) {
