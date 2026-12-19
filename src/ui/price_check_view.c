@@ -1,110 +1,147 @@
 #include "ui/price_check_view.h"
 
 #include <string.h>
+#include <wchar.h>
 
 #define POE_ID_ITEM_INPUT 1001
 #define POE_ID_CHECK_BUTTON 1002
 #define POE_ID_PASTE_BUTTON 1003
 #define POE_ID_CLEAR_BUTTON 1004
 
-#define POE_COLOR_WINDOW RGB(23, 25, 29)
-#define POE_COLOR_PANEL RGB(32, 35, 41)
-#define POE_COLOR_TEXT RGB(229, 231, 235)
-#define POE_COLOR_MUTED RGB(161, 167, 176)
-#define POE_COLOR_ACCENT RGB(201, 154, 69)
-
-static HFONT poe_view_create_font(int height, int weight)
+static HWND poe_view_create_label(
+    HWND parent,
+    const wchar_t *text,
+    int identifier,
+    HFONT font)
 {
-    return CreateFontW(
-        height, 0, 0, 0, weight, FALSE, FALSE, FALSE,
-        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-        CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
-}
-
-static HWND poe_view_create_label(HWND parent, const wchar_t *text, int id, HFONT font)
-{
-    HWND control = CreateWindowExW(
-        0, L"STATIC", text,
+    HWND label = CreateWindowExW(
+        0,
+        L"STATIC",
+        text,
         WS_CHILD | WS_VISIBLE | SS_LEFT,
-        0, 0, 0, 0, parent, (HMENU)(INT_PTR)id,
-        GetModuleHandleW(NULL), NULL);
+        0,
+        0,
+        0,
+        0,
+        parent,
+        (HMENU)(INT_PTR)identifier,
+        GetModuleHandleW(NULL),
+        NULL);
 
-    if (control != NULL && font != NULL) {
-        SendMessageW(control, WM_SETFONT, (WPARAM)font, TRUE);
+    if (label != NULL && font != NULL) {
+        SendMessageW(label, WM_SETFONT, (WPARAM)font, TRUE);
     }
 
-    return control;
+    return label;
+}
+
+static HWND poe_view_create_button(
+    HWND parent,
+    const wchar_t *text,
+    int identifier,
+    HFONT font)
+{
+    HWND button = CreateWindowExW(
+        0,
+        L"BUTTON",
+        text,
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
+        0,
+        0,
+        0,
+        0,
+        parent,
+        (HMENU)(INT_PTR)identifier,
+        GetModuleHandleW(NULL),
+        NULL);
+
+    if (button != NULL && font != NULL) {
+        SendMessageW(button, WM_SETFONT, (WPARAM)font, TRUE);
+    }
+
+    return button;
 }
 
 int poe_price_check_view_create(PoePriceCheckView *view, HWND parent)
 {
-    HFONT body_font;
-    HFONT title_font;
-
     if (view == NULL || parent == NULL) {
         return 0;
     }
 
     memset(view, 0, sizeof(*view));
-    body_font = poe_view_create_font(-18, FW_NORMAL);
-    title_font = poe_view_create_font(-25, FW_SEMIBOLD);
 
-    poe_view_create_label(parent, L"PRICE CHECK", 1010, title_font);
-    poe_view_create_label(
-        parent,
-        L"Paste an item description to inspect its market value.",
-        1011,
-        body_font);
-    poe_view_create_label(parent, L"ITEM DESCRIPTION", 1012, body_font);
+    view->body_font = CreateFontW(
+        -18, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+        CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
+    view->title_font = CreateFontW(
+        -25, 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE,
+        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+        CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
 
-    view->item_input = CreateWindowExW(
-        WS_EX_CLIENTEDGE, L"EDIT", L"",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_MULTILINE |
-            ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL,
-        0, 0, 0, 0, parent, (HMENU)(INT_PTR)POE_ID_ITEM_INPUT,
-        GetModuleHandleW(NULL), NULL);
-
-    view->check_button = CreateWindowExW(
-        0, L"BUTTON", L"Check price",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
-        0, 0, 0, 0, parent, (HMENU)(INT_PTR)POE_ID_CHECK_BUTTON,
-        GetModuleHandleW(NULL), NULL);
-
-    view->paste_button = CreateWindowExW(
-        0, L"BUTTON", L"Paste",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
-        0, 0, 0, 0, parent, (HMENU)(INT_PTR)POE_ID_PASTE_BUTTON,
-        GetModuleHandleW(NULL), NULL);
-
-    view->clear_button = CreateWindowExW(
-        0, L"BUTTON", L"Clear",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
-        0, 0, 0, 0, parent, (HMENU)(INT_PTR)POE_ID_CLEAR_BUTTON,
-        GetModuleHandleW(NULL), NULL);
-
-    view->status_label = poe_view_create_label(
-        parent,
-        L"Ready. Pricing service integration is not connected yet.",
-        1013,
-        body_font);
-
-    view->result_panel = poe_view_create_label(
-        parent,
-        L"PRICE ESTIMATE\n\nNo item checked yet.",
-        1014,
-        body_font);
-
-    if (view->item_input == NULL || view->check_button == NULL ||
-        view->paste_button == NULL || view->clear_button == NULL ||
-        view->status_label == NULL || view->result_panel == NULL) {
+    if (view->body_font == NULL || view->title_font == NULL) {
         poe_price_check_view_destroy(view);
         return 0;
     }
 
-    SendMessageW(view->item_input, WM_SETFONT, (WPARAM)body_font, TRUE);
-    SendMessageW(view->check_button, WM_SETFONT, (WPARAM)body_font, TRUE);
-    SendMessageW(view->paste_button, WM_SETFONT, (WPARAM)body_font, TRUE);
-    SendMessageW(view->clear_button, WM_SETFONT, (WPARAM)body_font, TRUE);
+    view->title_label = poe_view_create_label(
+        parent, L"PRICE CHECK", 1010, view->title_font);
+    view->description_label = poe_view_create_label(
+        parent,
+        L"Paste an item description to inspect its market value.",
+        1011,
+        view->body_font);
+    view->input_label = poe_view_create_label(
+        parent, L"ITEM DESCRIPTION", 1012, view->body_font);
+
+    view->item_input = CreateWindowExW(
+        WS_EX_CLIENTEDGE,
+        L"EDIT",
+        L"",
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_MULTILINE |
+            ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL,
+        0,
+        0,
+        0,
+        0,
+        parent,
+        (HMENU)(INT_PTR)POE_ID_ITEM_INPUT,
+        GetModuleHandleW(NULL),
+        NULL);
+
+    if (view->item_input != NULL) {
+        SendMessageW(view->item_input, WM_SETFONT, (WPARAM)view->body_font, TRUE);
+    }
+
+    view->check_button = poe_view_create_button(
+        parent, L"Check price", POE_ID_CHECK_BUTTON, view->body_font);
+    view->paste_button = poe_view_create_button(
+        parent, L"Paste", POE_ID_PASTE_BUTTON, view->body_font);
+    view->clear_button = poe_view_create_button(
+        parent, L"Clear", POE_ID_CLEAR_BUTTON, view->body_font);
+    view->status_label = poe_view_create_label(
+        parent,
+        L"Ready. Pricing service integration is not connected yet.",
+        1013,
+        view->body_font);
+    view->result_panel = poe_view_create_label(
+        parent,
+        L"PRICE ESTIMATE\n\nNo item checked yet.",
+        1014,
+        view->body_font);
+
+    if (view->title_label == NULL ||
+        view->description_label == NULL ||
+        view->input_label == NULL ||
+        view->item_input == NULL ||
+        view->check_button == NULL ||
+        view->paste_button == NULL ||
+        view->clear_button == NULL ||
+        view->status_label == NULL ||
+        view->result_panel == NULL) {
+        poe_price_check_view_destroy(view);
+        return 0;
+    }
 
     poe_price_check_view_layout(view, 1100, 720);
     return 1;
@@ -114,34 +151,30 @@ void poe_price_check_view_layout(PoePriceCheckView *view, int width, int height)
 {
     const int margin = 32;
     const int content_width = width - margin * 2;
-    const int button_y = 270;
-    const int button_height = 38;
+    const int action_y = 270;
+    const int action_height = 38;
 
     if (view == NULL || content_width <= 0) {
         return;
     }
 
-    if (view->item_input != NULL) {
-        MoveWindow(view->item_input, margin, 150, content_width, 105, TRUE);
-    }
+    MoveWindow(view->title_label, margin, 28, content_width, 38, TRUE);
+    MoveWindow(view->description_label, margin, 72, content_width, 28, TRUE);
+    MoveWindow(view->input_label, margin, 118, content_width, 24, TRUE);
+    MoveWindow(view->item_input, margin, 146, content_width, 108, TRUE);
 
-    if (view->check_button != NULL) {
-        MoveWindow(view->check_button, margin, button_y, 150, button_height, TRUE);
-    }
-    if (view->paste_button != NULL) {
-        MoveWindow(view->paste_button, margin + 162, button_y, 90, button_height, TRUE);
-    }
-    if (view->clear_button != NULL) {
-        MoveWindow(view->clear_button, margin + 262, button_y, 90, button_height, TRUE);
-    }
-    if (view->status_label != NULL) {
-        MoveWindow(view->status_label, margin, button_y + 55, content_width, 28, TRUE);
-    }
-    if (view->result_panel != NULL) {
-        MoveWindow(view->result_panel, margin, button_y + 100, content_width, height - button_y - 132, TRUE);
-    }
+    MoveWindow(view->check_button, margin, action_y, 150, action_height, TRUE);
+    MoveWindow(view->paste_button, margin + 162, action_y, 90, action_height, TRUE);
+    MoveWindow(view->clear_button, margin + 262, action_y, 90, action_height, TRUE);
 
-    (void)height;
+    MoveWindow(view->status_label, margin, action_y + 52, content_width, 28, TRUE);
+    MoveWindow(
+        view->result_panel,
+        margin,
+        action_y + 94,
+        content_width,
+        height - action_y - 126,
+        TRUE);
 }
 
 static int poe_view_paste_from_clipboard(HWND owner, HWND destination)
@@ -150,6 +183,7 @@ static int poe_view_paste_from_clipboard(HWND owner, HWND destination)
     const wchar_t *clipboard_text;
     wchar_t *copy;
     SIZE_T length;
+    int succeeded = 0;
 
     if (!OpenClipboard(owner)) {
         return 0;
@@ -168,16 +202,21 @@ static int poe_view_paste_from_clipboard(HWND owner, HWND destination)
     }
 
     length = wcslen(clipboard_text);
-    copy = (wchar_t *)HeapAlloc(GetProcessHeap(), 0, (length + 1) * sizeof(wchar_t));
+    copy = (wchar_t *)HeapAlloc(
+        GetProcessHeap(),
+        0,
+        (length + 1) * sizeof(wchar_t));
+
     if (copy != NULL) {
         memcpy(copy, clipboard_text, (length + 1) * sizeof(wchar_t));
         SetWindowTextW(destination, copy);
         HeapFree(GetProcessHeap(), 0, copy);
+        succeeded = 1;
     }
 
     GlobalUnlock(clipboard_data);
     CloseClipboard();
-    return copy != NULL;
+    return succeeded;
 }
 
 int poe_price_check_view_handle_command(
@@ -190,7 +229,9 @@ int poe_price_check_view_handle_command(
     }
 
     if (control == view->paste_button) {
-        if (!poe_view_paste_from_clipboard(GetParent(view->item_input), view->item_input)) {
+        if (!poe_view_paste_from_clipboard(
+                GetParent(view->item_input),
+                view->item_input)) {
             SetWindowTextW(view->status_label, L"Clipboard does not contain text.");
         } else {
             SetWindowTextW(view->status_label, L"Item text pasted from clipboard.");
@@ -201,14 +242,15 @@ int poe_price_check_view_handle_command(
     if (control == view->clear_button) {
         SetWindowTextW(view->item_input, L"");
         SetWindowTextW(view->status_label, L"Input cleared.");
-        SetWindowTextW(view->result_panel, L"PRICE ESTIMATE\n\nNo item checked yet.");
+        SetWindowTextW(
+            view->result_panel,
+            L"PRICE ESTIMATE\n\nNo item checked yet.");
         SetFocus(view->item_input);
         return 1;
     }
 
     if (control == view->check_button) {
-        int length = GetWindowTextLengthW(view->item_input);
-        if (length == 0) {
+        if (GetWindowTextLengthW(view->item_input) == 0) {
             SetWindowTextW(view->status_label, L"Paste an item description first.");
         } else {
             SetWindowTextW(
@@ -226,24 +268,34 @@ int poe_price_check_view_handle_command(
 
 void poe_price_check_view_destroy(PoePriceCheckView *view)
 {
-    HWND controls[] = {
-        view != NULL ? view->item_input : NULL,
-        view != NULL ? view->check_button : NULL,
-        view != NULL ? view->paste_button : NULL,
-        view != NULL ? view->clear_button : NULL,
-        view != NULL ? view->status_label : NULL,
-        view != NULL ? view->result_panel : NULL
-    };
+    HWND controls[9];
     size_t index;
 
     if (view == NULL) {
         return;
     }
 
+    controls[0] = view->title_label;
+    controls[1] = view->description_label;
+    controls[2] = view->input_label;
+    controls[3] = view->item_input;
+    controls[4] = view->check_button;
+    controls[5] = view->paste_button;
+    controls[6] = view->clear_button;
+    controls[7] = view->status_label;
+    controls[8] = view->result_panel;
+
     for (index = 0; index < sizeof(controls) / sizeof(controls[0]); ++index) {
         if (controls[index] != NULL) {
             DestroyWindow(controls[index]);
         }
+    }
+
+    if (view->body_font != NULL) {
+        DeleteObject(view->body_font);
+    }
+    if (view->title_font != NULL) {
+        DeleteObject(view->title_font);
     }
 
     memset(view, 0, sizeof(*view));
