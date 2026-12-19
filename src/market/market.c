@@ -140,16 +140,29 @@ static double poe_market_quantile(const double *values, size_t count, double qua
     return values[lower] + (values[upper] - values[lower]) * fraction;
 }
 
+static int poe_market_same_cohort(
+    const PoeMarketObservation *left,
+    const PoeMarketObservation *right)
+{
+    return strcmp(left->league_id, right->league_id) == 0 &&
+        strcmp(left->query_fingerprint, right->query_fingerprint) == 0 &&
+        strcmp(left->currency_id, right->currency_id) == 0;
+}
+
 static int poe_market_collect_prices(const PoeMarketObservation *observations,
-    size_t count, double *prices, size_t *valid_count, size_t *listing_count)
+    size_t count, double *prices, size_t *valid_count, size_t *listing_count,
+    const PoeMarketObservation *required_cohort)
 {
     size_t index;
+    const PoeMarketObservation *cohort = required_cohort;
     *valid_count = 0;
     *listing_count = 0;
     for (index = 0; index < count; ++index) {
         const PoeMarketObservation *observation = &observations[index];
         if (!isfinite(observation->median_price) || observation->median_price <= 0.0)
             continue;
+        if (cohort == NULL) cohort = observation;
+        if (!poe_market_same_cohort(cohort, observation)) return 0;
         prices[(*valid_count)++] = observation->median_price;
         *listing_count += observation->listing_count;
     }
@@ -177,7 +190,7 @@ int poe_market_analytics_calculate(
         (previous_count != 0 && previous_period == NULL)) return 0;
     memset(analytics, 0, sizeof(*analytics));
     if (!poe_market_collect_prices(observations, observation_count,
-            current_prices, &current_count, &current_listings)) return 0;
+            current_prices, &current_count, &current_listings, NULL)) return 0;
     analytics->sample_count = current_count;
     analytics->listing_count = current_listings;
     analytics->minimum_price = current_prices[0];
@@ -188,8 +201,9 @@ int poe_market_analytics_calculate(
     analytics->is_low_confidence = current_count < 5 || current_listings < 5;
     if (previous_count != 0 &&
         poe_market_collect_prices(previous_period, previous_count,
-            previous_prices, &previous_valid_count, &previous_listings)) {
+            previous_prices, &previous_valid_count, &previous_listings, &observations[0])) {
         double previous_median = poe_market_quantile(previous_prices, previous_valid_count, 0.50);
+        (void)previous_listings;
         analytics->absolute_change = analytics->median_price - previous_median;
         if (previous_median > 0.0)
             analytics->percentage_change = analytics->absolute_change / previous_median * 100.0;
