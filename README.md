@@ -23,15 +23,15 @@ CMake options:
 ## Current functionality
 
 - **Price Check:** paste or type copied item text, parse its name/base/rarity/item level, and add it to Recent Checks.
-- **Item Search:** filter locally recorded checks by item text and rarity.
-- **Recent Checks:** reopen an item or clear the current session history.
-- **Settings:** choose language, dark/light theme and UI scale. Settings persist in \`%APPDATA%\\Firefog\\Poe2PriceChecker\\settings.ini\`.
+- **Item Search:** filter saved checks by item text and rarity.
+- **Recent Checks:** reopen an item or clear history. The last 32 parsed items persist across sessions.
+- **Settings:** choose language preference, dark/light theme and UI scale. Settings persist in \`%APPDATA%\\Firefog\\Poe2PriceChecker\\settings.ini\`.
 - **Input:** clipboard integration, Ctrl+1..4 page shortcuts and Nuklear Tab focus navigation.
-- **Display:** per-monitor-v2 DPI awareness and Segoe UI font sizes matched to monitor DPI.
+- **Display:** per-monitor-v2 DPI awareness and Segoe UI font sizes matched to effective DPI and user scale.
 
 ## Current limitations
 
-No trade/catalog provider is connected. Item Search is local-history search only, and Price Check does not return market prices. Recent Checks are session-only and limited to 32 entries. Vulkan presentation is not implemented; DX12 is the active backend. See [docs/ROADMAP.md](docs/ROADMAP.md).
+No trade/catalog provider is connected. Item Search is local-history search only, and Price Check does not return market prices. Language preference is stored, but translated resources are not implemented. Vulkan presentation is not implemented; DX12 is the active backend. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Compliance
 
