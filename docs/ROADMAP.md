@@ -20,7 +20,8 @@
 - [x] Connect Win32 keyboard, mouse and Unicode clipboard input to Nuklear.
 - [x] Add initial reusable page navigation and multiline item editor.
 - [ ] Add tooltips and complete keyboard navigation.
-- [ ] Add Recent Checks, Item Search and Settings screens.
+- [x] Add initial navigation placeholders for Item Search, Recent Checks and Settings.
+- [ ] Implement Item Search, Recent Checks and Settings content.
 - [ ] Connect UI actions to application intents and view models.
 
 ## Rendering
