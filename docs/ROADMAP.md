@@ -26,6 +26,7 @@
 ## Rendering
 - [x] DX12 clear pass and synchronized presentation.
 - [x] DX12 font atlas upload and Nuklear draw-command renderer.
+- [x] Serialize Nuklear backend submissions to protect its shared upload buffer.
 - [ ] Vulkan Win32 surface/swap chain, command buffers and synchronization.
 - [ ] Vulkan texture/font upload and Nuklear draw-command renderer.
 - [ ] Device-lost recovery and backend parity tests.
