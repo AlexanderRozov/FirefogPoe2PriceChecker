@@ -3,6 +3,7 @@
 
 #include <windows.h>
 #include <stddef.h>
+#include "core/config.h"
 
 typedef int (*PoeWindowEventHandler)(void *user_data, HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam);
 struct nk_context;
@@ -14,14 +15,21 @@ typedef struct PoeWindow {
     HWND hwnd;
     UINT dpi;
     int closing;
+    int tray_added;
+    int minimize_to_tray;
+    int close_to_tray;
+    int always_on_top;
     PoeWindowEventHandler event_handler;
     void *event_handler_data;
 } PoeWindow;
 
-int poe_window_create(PoeWindow *window, const wchar_t *title);
+int poe_window_create(PoeWindow *window, const wchar_t *title, const PoeAppConfig *config);
 void poe_window_events(PoeWindow *window);
 void poe_window_destroy(PoeWindow *window);
 void poe_window_set_event_handler(PoeWindow *window, PoeWindowEventHandler handler, void *user_data);
+void poe_window_apply_settings(PoeWindow *window, const PoeAppConfig *config);
+void poe_window_show(PoeWindow *window);
+void poe_window_hide(PoeWindow *window);
 float poe_window_get_scale(const PoeWindow *window);
 
 #endif
