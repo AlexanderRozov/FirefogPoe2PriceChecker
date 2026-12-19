@@ -67,6 +67,7 @@ int poe_renderer_create(
     }
 
     renderer->window = window;
+    poe_window_configure_clipboard((struct nk_context *)renderer->ui_context);
     poe_window_set_event_handler(
         window,
         poe_renderer_handle_window_event,
