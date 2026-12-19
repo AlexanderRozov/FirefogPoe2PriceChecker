@@ -34,7 +34,7 @@ NK_API void nk_d3d12_font_stash_begin(struct nk_font_atlas **atlas);
  *    - This function will place commands on the supplied ID3D12GraphicsCommandList.
  *    - This function will allocate temporary data that is required until the command list has finish executing. The temporary data can be free by calling nk_d3d12_font_stash_cleanup(...)
  */
-NK_API void nk_d3d12_font_stash_end(ID3D12GraphicsCommandList *command_list);
+NK_API int nk_d3d12_font_stash_end(ID3D12GraphicsCommandList *command_list);
 /*
  * USAGE:
  *    - This function will free temporary data that was allocated by nk_d3d12_font_stash_begin(...)
@@ -903,6 +903,7 @@ nk_d3d12_font_stash_end(ID3D12GraphicsCommandList *command_list)
     /* Bake nuklear font atlas */
     image = nk_font_atlas_bake(&d3d12.atlas, &w, &h, NK_FONT_ATLAS_RGBA32);
     NK_ASSERT(image);
+    if (image == NULL || w <= 0 || h <= 0) return 0;
 
     /* Create font texture */
     {
@@ -920,6 +921,7 @@ nk_d3d12_font_stash_end(ID3D12GraphicsCommandList *command_list)
     desc.Flags = D3D12_RESOURCE_FLAG_NONE;
     hr = ID3D12Device_CreateCommittedResource(d3d12.device, &d3d12.heap_prop_default, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COPY_DEST, NULL, &IID_ID3D12Resource, &d3d12.font_texture);
     NK_ASSERT(SUCCEEDED(hr));
+    if (FAILED(hr)) return 0;
     }
 
     row_pitch = ((UINT)w * 4u + D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1u) &
@@ -941,6 +943,7 @@ nk_d3d12_font_stash_end(ID3D12GraphicsCommandList *command_list)
     desc.Flags = D3D12_RESOURCE_FLAG_NONE;
     hr = ID3D12Device_CreateCommittedResource(d3d12.device, &d3d12.heap_prop_upload, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, NULL, &IID_ID3D12Resource, &d3d12.font_upload_buffer);
     NK_ASSERT(SUCCEEDED(hr));
+    if (FAILED(hr)) return 0;
     }
 
     /* Copy image data to upload buffer */
@@ -1006,6 +1009,7 @@ nk_d3d12_font_stash_end(ID3D12GraphicsCommandList *command_list)
     /* Setup default font */
     if (d3d12.atlas.default_font)
         nk_style_set_font(&d3d12.ctx, &d3d12.atlas.default_font->handle);
+    return 1;
 }
 
 NK_API
