@@ -190,6 +190,18 @@ static LRESULT CALLBACK poe_window_proc(HWND hwnd, UINT message, WPARAM wparam, 
             return 0;
         }
         break;
+    case WM_HOTKEY:
+        if (wparam == POE_WINDOW_HOTKEY_ID_BASE + POE_HOTKEY_TOGGLE_WINDOW) {
+            if (IsWindowVisible(hwnd)) poe_window_hide(window);
+            else poe_window_show(window);
+            return 0;
+        }
+        if (wparam == POE_WINDOW_HOTKEY_ID_BASE + POE_HOTKEY_OPEN_SETTINGS) {
+            poe_window_show(window);
+            PostMessageW(hwnd, POE_WINDOW_MESSAGE_OPEN_SETTINGS, 0, 0);
+            return 0;
+        }
+        break;
     case WM_COMMAND:
         switch (LOWORD(wparam)) {
         case POE_TRAY_MENU_OPEN:
@@ -333,7 +345,13 @@ void poe_window_events(PoeWindow *window)
 void poe_window_destroy(PoeWindow *window)
 {
     if (window == NULL) return;
-    if (window->hwnd != NULL) { DestroyWindow(window->hwnd); window->hwnd = NULL; }
+    if (window->hwnd != NULL) {
+        unsigned int index;
+        for (index = 0; index < POE_HOTKEY_ACTION_COUNT; ++index)
+            UnregisterHotKey(window->hwnd, POE_WINDOW_HOTKEY_ID_BASE + index);
+        DestroyWindow(window->hwnd);
+        window->hwnd = NULL;
+    }
     window->event_handler = NULL;
     window->event_handler_data = NULL;
 }
@@ -357,15 +375,46 @@ void poe_window_hide(PoeWindow *window)
     if (window != NULL && window->hwnd != NULL) ShowWindow(window->hwnd, SW_HIDE);
 }
 
+static UINT poe_window_hotkey_modifiers(unsigned int modifiers)
+{
+    UINT result = MOD_NOREPEAT;
+    if ((modifiers & POE_HOTKEY_MOD_ALT) != 0) result |= MOD_ALT;
+    if ((modifiers & POE_HOTKEY_MOD_CONTROL) != 0) result |= MOD_CONTROL;
+    if ((modifiers & POE_HOTKEY_MOD_SHIFT) != 0) result |= MOD_SHIFT;
+    if ((modifiers & POE_HOTKEY_MOD_WINDOWS) != 0) result |= MOD_WIN;
+    return result;
+}
+
 void poe_window_apply_settings(PoeWindow *window, const PoeAppConfig *config)
 {
+    unsigned int index;
     if (window == NULL || window->hwnd == NULL || config == NULL) return;
+    for (index = 0; index < POE_HOTKEY_ACTION_COUNT; ++index) {
+        UnregisterHotKey(window->hwnd, POE_WINDOW_HOTKEY_ID_BASE + index);
+    }
+    window->hotkey_registration_errors = 0;
+    if (poe_config_is_valid(config)) {
+        for (index = 0; index < POE_HOTKEY_ACTION_COUNT; ++index) {
+            const PoeHotkey *hotkey = &config->hotkeys[index];
+            if (!hotkey->enabled) continue;
+            if (!RegisterHotKey(window->hwnd, POE_WINDOW_HOTKEY_ID_BASE + index,
+                    poe_window_hotkey_modifiers(hotkey->modifiers), hotkey->virtual_key))
+                window->hotkey_registration_errors |= (1u << index);
+        }
+    } else {
+        window->hotkey_registration_errors = (1u << POE_HOTKEY_ACTION_COUNT) - 1u;
+    }
     window->minimize_to_tray = config->minimize_to_tray;
     window->close_to_tray = config->close_to_tray;
     window->always_on_top = config->always_on_top;
     SetWindowPos(window->hwnd,
         config->always_on_top ? HWND_TOPMOST : HWND_NOTOPMOST,
         0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+}
+
+int poe_window_hotkeys_have_errors(const PoeWindow *window)
+{
+    return window != NULL && window->hotkey_registration_errors != 0;
 }
 
 float poe_window_get_scale(const PoeWindow *window)
