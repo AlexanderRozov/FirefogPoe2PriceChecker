@@ -63,7 +63,7 @@ static void poe_price_check_build_navigation(PoePriceCheckView *view)
 
     nk_layout_row_dynamic(view->context, 38.0f, 4);
     for (index = 0; index < (int)(sizeof(labels) / sizeof(labels[0])); ++index) {
-        int selected = view->active_page == (PoePriceCheckPage)index;
+        nk_bool selected = (nk_bool)(view->active_page == (PoePriceCheckPage)index);
         if (nk_selectable_label(
                 view->context,
                 labels[index],
