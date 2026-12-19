@@ -311,12 +311,22 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
     PoeAppConfig settings;
     int language;
     int theme;
+    nk_bool start_minimized;
+    nk_bool minimize_to_tray;
+    nk_bool close_to_tray;
+    nk_bool always_on_top;
+    nk_bool confirm_clear_history;
     nk_bool changed = nk_false;
 
     if (view->application == NULL) return;
     settings = view->application->settings;
     language = (int)settings.language;
     theme = (int)settings.theme;
+    start_minimized = (nk_bool)settings.start_minimized;
+    minimize_to_tray = (nk_bool)settings.minimize_to_tray;
+    close_to_tray = (nk_bool)settings.close_to_tray;
+    always_on_top = (nk_bool)settings.always_on_top;
+    confirm_clear_history = (nk_bool)settings.confirm_clear_history;
 
     nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
     nk_label(context, "GENERAL", NK_TEXT_LEFT);
@@ -358,6 +368,22 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
     nk_layout_row_end(context);
 
     nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
+    nk_label(context, "WINDOW AND TRAY", NK_TEXT_LEFT);
+    nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+    if (nk_checkbox_label(context, "Start minimized to tray", &start_minimized)) changed = nk_true;
+    nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+    if (nk_checkbox_label(context, "Minimize window to tray", &minimize_to_tray)) changed = nk_true;
+    nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+    if (nk_checkbox_label(context, "Close button hides to tray", &close_to_tray)) changed = nk_true;
+    nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+    if (nk_checkbox_label(context, "Keep window above other windows", &always_on_top)) changed = nk_true;
+
+    nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
+    nk_label(context, "BEHAVIOR", NK_TEXT_LEFT);
+    nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+    if (nk_checkbox_label(context, "Confirm before clearing recent checks", &confirm_clear_history)) changed = nk_true;
+
+    nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
     nk_label(context, "RENDERER", NK_TEXT_LEFT);
     nk_layout_row_dynamic(context, poe_ui_px(view, 24.0f), 1);
     nk_label(context, "Direct3D 12 (active)", NK_TEXT_LEFT);
@@ -374,6 +400,11 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
     if (changed) {
         settings.language = (PoeLanguage)language;
         settings.theme = (PoeTheme)theme;
+        settings.start_minimized = (int)start_minimized;
+        settings.minimize_to_tray = (int)minimize_to_tray;
+        settings.close_to_tray = (int)close_to_tray;
+        settings.always_on_top = (int)always_on_top;
+        settings.confirm_clear_history = (int)confirm_clear_history;
         memset(&intent, 0, sizeof(intent));
         intent.type = POE_INTENT_UPDATE_SETTINGS;
         intent.data.settings = settings;
