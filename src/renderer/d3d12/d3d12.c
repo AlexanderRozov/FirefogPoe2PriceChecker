@@ -159,9 +159,6 @@ static int poe_d3d12_resize(PoeD3D12State *state, UINT width, UINT height)
     if (state->nuklear_initialized) {
         nk_d3d12_resize((int)width, (int)height);
     }
-    if (state->nuklear_initialized) {
-        nk_d3d12_resize((int)width, (int)height);
-    }
     return 1;
 }
 
@@ -174,22 +171,15 @@ static void poe_d3d12_destroy(void *opaque_state)
         return;
     }
 
-    if (state->nuklear_initialized) {
-        nk_d3d12_shutdown();
-        state->nuklear_initialized = 0;
-    }
-
-    if (state->window != NULL) {
-        poe_window_set_event_handler(state->window, NULL, NULL);
-    }
-
-    if (state->nuklear_initialized) {
-        nk_d3d12_shutdown();
-        state->nuklear_initialized = 0;
-    }
-
-    if (state->command_queue != NULL && state->fence != NULL && state->fence_event != NULL) {
+    if (state->command_queue != NULL &&
+        state->fence != NULL &&
+        state->fence_event != NULL) {
         (void)poe_d3d12_wait_idle(state);
+    }
+
+    if (state->nuklear_initialized) {
+        nk_d3d12_shutdown();
+        state->nuklear_initialized = 0;
     }
 
     poe_d3d12_release_back_buffers(state);
