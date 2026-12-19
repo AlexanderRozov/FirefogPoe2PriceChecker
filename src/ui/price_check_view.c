@@ -343,6 +343,9 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
     int theme;
     nk_bool start_minimized, minimize_to_tray, close_to_tray, always_on_top, confirm_clear_history;
     PoeHotkey hotkeys[POE_HOTKEY_ACTION_COUNT];
+    nk_bool overlay_enabled, overlay_click_through, overlay_show_item_info, overlay_show_price_check, overlay_show_status;
+    int overlay_x, overlay_y;
+    float overlay_opacity;
 
     if (view->application == NULL) return;
     settings = view->application->settings;
@@ -354,6 +357,14 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
     always_on_top = (nk_bool)settings.always_on_top;
     confirm_clear_history = (nk_bool)settings.confirm_clear_history;
     memcpy(hotkeys, settings.hotkeys, sizeof(hotkeys));
+    overlay_enabled = (nk_bool)settings.overlay_enabled;
+    overlay_x = settings.overlay_x;
+    overlay_y = settings.overlay_y;
+    overlay_opacity = settings.overlay_opacity;
+    overlay_click_through = (nk_bool)settings.overlay_click_through;
+    overlay_show_item_info = (nk_bool)settings.overlay_show_item_info;
+    overlay_show_price_check = (nk_bool)settings.overlay_show_price_check;
+    overlay_show_status = (nk_bool)settings.overlay_show_status;
 
     poe_ui_settings_navigation(view);
     nk_layout_row_dynamic(context, poe_ui_px(view, 8.0f), 1);
