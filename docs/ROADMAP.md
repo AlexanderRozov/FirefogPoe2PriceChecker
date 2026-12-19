@@ -26,8 +26,10 @@
 - [x] Split Settings into dedicated General, Appearance, Window, Overlay, Hotkeys, Data and Diagnostics sections (runtime controls remain tracked below).
 - [x] Dark/light palettes and DPI-specific Segoe UI fonts.
 - [x] Per-monitor-v2 DPI awareness and DPI-scaled layout metrics.
-- [ ] Persisted Overlay position, opacity, interaction mode and per-element visibility controls (requires overlay window/runtime).
-- [ ] Editable global hotkeys, modifier capture, registration lifecycle and conflict detection.
+- [x] Persist overlay position, opacity, click-through preference and per-element visibility settings.
+- [ ] Implement the separate transparent Win32 overlay window, z-order/lifecycle and DPI-aware placement.
+- [ ] Render overlay widgets and apply opacity/click-through/visibility preferences at runtime.
+- [x] Editable global hotkeys with modifier capture, duplicate validation, Win32 RegisterHotKey lifecycle and OS registration error reporting.
 - [ ] Diagnostics file logging, severity filtering, error viewer and log retention.
 - [ ] Localization resources and translated UI strings.
 - [ ] Item detail view and richer search filters.
