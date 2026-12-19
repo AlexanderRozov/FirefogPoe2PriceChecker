@@ -554,7 +554,10 @@ int poe_d3d12_create(PoeRenderer *renderer, PoeWindow *window)
             return 0;
         }
 
-        nk_d3d12_font_stash_end(state->command_list);
+        if (!nk_d3d12_font_stash_end(state->command_list)) {
+            poe_d3d12_destroy(state);
+            return 0;
+        }
         if (FAILED(ID3D12GraphicsCommandList_Close(state->command_list))) {
             poe_d3d12_destroy(state);
             return 0;
