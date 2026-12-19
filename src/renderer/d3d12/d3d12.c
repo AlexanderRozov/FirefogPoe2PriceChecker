@@ -69,10 +69,15 @@ static void poe_d3d12_update_dpi_font(PoeD3D12State *state)
 {
     UINT dpi;
     UINT font_index;
+    float scale;
     static const UINT thresholds[] = { 108, 132, 156, 180 };
 
     if (state == NULL || state->ui_view.context == NULL) return;
     dpi = GetDpiForWindow(state->hwnd);
+    scale = (float)dpi / 96.0f;
+    if (state->ui_view.application != NULL)
+        scale *= state->ui_view.application->settings.ui_scale;
+    dpi = (UINT)(scale * 96.0f + 0.5f);
     font_index = 0;
     while (font_index < 4 && dpi > thresholds[font_index]) ++font_index;
     if (state->dpi_fonts[font_index] != NULL) {
