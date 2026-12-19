@@ -3,16 +3,21 @@
 Windows 10/11 x64, C17. CMake is the sole build system; Visual Studio and CLion are IDE frontends.
 
 ## Layers
+
 - Core: domain model, configuration, parsing and localization. No dependency on Win32 or graphics APIs.
 - Application: use cases and orchestration.
-- Platform/Win32: window lifecycle and OS integration.
-- UI: shared Nuklear widgets (planned).
+- Platform/Win32: window lifecycle, message dispatch and operating-system integration.
+- UI: price-check view and user interaction. The current first screen uses native Win32 child controls as a functional shell; the intended shared UI toolkit is Nuklear.
 - Renderer: backend-neutral API with DX12 and Vulkan implementations.
 
+The UI must not call renderer APIs, game APIs or trade endpoints directly. UI actions should be translated into application intents as the application layer is introduced. Platform-specific input and window events stay in the Win32 adapter.
+
 ## Renderer contract
+
 The application asks the renderer abstraction to initialize the configured backend and present frames. The initial configuration uses AUTO, which currently selects the implemented DX12 backend. The Vulkan module is only an API/device bootstrap at this stage and is intentionally not selected by the application until its Win32 surface, swap chain and presentation path exist.
 
-The DX12 implementation currently owns:
+The DX12 implementation owns:
+
 - D3D12 device and direct command queue.
 - Two command allocators and a graphics command list.
 - DXGI flip-discard swap chain with two back buffers.
@@ -20,7 +25,19 @@ The DX12 implementation currently owns:
 - Per-frame fence values and a fence event to protect allocator reuse.
 - Back-buffer resize and orderly GPU synchronization during shutdown.
 
-The current frame renders a simple clear pass. Nuklear integration, descriptor management for UI textures/fonts, device-removed recovery and user-facing backend settings are still pending. Backend changes will be applied by recreating the renderer at application startup.
+The current frame renders a clear pass. The first UI shell is composed of Win32 child controls layered over the renderer window; it is not yet a renderer-independent Nuklear draw list. The next UI milestone is to replace this temporary shell with Nuklear and render its draw commands through each backend. Backend changes will be applied by recreating the renderer at application startup.
+
+## Price-check view
+
+The initial Price Check view provides:
+
+- Multiline item-description input.
+- Clipboard Paste and input Clear actions.
+- Check Price action with explicit empty-input handling.
+- Status and estimate placeholders that do not fabricate a price while no pricing provider is connected.
+
+The current Check Price action is deliberately a UI stub. It does not call the Path of Exile trade API and does not claim to estimate an item's value.
 
 ## Platform and compliance boundaries
+
 No game-process memory access, injection, hooks or automated gameplay. OS integrations such as clipboard, log parsing, global hotkeys, overlays and capture/OCR must be reviewed separately against current GGG policies before implementation.
