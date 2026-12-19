@@ -1,5 +1,21 @@
 # Market data and price analytics
 
+## Current implementation status
+
+The first market-domain slice is now present in `src/market/market.h` and
+`src/market/market.c`:
+
+- League catalog validation and lookup, plus league-prefixed cache keys.
+- A normalized item-query model with stat groups and min/max roll constraints.
+- Query validation and a deterministic fingerprint for cache/storage identity.
+- Median, quartile, observed-range, listing-count and period-change calculations.
+- Analytics rejects mixed league, query-fingerprint or currency cohorts.
+
+The persisted active league ID is stored separately in application settings. The
+live league HTTP provider, asynchronous refresh, trade provider, persistent market
+snapshot store and visual chart are not implemented yet. No current league names
+are hardcoded as a substitute for a live catalog.
+
 ## Goals
 
 Build a useful PoE 2 market companion without conflating current asking prices, aggregate economy estimates and historical observations. The UI must always identify the league, currency, source, observation time and sample size.
