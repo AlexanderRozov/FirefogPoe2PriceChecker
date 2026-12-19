@@ -1,6 +1,8 @@
 #ifndef POE_PRICE_CHECK_VIEW_H
 #define POE_PRICE_CHECK_VIEW_H
 
+#include <stddef.h>
+
 #include <nuklear.h>
 
 typedef enum PoePriceCheckPage {
