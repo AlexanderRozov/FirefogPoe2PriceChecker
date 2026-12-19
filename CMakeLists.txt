@@ -11,7 +11,6 @@ option(POE_BUILD_TESTS "Build unit tests" ON)
 if(NOT WIN32)
     message(FATAL_ERROR "Windows is the current target platform.")
 endif()
-
 if(NOT POE_RENDERER_D3D12)
     message(FATAL_ERROR "The application requires the Direct3D 12 presentation backend.")
 endif()
@@ -19,20 +18,15 @@ endif()
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
-
 if(MSVC)
     add_compile_options(/W4 /permissive- /utf-8)
 else()
     add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-set(POE_WINDOWS_DEFINITIONS
-    UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX
-    WINVER=0x0A00 _WIN32_WINNT=0x0A00
-)
+set(POE_WINDOWS_DEFINITIONS UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX WINVER=0x0A00 _WIN32_WINNT=0x0A00)
 
-FetchContent_Declare(
-    nuklear
+FetchContent_Declare(nuklear
     GIT_REPOSITORY https://github.com/Immediate-Mode-UI/Nuklear.git
     GIT_TAG v4.13.4
     GIT_SHALLOW TRUE
@@ -50,10 +44,7 @@ target_compile_definitions(nuklear PUBLIC
     NK_INCLUDE_FONT_BAKING NK_INCLUDE_DEFAULT_FONT
 )
 
-add_library(poe_core STATIC
-    src/core/config.c
-    src/core/item.c
-)
+add_library(poe_core STATIC src/core/config.c src/core/item.c)
 target_include_directories(poe_core PUBLIC src)
 
 add_library(poe_application STATIC src/application/application.c)
@@ -76,11 +67,9 @@ target_compile_definitions(poe_renderer PRIVATE ${POE_WINDOWS_DEFINITIONS})
 if(POE_RENDERER_D3D12)
     add_library(poe_d3d12 STATIC
         src/renderer/d3d12/d3d12.c
-        src/renderer/d3d12/nuklear_d3d12_impl.c
+        src/renderer/d3d12/nuklear_d3d12_backend_impl.c
     )
-    target_include_directories(poe_d3d12 PRIVATE
-        src ${nuklear_SOURCE_DIR} ${nuklear_SOURCE_DIR}/demo/d3d12
-    )
+    target_include_directories(poe_d3d12 PRIVATE src ${nuklear_SOURCE_DIR} ${nuklear_SOURCE_DIR}/demo/d3d12)
     target_link_libraries(poe_d3d12 PUBLIC d3d12 dxgi dxguid user32 nuklear poe_ui)
     target_compile_definitions(poe_renderer PRIVATE POE_HAS_D3D12=1)
     target_link_libraries(poe_renderer PUBLIC poe_d3d12 poe_platform)
@@ -99,9 +88,7 @@ endif()
 
 add_executable(poe_price_checker WIN32 src/app/main.c)
 target_compile_definitions(poe_price_checker PRIVATE ${POE_WINDOWS_DEFINITIONS})
-target_link_libraries(poe_price_checker PRIVATE
-    poe_core poe_application poe_platform poe_renderer
-)
+target_link_libraries(poe_price_checker PRIVATE poe_core poe_application poe_platform poe_renderer)
 
 if(POE_BUILD_TESTS)
     enable_testing()
