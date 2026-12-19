@@ -21,7 +21,7 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
 if(MSVC)
-    add_compile_options(/W4)
+    add_compile_options(/W4 /permissive- /utf-8)
 else()
     add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
@@ -59,7 +59,6 @@ add_library(poe_renderer STATIC
 )
 target_include_directories(poe_renderer PUBLIC src)
 target_compile_definitions(poe_renderer PRIVATE ${POE_WINDOWS_DEFINITIONS})
-target_link_libraries(poe_renderer PUBLIC poe_platform)
 
 if(POE_RENDERER_D3D12)
     add_library(poe_d3d12 STATIC
