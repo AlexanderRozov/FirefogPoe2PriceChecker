@@ -109,8 +109,11 @@ static void poe_ui_build_navigation(PoePriceCheckView *view)
     nk_layout_row_dynamic(view->context, poe_ui_px(view, 38.0f), 4);
     for (index = 0; index < 4; ++index) {
         nk_bool selected = (nk_bool)(view->active_page == (PoePriceCheckPage)index);
-        if (nk_selectable_label(view->context, labels[index], NK_TEXT_CENTERED, &selected))
+        if (nk_selectable_label(view->context, labels[index], NK_TEXT_CENTERED, &selected)) {
+            if (view->active_page == POE_PRICE_CHECK_PAGE_SETTINGS && index != POE_PRICE_CHECK_PAGE_SETTINGS)
+                poe_price_check_view_cancel_hotkey_capture(view);
             view->active_page = (PoePriceCheckPage)index;
+        }
     }
 }
 
@@ -350,8 +353,11 @@ static void poe_ui_settings_navigation(PoePriceCheckView *view)
     nk_layout_row_dynamic(view->context, poe_ui_px(view, 32.0f), 7);
     for (index = 0; index < 7; ++index) {
         nk_bool selected = (nk_bool)(view->settings_page == (PoeSettingsPage)index);
-        if (nk_selectable_label(view->context, labels[index], NK_TEXT_CENTERED, &selected))
+        if (nk_selectable_label(view->context, labels[index], NK_TEXT_CENTERED, &selected)) {
+            if (index != POE_SETTINGS_PAGE_HOTKEYS)
+                poe_price_check_view_cancel_hotkey_capture(view);
             view->settings_page = (PoeSettingsPage)index;
+        }
     }
 }
 
