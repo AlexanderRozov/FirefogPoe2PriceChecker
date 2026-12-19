@@ -414,7 +414,11 @@ int poe_d3d12_create(PoeRenderer *renderer, PoeWindow *window)
         UINT path_length = GetWindowsDirectoryA(windows_directory, MAX_PATH);
         if (path_length > 0 && path_length < MAX_PATH) {
             (void)snprintf(state->system_font_path, sizeof(state->system_font_path),
-                "%s\\Fonts\\segoeui.ttf", windows_directory);
+                "%s\\Fonts\\SegUIVar.ttf", windows_directory);
+            if (GetFileAttributesA(state->system_font_path) == INVALID_FILE_ATTRIBUTES) {
+                (void)snprintf(state->system_font_path, sizeof(state->system_font_path),
+                    "%s\\Fonts\\segoeui.ttf", windows_directory);
+            }
         }
     }
     state->next_fence_value = 1;
