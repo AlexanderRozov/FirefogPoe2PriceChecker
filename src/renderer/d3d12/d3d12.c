@@ -1,3 +1,4 @@
+#define WIN32_LEAN_AND_MEAN
 #define COBJMACROS
 #include "renderer/renderer_internal.h"
 
