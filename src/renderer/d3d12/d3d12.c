@@ -15,6 +15,7 @@
 typedef struct PoeD3D12State {
     HWND hwnd;
     PoePriceCheckView ui_view;
+    struct nk_font *dpi_fonts[5];
     int nuklear_initialized;
     ID3D12Device *device;
     ID3D12CommandQueue *command_queue;
@@ -61,6 +62,21 @@ static void poe_d3d12_input_end(void *opaque_state)
     PoeD3D12State *state = (PoeD3D12State *)opaque_state;
     if (state != NULL && state->ui_view.context != NULL) {
         nk_input_end(state->ui_view.context);
+    }
+}
+
+static void poe_d3d12_update_dpi_font(PoeD3D12State *state)
+{
+    UINT dpi;
+    UINT font_index;
+    static const UINT thresholds[] = { 108, 132, 156, 180 };
+
+    if (state == NULL || state->ui_view.context == NULL) return;
+    dpi = GetDpiForWindow(state->hwnd);
+    font_index = 0;
+    while (font_index < 4 && dpi > thresholds[font_index]) ++font_index;
+    if (state->dpi_fonts[font_index] != NULL) {
+        nk_style_set_font(state->ui_view.context, &state->dpi_fonts[font_index]->handle);
     }
 }
 
@@ -297,6 +313,7 @@ static int poe_d3d12_present(void *opaque_state)
     }
 
     poe_price_check_view_set_scale(&state->ui_view, poe_window_get_scale(&(PoeWindow){ .hwnd = state->hwnd }));
+    poe_d3d12_update_dpi_font(state);
     poe_price_check_view_build(&state->ui_view, (int)state->width, (int)state->height);
     nk_d3d12_render(state->command_list, NK_ANTI_ALIASING_ON, state->frame_index);
 
@@ -503,15 +520,22 @@ int poe_d3d12_create(PoeRenderer *renderer, PoeWindow *window)
 
         nk_d3d12_font_stash_begin(&font_atlas);
         if (font_atlas != NULL) {
-            struct nk_font *font = nk_font_atlas_add_from_file(
-                font_atlas,
-                "C:\\Windows\\Fonts\\segoeui.ttf",
-                16.0f,
-                NULL);
-            if (font == NULL) {
-                font = nk_font_atlas_add_default(font_atlas, 16.0f, NULL);
+            static const float font_sizes[5] = { 16.0f, 20.0f, 24.0f, 28.0f, 32.0f };
+            UINT font_index;
+            for (font_index = 0; font_index < 5; ++font_index) {
+                state->dpi_fonts[font_index] = nk_font_atlas_add_from_file(
+                    font_atlas,
+                    "C:\\Windows\\Fonts\\segoeui.ttf",
+                    font_sizes[font_index],
+                    NULL);
             }
-            (void)font;
+            if (state->dpi_fonts[0] == NULL) {
+                struct nk_font *fallback = nk_font_atlas_add_default(font_atlas, 16.0f, NULL);
+                for (font_index = 0; font_index < 5; ++font_index)
+                    state->dpi_fonts[font_index] = fallback;
+            } else {
+                font_atlas->default_font = state->dpi_fonts[0];
+            }
         }
 
         if (FAILED(ID3D12CommandAllocator_Reset(state->command_allocators[0])) ||
