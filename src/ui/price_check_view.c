@@ -162,7 +162,7 @@ static void poe_ui_build_price_page(PoePriceCheckView *view)
                 (void)snprintf(line, sizeof(line), "%s  |  %s",
                     parsed.base_type, poe_item_rarity_name(parsed.rarity));
             }
-            nk_label_colored(context, line, NK_TEXT_LEFT, POE_COLOR_SECONDARY);
+            nk_label_colored(context, line, NK_TEXT_LEFT, poe_ui_secondary_color(view));
         } else {
             nk_label_colored(context, "The parsed item preview will appear here.", NK_TEXT_LEFT, poe_ui_muted_color(view));
         }
@@ -216,7 +216,7 @@ static void poe_ui_build_search_page(PoePriceCheckView *view)
 
     nk_layout_row_dynamic(context, poe_ui_px(view, 24.0f), 1);
     nk_label_colored(context, "Local history only — connect a trade/catalog provider for market-wide search.",
-        NK_TEXT_LEFT, POE_COLOR_MUTED);
+        NK_TEXT_LEFT, poe_ui_muted_color(view));
 
     nk_layout_row_dynamic(context, poe_ui_px(view, 250.0f), 1);
     if (nk_group_begin(context, "item-search-results", NK_WINDOW_BORDER | NK_WINDOW_SCROLL_AUTO_HIDE)) {
@@ -241,14 +241,14 @@ static void poe_ui_build_search_page(PoePriceCheckView *view)
                 }
             }
         }
-        if (matches == 0) nk_label_colored(context, "No matching items in local history.", NK_TEXT_LEFT, POE_COLOR_MUTED);
+        if (matches == 0) nk_label_colored(context, "No matching items in local history.", NK_TEXT_LEFT, poe_ui_muted_color(view));
         nk_group_end(context);
     }
     {
         char result_summary[80];
         (void)snprintf(result_summary, sizeof(result_summary), "%zu local match(es)", matches);
         nk_layout_row_dynamic(context, poe_ui_px(view, 22.0f), 1);
-        nk_label_colored(context, result_summary, NK_TEXT_LEFT, POE_COLOR_MUTED);
+        nk_label_colored(context, result_summary, NK_TEXT_LEFT, poe_ui_muted_color(view));
     }
 }
 
@@ -283,7 +283,7 @@ static void poe_ui_build_recent_page(PoePriceCheckView *view)
     nk_layout_row_dynamic(context, poe_ui_px(view, 300.0f), 1);
     if (nk_group_begin(context, "recent-check-list", NK_WINDOW_BORDER | NK_WINDOW_SCROLL_AUTO_HIDE)) {
         if (view->application == NULL || view->application->recent_count == 0) {
-            nk_label_colored(context, "No saved checks yet.", NK_TEXT_LEFT, POE_COLOR_MUTED);
+            nk_label_colored(context, "No saved checks yet.", NK_TEXT_LEFT, poe_ui_muted_color(view));
         } else {
             for (index = 0; index < view->application->recent_count; ++index) {
                 const PoeRecentCheck *entry = poe_application_recent_at(view->application, index);
@@ -306,7 +306,7 @@ static void poe_ui_build_recent_page(PoePriceCheckView *view)
     }
     nk_layout_row_dynamic(context, poe_ui_px(view, 26.0f), 1);
     nk_label_colored(context, "The last 32 checks are saved locally and restored when the application starts.",
-        NK_TEXT_LEFT, POE_COLOR_MUTED);
+        NK_TEXT_LEFT, poe_ui_muted_color(view));
 }
 
 static void poe_ui_build_settings_page(PoePriceCheckView *view)
@@ -367,14 +367,14 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
     nk_layout_row_dynamic(context, poe_ui_px(view, 24.0f), 1);
     nk_label(context, "Direct3D 12 (active)", NK_TEXT_LEFT);
     nk_layout_row_dynamic(context, poe_ui_px(view, 22.0f), 1);
-    nk_label_colored(context, "Vulkan presentation is not implemented yet.", NK_TEXT_LEFT, POE_COLOR_MUTED);
+    nk_label_colored(context, "Vulkan presentation is not implemented yet.", NK_TEXT_LEFT, poe_ui_muted_color(view));
 
     nk_layout_row_dynamic(context, poe_ui_px(view, 24.0f), 1);
     nk_label_colored(context, "Settings and recent checks are saved locally under %APPDATA%.",
-        NK_TEXT_LEFT, POE_COLOR_MUTED);
+        NK_TEXT_LEFT, poe_ui_muted_color(view));
     nk_layout_row_dynamic(context, poe_ui_px(view, 22.0f), 1);
     nk_label_colored(context, "Language preference is stored; translated resources are not connected yet.",
-        NK_TEXT_LEFT, POE_COLOR_MUTED);
+        NK_TEXT_LEFT, poe_ui_muted_color(view));
 
     if (changed) {
         settings.language = (PoeLanguage)language;
@@ -468,7 +468,7 @@ void poe_price_check_view_build(PoePriceCheckView *view, int width, int height)
         nk_label(context, "FIREF0G  /  PATH OF EXILE 2", NK_TEXT_LEFT);
         nk_layout_row_dynamic(context, poe_ui_px(view, 22.0f), 1);
         nk_label_colored(context, "Market companion  •  Item parsing  •  Local history",
-            NK_TEXT_LEFT, POE_COLOR_SECONDARY);
+            NK_TEXT_LEFT, poe_ui_secondary_color(view));
         nk_layout_row_dynamic(context, poe_ui_px(view, 12.0f), 1);
         nk_spacing(context, 1);
         poe_ui_build_navigation(view);
@@ -486,7 +486,7 @@ void poe_price_check_view_build(PoePriceCheckView *view, int width, int height)
         }
         nk_layout_row_dynamic(context, poe_ui_px(view, 22.0f), 1);
         nk_label_colored(context, view->application != NULL ? view->application->status : view->status_text,
-            NK_TEXT_LEFT, POE_COLOR_MUTED);
+            NK_TEXT_LEFT, poe_ui_muted_color(view));
     }
     nk_end(context);
 }
