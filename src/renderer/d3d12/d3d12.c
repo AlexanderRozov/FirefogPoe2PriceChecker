@@ -6,7 +6,7 @@
 
 #include <d3d12.h>
 #include <dxgi1_4.h>
-#include <nuklear_d3d12.h>
+#include "renderer/d3d12/nuklear_d3d12_backend.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -298,7 +298,7 @@ static int poe_d3d12_present(void *opaque_state)
 
     poe_price_check_view_set_scale(&state->ui_view, poe_window_get_scale(&(PoeWindow){ .hwnd = state->hwnd }));
     poe_price_check_view_build(&state->ui_view, (int)state->width, (int)state->height);
-    nk_d3d12_render(state->command_list, NK_ANTI_ALIASING_ON);
+    nk_d3d12_render(state->command_list, NK_ANTI_ALIASING_ON, state->frame_index);
 
     barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
     barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
@@ -321,14 +321,7 @@ static int poe_d3d12_present(void *opaque_state)
         return 0;
     }
 
-    /*
-     * The upstream Nuklear D3D12 sample backend uses one shared upload buffer.
-     * Serialize frames until the backend is replaced with per-frame upload resources.
-     */
-    if (!poe_d3d12_wait_for_fence(state, fence_value)) {
-        return 0;
-    }
-
+    /* Each swap-chain frame owns independent UI upload, vertex, index and CBV resources. */
     state->frame_fence_values[state->frame_index] = fence_value;
     state->frame_index = IDXGISwapChain3_GetCurrentBackBufferIndex(state->swap_chain);
     return 1;
