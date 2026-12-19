@@ -23,6 +23,19 @@ static const char *poe_app_get_history_item(void *user_data, size_t index)
     return application->recent[index].item.raw_text;
 }
 
+static int poe_app_config_equal(const PoeAppConfig *left, const PoeAppConfig *right)
+{
+    return left->backend == right->backend &&
+        left->language == right->language &&
+        left->theme == right->theme &&
+        left->ui_scale == right->ui_scale &&
+        left->start_minimized == right->start_minimized &&
+        left->minimize_to_tray == right->minimize_to_tray &&
+        left->close_to_tray == right->close_to_tray &&
+        left->always_on_top == right->always_on_top &&
+        left->confirm_clear_history == right->confirm_clear_history;
+}
+
 static int poe_app_run(void)
 {
     PoeAppConfig config;
@@ -31,6 +44,7 @@ static int poe_app_run(void)
     PoeRenderer *renderer = NULL;
     size_t loaded_history_count = 0;
     unsigned long long last_history_save_attempt = 0;
+    PoeAppConfig last_applied_settings;
     int exit_code = 0;
 
     poe_config_defaults(&config);
@@ -44,7 +58,7 @@ static int poe_app_run(void)
             "Loaded %u saved item checks.", (unsigned)loaded_history_count);
     }
 
-    if (!poe_window_create(&window, L"Firefog PoE2 Price Checker")) {
+    if (!poe_window_create(&window, L"Firefog PoE2 Price Checker", &application.settings)) {
         MessageBoxW(NULL, L"The application window could not be created.",
             L"Startup error", MB_OK | MB_ICONERROR);
         (void)poe_settings_save(&application.settings);
@@ -59,11 +73,21 @@ static int poe_app_run(void)
         goto cleanup;
     }
 
+    last_applied_settings = application.settings;
     while (!window.closing) {
         poe_renderer_input_begin(renderer);
         poe_window_events(&window);
         poe_renderer_input_end(renderer);
         if (window.closing) break;
+        if (!poe_app_config_equal(&last_applied_settings, &application.settings)) {
+            poe_window_apply_settings(&window, &application.settings);
+            (void)poe_settings_save(&application.settings);
+            last_applied_settings = application.settings;
+        }
+        if (!IsWindowVisible(window.hwnd)) {
+            Sleep(20);
+            continue;
+        }
         if (!poe_renderer_present(renderer)) {
             MessageBoxW(window.hwnd, L"The renderer could not present a frame. The application will close.",
                 L"Rendering error", MB_OK | MB_ICONERROR);
