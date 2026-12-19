@@ -37,7 +37,7 @@ if(NOT nuklear_POPULATED)
 endif()
 
 add_library(nuklear STATIC src/ui/nuklear_impl.c)
-target_include_directories(nuklear PUBLIC \${nuklear_SOURCE_DIR})
+target_include_directories(nuklear PUBLIC ${nuklear_SOURCE_DIR})
 target_compile_definitions(nuklear PUBLIC
     NK_INCLUDE_FIXED_TYPES NK_INCLUDE_STANDARD_IO NK_INCLUDE_STANDARD_VARARGS
     NK_INCLUDE_DEFAULT_ALLOCATOR NK_INCLUDE_VERTEX_BUFFER_OUTPUT
@@ -60,19 +60,19 @@ add_library(poe_platform STATIC
     src/platform/windows/settings_store.c
 )
 target_include_directories(poe_platform PUBLIC src)
-target_compile_definitions(poe_platform PRIVATE \${POE_WINDOWS_DEFINITIONS})
+target_compile_definitions(poe_platform PRIVATE ${POE_WINDOWS_DEFINITIONS})
 target_link_libraries(poe_platform PUBLIC poe_core user32 nuklear)
 
 add_library(poe_renderer STATIC src/renderer/renderer.c)
 target_include_directories(poe_renderer PUBLIC src)
-target_compile_definitions(poe_renderer PRIVATE \${POE_WINDOWS_DEFINITIONS})
+target_compile_definitions(poe_renderer PRIVATE ${POE_WINDOWS_DEFINITIONS})
 
 if(POE_RENDERER_D3D12)
     add_library(poe_d3d12 STATIC
         src/renderer/d3d12/d3d12.c
         src/renderer/d3d12/nuklear_d3d12_backend_impl.c
     )
-    target_include_directories(poe_d3d12 PRIVATE src \${nuklear_SOURCE_DIR} \${nuklear_SOURCE_DIR}/demo/d3d12)
+    target_include_directories(poe_d3d12 PRIVATE src ${nuklear_SOURCE_DIR} ${nuklear_SOURCE_DIR}/demo/d3d12)
     target_link_libraries(poe_d3d12 PUBLIC d3d12 dxgi dxguid user32 nuklear poe_ui)
     target_compile_definitions(poe_renderer PRIVATE POE_HAS_D3D12=1)
     target_link_libraries(poe_renderer PUBLIC poe_d3d12 poe_platform)
@@ -90,7 +90,7 @@ if(POE_RENDERER_VULKAN)
 endif()
 
 add_executable(poe_price_checker WIN32 src/app/main.c)
-target_compile_definitions(poe_price_checker PRIVATE \${POE_WINDOWS_DEFINITIONS})
+target_compile_definitions(poe_price_checker PRIVATE ${POE_WINDOWS_DEFINITIONS})
 target_link_libraries(poe_price_checker PRIVATE poe_core poe_application poe_platform poe_renderer)
 
 if(POE_BUILD_TESTS)
