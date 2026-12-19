@@ -82,6 +82,11 @@ int poe_settings_load(PoeAppConfig *config)
     (void)GetPrivateProfileStringW(L"Appearance", L"Scale", L"1.0", scale_text,
         (DWORD)(sizeof(scale_text) / sizeof(scale_text[0])), file_path);
     loaded.ui_scale = (float)wcstod(scale_text, NULL);
+    loaded.start_minimized = GetPrivateProfileIntW(L"Window", L"StartMinimized", loaded.start_minimized, file_path) != 0;
+    loaded.minimize_to_tray = GetPrivateProfileIntW(L"Window", L"MinimizeToTray", loaded.minimize_to_tray, file_path) != 0;
+    loaded.close_to_tray = GetPrivateProfileIntW(L"Window", L"CloseToTray", loaded.close_to_tray, file_path) != 0;
+    loaded.always_on_top = GetPrivateProfileIntW(L"Window", L"AlwaysOnTop", loaded.always_on_top, file_path) != 0;
+    loaded.confirm_clear_history = GetPrivateProfileIntW(L"Behavior", L"ConfirmClearHistory", loaded.confirm_clear_history, file_path) != 0;
 
     if (!poe_config_is_valid(&loaded)) return 0;
     *config = loaded;
@@ -106,7 +111,18 @@ int poe_settings_save(const PoeAppConfig *config)
     (void)swprintf(value, value_capacity, L"%d", (int)config->theme);
     if (!WritePrivateProfileStringW(L"Appearance", L"Theme", value, file_path)) return 0;
     (void)swprintf(value, value_capacity, L"%.2f", (double)config->ui_scale);
-    return WritePrivateProfileStringW(L"Appearance", L"Scale", value, file_path) != 0;
+    if (!WritePrivateProfileStringW(L"Appearance", L"Scale", value, file_path)) return 0;
+
+    (void)swprintf(value, value_capacity, L"%d", config->start_minimized);
+    if (!WritePrivateProfileStringW(L"Window", L"StartMinimized", value, file_path)) return 0;
+    (void)swprintf(value, value_capacity, L"%d", config->minimize_to_tray);
+    if (!WritePrivateProfileStringW(L"Window", L"MinimizeToTray", value, file_path)) return 0;
+    (void)swprintf(value, value_capacity, L"%d", config->close_to_tray);
+    if (!WritePrivateProfileStringW(L"Window", L"CloseToTray", value, file_path)) return 0;
+    (void)swprintf(value, value_capacity, L"%d", config->always_on_top);
+    if (!WritePrivateProfileStringW(L"Window", L"AlwaysOnTop", value, file_path)) return 0;
+    (void)swprintf(value, value_capacity, L"%d", config->confirm_clear_history);
+    return WritePrivateProfileStringW(L"Behavior", L"ConfirmClearHistory", value, file_path) != 0;
 }
 
 int poe_history_load(PoeHistoryLoadItemCallback callback, void *user_data, size_t *loaded_count)
