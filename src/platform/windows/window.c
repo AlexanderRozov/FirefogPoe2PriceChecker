@@ -113,8 +113,9 @@ static int poe_window_add_tray_icon(PoeWindow *window)
     icon_data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
     icon_data.uCallbackMessage = POE_WINDOW_MESSAGE_TRAY;
     icon_data.hIcon = LoadIconW(NULL, IDI_APPLICATION);
-    (void)wcscpy_s(icon_data.szTip, sizeof(icon_data.szTip) / sizeof(icon_data.szTip[0]),
-        L"Firefog PoE2 Price Checker");
+    (void)wcsncpy(icon_data.szTip, L"Firefog PoE2 Price Checker",
+        sizeof(icon_data.szTip) / sizeof(icon_data.szTip[0]) - 1);
+    icon_data.szTip[(sizeof(icon_data.szTip) / sizeof(icon_data.szTip[0])) - 1] = L'\\0';
     if (!Shell_NotifyIconW(NIM_ADD, &icon_data)) return 0;
     window->tray_added = 1;
     return 1;
