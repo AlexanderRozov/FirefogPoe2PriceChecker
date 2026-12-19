@@ -58,7 +58,10 @@ PoeTradeSearchStatus poe_trade_search(
     service->has_sent_request = 1;
     if (!service->provider(service->provider_user_data, query, &fetched))
         return POE_TRADE_SEARCH_PROVIDER_ERROR;
-    if (fetched.trade_url[0] == '\\0' || fetched.search_id[0] == '\\0')
+    if (memchr(fetched.trade_url, '\\0', sizeof(fetched.trade_url)) == NULL ||
+        memchr(fetched.search_id, '\\0', sizeof(fetched.search_id)) == NULL ||
+        strncmp(fetched.trade_url, "https://", 8) != 0 ||
+        fetched.search_id[0] == '\\0')
         return POE_TRADE_SEARCH_PROVIDER_ERROR;
 
     *result = fetched;
