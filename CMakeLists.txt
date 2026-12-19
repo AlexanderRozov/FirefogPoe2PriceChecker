@@ -57,11 +57,12 @@ target_link_libraries(poe_ui PUBLIC nuklear poe_application)
 
 add_library(poe_platform STATIC
     src/platform/windows/window.c
+    src/platform/windows/overlay_window.c
     src/platform/windows/settings_store.c
 )
 target_include_directories(poe_platform PUBLIC src)
 target_compile_definitions(poe_platform PRIVATE ${POE_WINDOWS_DEFINITIONS})
-target_link_libraries(poe_platform PUBLIC poe_core user32 shell32 nuklear)
+target_link_libraries(poe_platform PUBLIC poe_core user32 shell32 gdi32 nuklear)
 
 add_library(poe_renderer STATIC src/renderer/renderer.c)
 target_include_directories(poe_renderer PUBLIC src)
