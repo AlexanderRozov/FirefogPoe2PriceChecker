@@ -124,7 +124,8 @@ static void poe_ui_build_price_page(PoePriceCheckView *view)
     nk_layout_row_dynamic(context, poe_ui_px(view, 22.0f), 1);
     nk_label(context, "ITEM DESCRIPTION", NK_TEXT_LEFT);
     nk_layout_row_dynamic(context, poe_ui_px(view, 160.0f), 1);
-    (void)nk_edit_string_zero_terminated(context, NK_EDIT_BOX | NK_EDIT_MULTILINE,
+    (void)nk_edit_string_zero_terminated(context,
+        (nk_flags)NK_EDIT_BOX | (nk_flags)NK_EDIT_MULTILINE,
         view->item_text, (int)sizeof(view->item_text), nk_filter_default);
 
     nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 38.0f), 3);
