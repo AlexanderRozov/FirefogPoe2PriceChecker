@@ -17,6 +17,28 @@ void poe_config_defaults(PoeAppConfig *config)
     config->close_to_tray = 1;
     config->always_on_top = 0;
     config->confirm_clear_history = 1;
+    config->hotkeys[POE_HOTKEY_TOGGLE_WINDOW].virtual_key = 'P';
+    config->hotkeys[POE_HOTKEY_TOGGLE_WINDOW].modifiers = POE_HOTKEY_MOD_CONTROL | POE_HOTKEY_MOD_SHIFT;
+    config->hotkeys[POE_HOTKEY_TOGGLE_WINDOW].enabled = 1;
+    config->hotkeys[POE_HOTKEY_OPEN_SETTINGS].virtual_key = 'S';
+    config->hotkeys[POE_HOTKEY_OPEN_SETTINGS].modifiers = POE_HOTKEY_MOD_CONTROL | POE_HOTKEY_MOD_SHIFT;
+    config->hotkeys[POE_HOTKEY_OPEN_SETTINGS].enabled = 1;
+}
+
+int poe_config_hotkeys_have_conflicts(const PoeHotkey hotkeys[POE_HOTKEY_ACTION_COUNT])
+{
+    size_t left;
+    size_t right;
+    if (hotkeys == 0) return 0;
+    for (left = 0; left < POE_HOTKEY_ACTION_COUNT; ++left) {
+        if (!hotkeys[left].enabled) continue;
+        for (right = left + 1; right < POE_HOTKEY_ACTION_COUNT; ++right) {
+            if (hotkeys[right].enabled &&
+                hotkeys[left].virtual_key == hotkeys[right].virtual_key &&
+                hotkeys[left].modifiers == hotkeys[right].modifiers) return 1;
+        }
+    }
+    return 0;
 }
 
 int poe_config_is_valid(const PoeAppConfig *config)
@@ -26,7 +48,7 @@ int poe_config_is_valid(const PoeAppConfig *config)
     if (config->language < POE_LANGUAGE_SYSTEM || config->language > POE_LANGUAGE_RUSSIAN) return 0;
     if (config->theme < POE_THEME_DARK || config->theme > POE_THEME_LIGHT) return 0;
     if (!(config->ui_scale >= 0.75f && config->ui_scale <= 1.50f)) return 0;
-    if (!poe_config_is_boolean(config->start_minimized) ||
+    {\n        size_t index;\n        for (index = 0; index < POE_HOTKEY_ACTION_COUNT; ++index) {\n            const PoeHotkey *hotkey = &config->hotkeys[index];\n            if (!poe_config_is_boolean(hotkey->enabled)) return 0;\n            if ((hotkey->modifiers & ~(POE_HOTKEY_MOD_ALT | POE_HOTKEY_MOD_CONTROL | POE_HOTKEY_MOD_SHIFT | POE_HOTKEY_MOD_WINDOWS)) != 0) return 0;\n            if (hotkey->enabled && (hotkey->virtual_key == 0 || hotkey->virtual_key > 255 || hotkey->modifiers == 0)) return 0;\n        }\n        if (poe_config_hotkeys_have_conflicts(config->hotkeys)) return 0;\n    }\n    if (!poe_config_is_boolean(config->start_minimized) ||
         !poe_config_is_boolean(config->minimize_to_tray) ||
         !poe_config_is_boolean(config->close_to_tray) ||
         !poe_config_is_boolean(config->always_on_top) ||
