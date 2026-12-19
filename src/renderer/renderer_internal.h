@@ -6,6 +6,8 @@
 struct PoeRenderer {
     void *state;
     void (*destroy)(void *state);
+    void (*input_begin)(void *state);
+    void (*input_end)(void *state);
     int (*present)(void *state);
 };
 
