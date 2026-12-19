@@ -53,17 +53,16 @@ static int poe_app_config_equal(const PoeAppConfig *left, const PoeAppConfig *ri
     return 1;
 }
 
+typedef struct PoeLeagueCatalogLoad {
+    PoeLeagueCatalog catalog;
+    int succeeded;
+} PoeLeagueCatalogLoad;
+
 static DWORD WINAPI poe_app_league_catalog_worker(void *user_data)
 {
-    PoeApplicationState *application = (PoeApplicationState *)user_data;
-    PoeLeagueCatalog catalog;
-    if (application == NULL) return 0;
-    if (poe_ninja_league_catalog_provider(NULL, &catalog)) {
-        application->league_catalog = catalog;
-        (void)InterlockedExchange((volatile LONG *)&application->league_catalog_state, 1);
-    } else {
-        (void)InterlockedExchange((volatile LONG *)&application->league_catalog_state, -1);
-    }
+    PoeLeagueCatalogLoad *load = (PoeLeagueCatalogLoad *)user_data;
+    if (load != NULL)
+        load->succeeded = poe_ninja_league_catalog_provider(NULL, &load->catalog);
     return 0;
 }
 
@@ -75,6 +74,7 @@ static int poe_app_run(void)
     PoeOverlayWindow overlay;
     PoeRenderer *renderer = NULL;
     HANDLE league_catalog_thread = NULL;
+    PoeLeagueCatalogLoad league_catalog_load;
     size_t loaded_history_count = 0;
     unsigned long long last_history_save_attempt = 0;
     PoeAppConfig last_applied_settings;
@@ -120,12 +120,25 @@ static int poe_app_run(void)
     }
 
     last_applied_settings = application.settings;
+    memset(&league_catalog_load, 0, sizeof(league_catalog_load));
     league_catalog_thread = CreateThread(NULL, 0, poe_app_league_catalog_worker,
-        &application, 0, NULL);
+        &league_catalog_load, 0, NULL);
+    if (league_catalog_thread == NULL) application.league_catalog_state = -1;
     if (poe_window_hotkeys_have_errors(&window))
         (void)snprintf(application.status, sizeof(application.status),
             "One or more global shortcuts could not be registered. They may be used by another application.");
     while (!window.closing) {
+        if (league_catalog_thread != NULL &&
+            WaitForSingleObject(league_catalog_thread, 0) == WAIT_OBJECT_0) {
+            if (league_catalog_load.succeeded) {
+                application.league_catalog = league_catalog_load.catalog;
+                application.league_catalog_state = 1;
+            } else {
+                application.league_catalog_state = -1;
+            }
+            CloseHandle(league_catalog_thread);
+            league_catalog_thread = NULL;
+        }
         poe_renderer_input_begin(renderer);
         poe_window_events(&window);
         poe_renderer_input_end(renderer);
@@ -174,7 +187,7 @@ static int poe_app_run(void)
 
 cleanup:
     if (league_catalog_thread != NULL) {
-        (void)WaitForSingleObject(league_catalog_thread, 6000);
+        (void)WaitForSingleObject(league_catalog_thread, INFINITE);
         CloseHandle(league_catalog_thread);
     }
     poe_renderer_destroy(renderer);
