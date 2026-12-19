@@ -303,8 +303,6 @@ int poe_window_create(PoeWindow *window, const wchar_t *title, const PoeAppConfi
     UINT dpi = 96;
     if (window == NULL || title == NULL || config == NULL || !poe_config_is_valid(config)) return 0;
     memset(window, 0, sizeof(*window));
-    window->applied_settings = *config;
-    window->has_applied_settings = 1;
     window->minimize_to_tray = config->minimize_to_tray;
     window->close_to_tray = config->close_to_tray;
 
