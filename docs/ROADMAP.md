@@ -9,20 +9,21 @@
 - [x] DX12 resize handling and orderly GPU wait during shutdown.
 - [x] Typed and validated configuration for renderer, language, theme and UI scale.
 - [x] Persist renderer preference, language, theme and scale in AppData.
+- [x] Persist the last 32 recent item checks with versioned, bounded records.
 - [ ] Expose a renderer selector after Vulkan presentation is implemented.
 
 ## User interface
 - [x] Shared Nuklear UI with Price Check, Item Search, Recent Checks and Settings pages.
 - [x] Clipboard Paste, Clear and UTF-8 multiline item input.
 - [x] Parse copied item text into a normalized item model.
-- [x] Search local recent checks by item name/base type and rarity.
-- [x] Reopen recent items and clear the session history.
-- [x] Language, theme and UI scale settings.
+- [x] Search recent checks by item text and rarity.
+- [x] Reopen recent items and clear saved history.
+- [x] Language preference, dark/light theme and UI scale settings.
 - [x] Ctrl+1..4 page shortcuts and Nuklear Tab keyboard focus navigation.
 - [x] Dark/light palettes and DPI-specific Segoe UI fonts.
 - [x] Per-monitor-v2 DPI awareness and DPI-scaled layout metrics.
 - [ ] Localization resources and translated UI strings.
-- [ ] Persistent recent-check history and item detail view.
+- [ ] Item detail view and richer search filters.
 - [ ] Tooltips, accessible focus indicators and complete shortcut help.
 
 ## Rendering
@@ -45,7 +46,8 @@
 - [ ] Diagnostics and packaging.
 
 ## Known functional boundaries
-- Item Search currently searches only the session's Recent Checks; it is not a remote trade search.
-- Recent Checks are bounded to 32 entries and are not yet persisted.
+- Item Search searches persisted local Recent Checks; it is not a remote trade search.
+- Recent Checks persist locally and are limited to the last 32 parsed items.
 - Price Check parses and records an item but does not request or display market prices.
+- Language preference is persisted, but translated resource tables are not implemented.
 - Vulkan is not a presentation backend yet; the application currently runs on DX12.
