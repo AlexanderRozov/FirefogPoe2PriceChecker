@@ -19,14 +19,14 @@ Use Exiled Exchange 2 as a visual reference only. Do not copy its source code, a
 | Accent | #C99A45 | #C99A45 |
 | Accent hover | #D9AD5C | #D9AD5C |
 
-Typography uses the Windows Segoe UI font at DPI-specific sizes (16, 20, 24, 28 and 32 px). If the system font file is unavailable, the built-in Nuklear font is used. Layout metrics follow the monitor DPI and a user scale multiplier.
+Typography uses Windows Segoe UI at effective-DPI font sizes from 12 to 72 px. If the system font file is unavailable, the built-in Nuklear font is used. Layout metrics, padding and spacing follow monitor DPI and the user scale multiplier.
 
 ## Pages
 
 - Price Check: multiline copied-item text, Check Item, Paste and Clear actions, parsed item preview and explicit market-provider status.
-- Item Search: text query, rarity filter and result rows from local recent checks. A future trade/catalog provider will extend this page without coupling UI to HTTP.
-- Recent Checks: session history with item/base/rarity summary, reopen action and clear-history action.
-- Settings: language, dark/light theme, UI scale and active renderer status. Renderer selection remains unavailable until Vulkan presentation is implemented.
+- Item Search: text query, rarity filter and result rows from persisted local checks. A future trade/catalog provider will extend this page without coupling UI to HTTP.
+- Recent Checks: persisted item/base/rarity summaries, reopen action and clear-history action with confirmation.
+- Settings: language preference, dark/light theme, UI scale and active renderer status. Renderer selection remains unavailable until Vulkan presentation is implemented.
 
 ## Interaction
 
@@ -34,4 +34,4 @@ Ctrl+1..4 switches pages. Nuklear's Tab navigation moves focus through controls.
 
 ## Implementation
 
-The shared Nuklear view depends on Application intents and domain models, not on Win32 or D3D12. The local D3D12 adapter converts Nuklear draw commands using per-frame upload and GPU buffers. The same UI contract is intended for a future Vulkan adapter.
+The shared Nuklear view depends on Application intents and domain models, not on Win32 or D3D12. The local D3D12 adapter converts Nuklear draw commands using per-frame upload, constant, vertex, index and descriptor resources. The same UI contract is intended for a future Vulkan adapter.
