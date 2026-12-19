@@ -33,7 +33,8 @@ static int poe_app_config_equal(const PoeAppConfig *left, const PoeAppConfig *ri
         left->minimize_to_tray == right->minimize_to_tray &&
         left->close_to_tray == right->close_to_tray &&
         left->always_on_top == right->always_on_top &&
-        left->confirm_clear_history == right->confirm_clear_history;
+        left->confirm_clear_history == right->confirm_clear_history &&
+        memcmp(left->hotkeys, right->hotkeys, sizeof(left->hotkeys)) == 0;
 }
 
 static int poe_app_run(void)
@@ -74,6 +75,9 @@ static int poe_app_run(void)
     }
 
     last_applied_settings = application.settings;
+    if (poe_window_hotkeys_have_errors(&window))
+        (void)snprintf(application.status, sizeof(application.status),
+            "One or more global shortcuts could not be registered. They may be used by another application.");
     while (!window.closing) {
         poe_renderer_input_begin(renderer);
         poe_window_events(&window);
@@ -81,6 +85,9 @@ static int poe_app_run(void)
         if (window.closing) break;
         if (!poe_app_config_equal(&last_applied_settings, &application.settings)) {
             poe_window_apply_settings(&window, &application.settings);
+            if (poe_window_hotkeys_have_errors(&window))
+                (void)snprintf(application.status, sizeof(application.status),
+                    "One or more global shortcuts could not be registered. They may be used by another application.");
             (void)poe_settings_save(&application.settings);
             last_applied_settings = application.settings;
         }
