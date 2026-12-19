@@ -385,7 +385,7 @@ void poe_price_check_view_set_theme(PoePriceCheckView *view, PoeTheme theme)
 
 void poe_price_check_view_set_scale(PoePriceCheckView *view, float scale)
 {
-    if (view == NULL || scale < 0.75f || scale > 4.0f) return;
+    if (view == NULL || scale < 0.5f || scale > 6.0f) return;
     view->scale = scale;
 }
 
