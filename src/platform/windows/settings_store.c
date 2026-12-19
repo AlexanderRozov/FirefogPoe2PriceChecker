@@ -108,6 +108,18 @@ int poe_settings_load(PoeAppConfig *config)
         }
     }
 
+    {
+        loaded.overlay_enabled = GetPrivateProfileIntW(L"Overlay", L"Enabled", loaded.overlay_enabled, file_path) != 0;
+        loaded.overlay_x = GetPrivateProfileIntW(L"Overlay", L"X", loaded.overlay_x, file_path);
+        loaded.overlay_y = GetPrivateProfileIntW(L"Overlay", L"Y", loaded.overlay_y, file_path);
+        loaded.overlay_opacity = (float)GetPrivateProfileIntW(L"Overlay", L"OpacityPercent",
+            (int)(loaded.overlay_opacity * 100.0f), file_path) / 100.0f;
+        loaded.overlay_click_through = GetPrivateProfileIntW(L"Overlay", L"ClickThrough", loaded.overlay_click_through, file_path) != 0;
+        loaded.overlay_show_item_info = GetPrivateProfileIntW(L"Overlay", L"ShowItemInfo", loaded.overlay_show_item_info, file_path) != 0;
+        loaded.overlay_show_price_check = GetPrivateProfileIntW(L"Overlay", L"ShowPriceCheck", loaded.overlay_show_price_check, file_path) != 0;
+        loaded.overlay_show_status = GetPrivateProfileIntW(L"Overlay", L"ShowStatus", loaded.overlay_show_status, file_path) != 0;
+    }
+
     if (!poe_config_is_valid(&loaded)) return 0;
     *config = loaded;
     return 1;
@@ -163,6 +175,22 @@ int poe_settings_save(const PoeAppConfig *config)
             if (!WritePrivateProfileStringW(L"Hotkeys", modifier_keys[index], value, file_path)) return 0;
         }
     }
+    (void)swprintf(value, value_capacity, L"%d", config->overlay_enabled);
+    if (!WritePrivateProfileStringW(L"Overlay", L"Enabled", value, file_path)) return 0;
+    (void)swprintf(value, value_capacity, L"%d", config->overlay_x);
+    if (!WritePrivateProfileStringW(L"Overlay", L"X", value, file_path)) return 0;
+    (void)swprintf(value, value_capacity, L"%d", config->overlay_y);
+    if (!WritePrivateProfileStringW(L"Overlay", L"Y", value, file_path)) return 0;
+    (void)swprintf(value, value_capacity, L"%d", (int)(config->overlay_opacity * 100.0f + 0.5f));
+    if (!WritePrivateProfileStringW(L"Overlay", L"OpacityPercent", value, file_path)) return 0;
+    (void)swprintf(value, value_capacity, L"%d", config->overlay_click_through);
+    if (!WritePrivateProfileStringW(L"Overlay", L"ClickThrough", value, file_path)) return 0;
+    (void)swprintf(value, value_capacity, L"%d", config->overlay_show_item_info);
+    if (!WritePrivateProfileStringW(L"Overlay", L"ShowItemInfo", value, file_path)) return 0;
+    (void)swprintf(value, value_capacity, L"%d", config->overlay_show_price_check);
+    if (!WritePrivateProfileStringW(L"Overlay", L"ShowPriceCheck", value, file_path)) return 0;
+    (void)swprintf(value, value_capacity, L"%d", config->overlay_show_status);
+    if (!WritePrivateProfileStringW(L"Overlay", L"ShowStatus", value, file_path)) return 0;
     return 1;
 }
 
