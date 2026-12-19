@@ -25,6 +25,8 @@
 - [x] Ctrl+1..4 page shortcuts and Nuklear Tab keyboard focus navigation.
 - [x] Split Settings into dedicated General, Appearance, Window, Overlay, Hotkeys, Data and Diagnostics sections.
 - [x] Dark/light palettes and DPI-specific Segoe UI fonts.
+- [x] Oversampled font atlas with integer effective-pixel sizes to reduce bitmap scaling blur.
+- [ ] Replace the current codepoint-only text path with a shaped-glyph pipeline (DirectWrite or HarfBuzz + FreeType) after the renderer supports positioned glyph IDs.
 - [x] Per-monitor-v2 DPI awareness and DPI-scaled layout metrics.
 - [x] Persist overlay position, opacity, click-through preference and per-element visibility settings.
 - [x] Implement the separate layered Win32 overlay window, topmost lifecycle and DPI-aware placement.
@@ -50,9 +52,18 @@
 ## Price checker and market data
 - [x] Initial plain-text item parser and normalized item model.
 - [x] Application intents for item check, local search, history and settings.
-- [ ] Official trade API client, rate limiting and cache.
+- [ ] League catalog, league identity and persisted active league selection.
+- [ ] Versioned item/stat catalog with explicit, implicit, crafted and pseudo-stat definitions.
+- [ ] Item query builder with property filters and editable min/max roll ranges.
+- [ ] Trade provider abstraction with explicit compliance review, rate limiting, retries and cache.
 - [ ] Remote item search with league, category, rarity and stat filters.
-- [ ] Price result model, confidence and source presentation.
+- [ ] Price result model with listing age, currency, sample count and source presentation.
+- [ ] Currency/economy provider for aggregate market data and exchange rates.
+- [ ] Separate market observation store; do not mix market snapshots with Recent Checks.
+- [ ] Historical analytics: median/quantiles, sample size, outlier handling and hourly/daily buckets.
+- [ ] Price trend chart with stale-data and low-confidence indicators.
+- [ ] Item editor for quality, catalysts and socketables.
+- [ ] Specialized flows for rare, unique, currency, gem, map/waystone and other item categories.
 - [ ] Localization (RU/EN).
 - [ ] Diagnostics and packaging.
 
@@ -62,3 +73,12 @@
 - Price Check parses and records an item but does not request or display market prices.
 - Language preference is persisted, but translated resource tables are not implemented.
 - Vulkan is not a presentation backend yet; the application currently runs on DX12.
+
+
+## Market analytics constraints
+- A price-check result is a snapshot of current listings, not a historical time series.
+- Historical prices for arbitrary rare items cannot be reconstructed retroactively from current listings. Firefog must collect and timestamp its own comparable search observations.
+- Aggregate sources such as poe.ninja may provide historical series for supported economy categories (including unique-item data), but coverage and granularity vary by category and league.
+- Every chart must expose the observation window, sample count, currency, league and data source. Never imply confidence from a tiny sample.
+- Keep live listing retrieval and historical aggregate data behind separate provider interfaces. Treat undocumented endpoints as replaceable adapters, not stable contracts.
+- League changes must scope queries, caches, observations and charts; never merge prices across leagues silently.
