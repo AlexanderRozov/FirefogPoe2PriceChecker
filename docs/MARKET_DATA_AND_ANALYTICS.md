@@ -11,10 +11,20 @@ The first market-domain slice is now present in `src/market/market.h` and
 - Median, quartile, observed-range, listing-count and period-change calculations.
 - Analytics rejects mixed league, query-fingerprint or currency cohorts.
 
-The persisted active league ID is stored separately in application settings. The
-live league HTTP provider, asynchronous refresh, trade provider, persistent market
-snapshot store and visual chart are not implemented yet. No current league names
-are hardcoded as a substitute for a live catalog.
+The persisted active league ID is stored separately in application settings. A
+Windows WinHTTP provider now loads the active PoE 2 economy leagues from poe.ninja's
+documented public `/poe2/api/economy/leagues` endpoint. The request runs on a worker
+thread, the UI receives the result on the main thread, and the Price Check header
+allows selecting and refreshing the catalog. Failed refreshes keep the saved league
+selection. The provider uses a bounded response size and short network timeouts.
+
+The market snapshot file and the query/trade service abstractions exist, but they
+are not yet connected to a real economy overview fetch or to the Price Check results
+surface. Arbitrary item-level Trade Search is intentionally not implemented through
+undocumented `/api/trade2/*` endpoints. The supported next provider is poe.ninja's
+documented economy overview API, which covers aggregate currency and supported
+unique-item categories rather than arbitrary rare-item listings. Trade website
+searches remain user-driven and open externally.
 
 ## Goals
 
@@ -92,11 +102,11 @@ Changing league invalidates the active search and scopes all subsequent listings
 ## Implementation order
 
 1. Domain models and config: league, selected league ID, currency, item query and market result types.
-2. League catalog provider and UI selector.
+2. Live league catalog provider and selector (initial integration implemented).
 3. Versioned item/stat catalog and category-aware query construction.
-4. Trade provider adapter and robust rate limiting.
-5. Current listing results and manual Trade deep link.
-6. Separate market snapshot store.
+4. Supported poe.ninja economy overview provider with caching and refresh limits.
+5. Current aggregate economy results and manual official Trade website handoff.
+6. Separate market snapshot store and ingestion of supported aggregate observations.
 7. Aggregate economy provider and currency history.
 8. Trend analytics and chart UI.
 9. Item-specific snapshot history where comparable observations can be collected.
