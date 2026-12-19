@@ -301,8 +301,12 @@ int poe_window_create(PoeWindow *window, const wchar_t *title, const PoeAppConfi
     HINSTANCE instance;
     RECT rect = { 0, 0, 1100, 720 };
     UINT dpi = 96;
-    if (window == NULL || title == NULL || config == NULL || !poe_config_is_valid(config)) return 0;
+    if (window == NULL) return 0;
     memset(window, 0, sizeof(*window));
+    if (title == NULL || config == NULL || !poe_config_is_valid(config)) {
+        window->creation_error = ERROR_INVALID_PARAMETER;
+        return 0;
+    }
     window->minimize_to_tray = config->minimize_to_tray;
     window->close_to_tray = config->close_to_tray;
 
@@ -318,18 +322,21 @@ int poe_window_create(PoeWindow *window, const wchar_t *title, const PoeAppConfi
     window_class.hInstance = instance;
     window_class.hCursor = LoadCursorW(NULL, IDC_ARROW);
     window_class.lpszClassName = POE_WINDOW_CLASS_NAME;
-    if (!RegisterClassExW(&window_class) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) return 0;
+    if (!RegisterClassExW(&window_class) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) {
+        window->creation_error = GetLastError();
+        return 0;
+    }
 
     window->hwnd = CreateWindowExW(0, POE_WINDOW_CLASS_NAME, title, WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top,
         NULL, NULL, instance, window);
-    if (window->hwnd == NULL) return 0;
-    window->dpi = GetDpiForWindow(window->hwnd);
-    if (!poe_window_add_tray_icon(window)) {
-        DestroyWindow(window->hwnd);
-        window->hwnd = NULL;
+    if (window->hwnd == NULL) {
+        window->creation_error = GetLastError();
         return 0;
     }
+    window->dpi = GetDpiForWindow(window->hwnd);
+    /* The tray icon is optional; its failure must not prevent the main window from starting. */
+    (void)poe_window_add_tray_icon(window);
     poe_window_apply_settings(window, config);
     if (config->start_minimized) {
         ShowWindow(window->hwnd, SW_HIDE);
