@@ -10,7 +10,7 @@ Windows 10/11 x64, C17. CMake is the sole build system; Visual Studio and CLion 
 - UI: renderer-independent Nuklear view state, page layout and user interaction. It has no dependency on Win32 or graphics APIs.
 - Renderer: backend-neutral API with DX12 and Vulkan implementations.
 
-The UI must not call renderer APIs, game APIs or trade endpoints directly. UI actions should be translated into application intents as the application layer is introduced. Platform-specific input and window events stay in the Win32 adapter. The public renderer header forward-declares the window type; the renderer implementation consumes the Win32 definition privately. The renderer target therefore does not expose or link the platform target as part of its public contract.
+The UI must not call renderer APIs, game APIs or trade endpoints directly. UI actions should be translated into application intents as the application layer is introduced. Platform-specific input and window events stay in the Win32 adapter. The public renderer header forward-declares the window type and exposes no Win32 or graphics API types. The private renderer composition layer links the Win32 platform adapter for window-event and clipboard callback wiring.
 
 ## Renderer contract
 
