@@ -180,6 +180,11 @@ nk_d3d12_render(ID3D12GraphicsCommandList *command_list, enum nk_anti_aliasing A
     map_range.End = map_range.Begin + d3d12.max_vertex_buffer + d3d12.max_index_buffer;
     hr = ID3D12Resource_Map(d3d12.upload_buffer[frame_index], 0, &map_range, &ptr_data);
     NK_ASSERT(SUCCEEDED(hr));
+    if (FAILED(hr)) {
+        nk_clear(&d3d12.ctx);
+        nk_buffer_clear(&d3d12.cmds);
+        return;
+    }
 
     /* Nuklear convert and copy to upload buffer */
     {
@@ -205,7 +210,15 @@ nk_d3d12_render(ID3D12GraphicsCommandList *command_list, enum nk_anti_aliasing A
     struct nk_buffer vbuf, ibuf;
     nk_buffer_init_fixed(&vbuf, &ptr_data[sizeof(float) * 4 * 4], (size_t)d3d12.max_vertex_buffer);
     nk_buffer_init_fixed(&ibuf, &ptr_data[sizeof(float) * 4 * 4 + d3d12.max_vertex_buffer], (size_t)d3d12.max_index_buffer);
-    nk_convert(&d3d12.ctx, &d3d12.cmds, &vbuf, &ibuf, &config);
+    {
+        nk_flags convert_result = nk_convert(&d3d12.ctx, &d3d12.cmds, &vbuf, &ibuf, &config);
+        if (convert_result != NK_CONVERT_SUCCESS) {
+            ID3D12Resource_Unmap(d3d12.upload_buffer[frame_index], 0, &map_range);
+            nk_clear(&d3d12.ctx);
+            nk_buffer_clear(&d3d12.cmds);
+            return;
+        }
+    }
     }
 
     /* Close mapping range */
