@@ -128,11 +128,18 @@ static void poe_ui_build_league_selector(PoePriceCheckView *view)
     if (application->league_catalog_state != 1 ||
         !poe_league_catalog_validate(&application->league_catalog)) {
         nk_layout_row_dynamic(view->context, poe_ui_px(view, 26.0f), 1);
+        nk_layout_row_begin(view->context, NK_DYNAMIC, poe_ui_px(view, 30.0f), 2);
+        nk_layout_row_push(view->context, 0.72f);
         nk_label_colored(view->context,
             application->league_catalog_state < 0
                 ? "League catalog unavailable — keeping the saved league."
                 : "Loading available leagues...",
             NK_TEXT_LEFT, poe_ui_muted_color(view));
+        nk_layout_row_push(view->context, 0.28f);
+        if (application->league_catalog_state != 0 &&
+            nk_button_label(view->context, "Refresh"))
+            application->league_refresh_requested = 1;
+        nk_layout_row_end(view->context);
         return;
     }
 
@@ -169,6 +176,9 @@ static void poe_ui_build_league_selector(PoePriceCheckView *view)
         nk_combo_end(view->context);
     }
     nk_layout_row_end(view->context);
+    nk_layout_row_dynamic(view->context, poe_ui_px(view, 28.0f), 1);
+    if (nk_button_label(view->context, "Refresh league list"))
+        application->league_refresh_requested = 1;
     if (selected_index == 0 && strcmp(catalog->entries[0].id,
             application->settings.selected_league_id) != 0) {
         nk_layout_row_dynamic(view->context, poe_ui_px(view, 20.0f), 1);
