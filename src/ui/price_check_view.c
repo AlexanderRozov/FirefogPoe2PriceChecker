@@ -45,7 +45,7 @@ static HWND poe_view_create_button(
         0,
         L"BUTTON",
         text,
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW,
         0,
         0,
         0,
@@ -299,4 +299,83 @@ void poe_price_check_view_destroy(PoePriceCheckView *view)
     }
 
     memset(view, 0, sizeof(*view));
+}
+
+int poe_price_check_view_draw_item(
+    PoePriceCheckView *view,
+    const DRAWITEMSTRUCT *draw_item)
+{
+    HBRUSH background_brush;
+    HBRUSH border_brush;
+    HFONT font;
+    HGDIOBJ previous_font;
+    RECT text_rect;
+    COLORREF background_color;
+    COLORREF border_color;
+    COLORREF text_color;
+    wchar_t caption[64];
+    int is_primary;
+
+    if (view == NULL || draw_item == NULL || draw_item->CtlType != ODT_BUTTON) {
+        return 0;
+    }
+
+    is_primary = draw_item->hwndItem == view->check_button;
+    background_color = is_primary ? RGB(201, 154, 69) : RGB(40, 45, 52);
+    border_color = is_primary ? RGB(217, 173, 92) : RGB(56, 62, 71);
+    text_color = is_primary ? RGB(23, 25, 29) : RGB(229, 231, 235);
+
+    if ((draw_item->itemState & ODS_DISABLED) != 0) {
+        background_color = RGB(45, 48, 54);
+        border_color = RGB(56, 62, 71);
+        text_color = RGB(115, 123, 134);
+    } else if ((draw_item->itemState & ODS_SELECTED) != 0) {
+        background_color = is_primary ? RGB(169, 126, 51) : RGB(32, 35, 41);
+    } else if ((draw_item->itemState & ODS_HOTLIGHT) != 0) {
+        background_color = is_primary ? RGB(217, 173, 92) : RGB(49, 55, 64);
+    }
+
+    background_brush = CreateSolidBrush(background_color);
+    border_brush = CreateSolidBrush(border_color);
+    if (background_brush == NULL || border_brush == NULL) {
+        if (background_brush != NULL) {
+            DeleteObject(background_brush);
+        }
+        if (border_brush != NULL) {
+            DeleteObject(border_brush);
+        }
+        return 0;
+    }
+
+    FillRect(draw_item->hDC, &draw_item->rcItem, background_brush);
+    FrameRect(draw_item->hDC, &draw_item->rcItem, border_brush);
+
+    GetWindowTextW(draw_item->hwndItem, caption, (int)(sizeof(caption) / sizeof(caption[0])));
+    text_rect = draw_item->rcItem;
+    InflateRect(&text_rect, -8, -4);
+
+    SetBkMode(draw_item->hDC, TRANSPARENT);
+    SetTextColor(draw_item->hDC, text_color);
+    font = view->body_font;
+    previous_font = SelectObject(draw_item->hDC, font);
+    DrawTextW(
+        draw_item->hDC,
+        caption,
+        -1,
+        &text_rect,
+        DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+
+    if (previous_font != NULL) {
+        SelectObject(draw_item->hDC, previous_font);
+    }
+
+    if ((draw_item->itemState & ODS_FOCUS) != 0) {
+        RECT focus_rect = draw_item->rcItem;
+        InflateRect(&focus_rect, -4, -4);
+        DrawFocusRect(draw_item->hDC, &focus_rect);
+    }
+
+    DeleteObject(background_brush);
+    DeleteObject(border_brush);
+    return 1;
 }
