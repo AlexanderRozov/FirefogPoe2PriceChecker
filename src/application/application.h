@@ -39,6 +39,8 @@ typedef struct PoeApplicationState {
     PoeRecentCheck recent[POE_RECENT_CHECK_CAPACITY];
     size_t recent_count;
     unsigned long long next_sequence;
+    PoeItem selected_item;
+    int has_selected_item;
     char status[256];
     PoeItemSearchQuery last_search;
     size_t search_match_count;
