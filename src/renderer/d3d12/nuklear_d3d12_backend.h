@@ -882,7 +882,7 @@ nk_d3d12_font_stash_begin(struct nk_font_atlas **atlas)
     *atlas = &d3d12.atlas;
 }
 
-NK_API void
+NK_API int
 nk_d3d12_font_stash_end(ID3D12GraphicsCommandList *command_list)
 {
     HRESULT hr;
@@ -953,7 +953,7 @@ nk_d3d12_font_stash_end(ID3D12GraphicsCommandList *command_list)
     written_range.End = (SIZE_T)row_pitch * (SIZE_T)h;
     hr = ID3D12Resource_Map(d3d12.font_upload_buffer, 0, &read_range, &ptr_data);
     NK_ASSERT(SUCCEEDED(hr));
-    if (FAILED(hr)) return;
+    if (FAILED(hr)) return 0;
     for (row = 0; row < h; ++row) {
         memcpy((unsigned char *)ptr_data + (size_t)row * row_pitch,
             (const unsigned char *)image + (size_t)row * (size_t)w * 4u,
