@@ -18,6 +18,7 @@ int poe_window_read_clipboard_utf8(void *user_data, char *destination, size_t ca
 typedef struct PoeWindow {
     HWND hwnd;
     UINT dpi;
+    DWORD creation_error;
     int closing;
     int tray_added;
     int minimize_to_tray;
