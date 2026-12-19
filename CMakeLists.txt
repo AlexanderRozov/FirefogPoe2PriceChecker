@@ -59,6 +59,7 @@ add_library(poe_platform STATIC
     src/platform/windows/window.c
     src/platform/windows/overlay_window.c
     src/platform/windows/settings_store.c
+    src/platform/windows/market_store.c
 )
 target_include_directories(poe_platform PUBLIC src)
 target_compile_definitions(poe_platform PRIVATE ${POE_WINDOWS_DEFINITIONS})
