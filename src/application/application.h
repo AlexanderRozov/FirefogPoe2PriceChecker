@@ -3,6 +3,7 @@
 
 #include "core/config.h"
 #include "core/item.h"
+#include "market/market.h"
 
 #define POE_RECENT_CHECK_CAPACITY 32
 
@@ -45,6 +46,8 @@ typedef struct PoeApplicationState {
     char status[256];
     PoeItemSearchQuery last_search;
     size_t search_match_count;
+    PoeLeagueCatalog league_catalog;
+    volatile long league_catalog_state;
 } PoeApplicationState;
 
 void poe_application_init(PoeApplicationState *application, const PoeAppConfig *settings);
