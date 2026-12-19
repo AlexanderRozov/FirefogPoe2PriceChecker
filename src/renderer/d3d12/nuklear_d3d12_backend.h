@@ -882,6 +882,8 @@ nk_d3d12_font_stash_end(ID3D12GraphicsCommandList *command_list)
     const void *image;
     void* ptr_data;
     int w, h;
+    int row;
+    UINT row_pitch;
     unsigned int frame_index;
 
     /* Bake nuklear font atlas */
@@ -906,12 +908,15 @@ nk_d3d12_font_stash_end(ID3D12GraphicsCommandList *command_list)
     NK_ASSERT(SUCCEEDED(hr));
     }
 
+    row_pitch = ((UINT)w * 4u + D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1u) &
+        ~(D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1u);
+
     /* Create font upload buffer */
     {
     D3D12_RESOURCE_DESC desc;
     desc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
     desc.Alignment = D3D12_DEFAULT_RESOURCE_PLACEMENT_ALIGNMENT;
-    desc.Width = w * h * 4;
+    desc.Width = (UINT64)row_pitch * (UINT64)h;
     desc.Height = 1;
     desc.DepthOrArraySize = 1;
     desc.MipLevels = 1;
@@ -927,7 +932,11 @@ nk_d3d12_font_stash_end(ID3D12GraphicsCommandList *command_list)
     /* Copy image data to upload buffer */
     hr = ID3D12Resource_Map(d3d12.font_upload_buffer, 0, NULL, &ptr_data);
     NK_ASSERT(SUCCEEDED(hr));
-    memcpy(ptr_data, image, w * h * 4);
+    for (row = 0; row < h; ++row) {
+        memcpy((unsigned char *)ptr_data + (size_t)row * row_pitch,
+            (const unsigned char *)image + (size_t)row * (size_t)w * 4u,
+            (size_t)w * 4u);
+    }
     ID3D12Resource_Unmap(d3d12.font_upload_buffer, 0, NULL);
 
     /* Execute copy operation */
@@ -938,7 +947,7 @@ nk_d3d12_font_stash_end(ID3D12GraphicsCommandList *command_list)
     cpy_src.PlacedFootprint.Footprint.Width = w;
     cpy_src.PlacedFootprint.Footprint.Height = h;
     cpy_src.PlacedFootprint.Footprint.Depth = 1;
-    cpy_src.PlacedFootprint.Footprint.RowPitch = w * 4;
+    cpy_src.PlacedFootprint.Footprint.RowPitch = row_pitch;
     cpy_dest.pResource = d3d12.font_texture;
     cpy_dest.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
     cpy_dest.SubresourceIndex = 0;
