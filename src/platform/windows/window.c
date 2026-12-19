@@ -116,8 +116,6 @@ static int poe_window_add_tray_icon(PoeWindow *window)
     (void)wcscpy_s(icon_data.szTip, sizeof(icon_data.szTip) / sizeof(icon_data.szTip[0]),
         L"Firefog PoE2 Price Checker");
     if (!Shell_NotifyIconW(NIM_ADD, &icon_data)) return 0;
-    icon_data.uVersion = NOTIFYICON_VERSION_4;
-    (void)Shell_NotifyIconW(NIM_SETVERSION, &icon_data);
     window->tray_added = 1;
     return 1;
 }
