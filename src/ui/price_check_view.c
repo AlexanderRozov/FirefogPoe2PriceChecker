@@ -219,7 +219,7 @@ static int poe_ui_open_trade_site(const char *league_id)
     }
     encoded_league[target_index] = '\0';
     if (snprintf(url, sizeof(url),
-            "https://www.pathofexile.com/trade2/search/poe2/%s",
+            "https://pathofexile2.com/trade/search/poe2/%s",
             encoded_league) < 0) return 0;
     result = ShellExecuteA(NULL, "open", url, NULL, NULL, SW_SHOWNORMAL);
     return (INT_PTR)result > 32;
