@@ -37,7 +37,7 @@ if(NOT nuklear_POPULATED)
 endif()
 
 add_library(nuklear STATIC src/ui/nuklear_impl.c)
-target_include_directories(nuklear PUBLIC ${nuklear_SOURCE_DIR})
+target_include_directories(nuklear SYSTEM PUBLIC ${nuklear_SOURCE_DIR})
 target_compile_definitions(nuklear PUBLIC
     NK_INCLUDE_FIXED_TYPES NK_INCLUDE_STANDARD_IO NK_INCLUDE_STANDARD_VARARGS
     NK_INCLUDE_DEFAULT_ALLOCATOR NK_INCLUDE_VERTEX_BUFFER_OUTPUT
