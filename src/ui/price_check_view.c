@@ -257,8 +257,15 @@ static void poe_ui_build_recent_page(PoePriceCheckView *view)
     nk_layout_row_push(context, 0.72f);
     nk_label(context, "RECENT ITEM CHECKS", NK_TEXT_LEFT);
     nk_layout_row_push(context, 0.28f);
-    if (!view->confirm_clear_history && nk_button_label(context, "Clear History"))
-        view->confirm_clear_history = 1;
+    if (!view->confirm_clear_history && nk_button_label(context, "Clear History")) {
+        if (view->application != NULL && view->application->settings.confirm_clear_history) {
+            view->confirm_clear_history = 1;
+        } else {
+            memset(&intent, 0, sizeof(intent));
+            intent.type = POE_INTENT_CLEAR_RECENT;
+            poe_ui_dispatch(view, &intent);
+        }
+    }
     nk_layout_row_end(context);
 
     if (view->confirm_clear_history) {
