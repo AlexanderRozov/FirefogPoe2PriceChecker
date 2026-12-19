@@ -19,6 +19,7 @@ typedef enum PoeTheme {
 } PoeTheme;
 
 #define POE_HOTKEY_ACTION_COUNT 3
+#define POE_CONFIG_LEAGUE_ID_CAPACITY 96
 
 typedef enum PoeHotkeyAction {
     POE_HOTKEY_TOGGLE_WINDOW = 0,
@@ -43,6 +44,7 @@ typedef struct PoeAppConfig {
     PoeRendererBackend backend;
     PoeLanguage language;
     PoeTheme theme;
+    char selected_league_id[POE_CONFIG_LEAGUE_ID_CAPACITY];
     float ui_scale;
     int start_minimized;
     int minimize_to_tray;
