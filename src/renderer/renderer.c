@@ -9,26 +9,15 @@
 int poe_d3d12_create(PoeRenderer *renderer, PoeWindow *window);
 #endif
 
-static int poe_renderer_handle_window_event(
-    void *user_data,
-    HWND hwnd,
-    UINT message,
-    WPARAM wparam,
-    LPARAM lparam)
+static int poe_renderer_handle_window_event(void *user_data, HWND hwnd,
+    UINT message, WPARAM wparam, LPARAM lparam)
 {
     PoeRenderer *renderer = (PoeRenderer *)user_data;
-
-    if (renderer == NULL || renderer->handle_event == NULL) {
-        return 0;
-    }
-
-    return renderer->handle_event(
-        renderer->state, hwnd, message, wparam, lparam);
+    if (renderer == NULL || renderer->handle_event == NULL) return 0;
+    return renderer->handle_event(renderer->state, hwnd, message, wparam, lparam);
 }
 
-static int poe_renderer_create_d3d12(
-    PoeRenderer *renderer,
-    PoeWindow *window)
+static int poe_renderer_create_d3d12(PoeRenderer *renderer, PoeWindow *window)
 {
 #ifdef POE_HAS_D3D12
     return poe_d3d12_create(renderer, window);
@@ -39,28 +28,18 @@ static int poe_renderer_create_d3d12(
 #endif
 }
 
-int poe_renderer_create(
-    PoeRenderer **out_renderer,
-    PoeRendererBackend backend,
-    PoeWindow *window)
+int poe_renderer_create(PoeRenderer **out_renderer, PoeRendererBackend backend,
+    PoeWindow *window, PoeApplicationState *application)
 {
     PoeRenderer *renderer;
-
-    if (out_renderer == NULL || window == NULL || window->hwnd == NULL) {
+    if (out_renderer == NULL || window == NULL || window->hwnd == NULL || application == NULL)
         return 0;
-    }
-
     *out_renderer = NULL;
-
-    if (backend != POE_BACKEND_AUTO &&
-        backend != POE_BACKEND_D3D12) {
-        return 0;
-    }
+    if (backend != POE_BACKEND_AUTO && backend != POE_BACKEND_D3D12) return 0;
 
     renderer = (PoeRenderer *)calloc(1, sizeof(*renderer));
-    if (renderer == NULL) {
-        return 0;
-    }
+    if (renderer == NULL) return 0;
+    renderer->application = application;
 
     if (!poe_renderer_create_d3d12(renderer, window)) {
         free(renderer);
@@ -69,55 +48,33 @@ int poe_renderer_create(
 
     renderer->window = window;
     poe_window_configure_clipboard((struct nk_context *)renderer->ui_context);
-    poe_price_check_view_set_paste_callback(
-        (PoePriceCheckView *)renderer->ui_view,
-        poe_window_read_clipboard_utf8,
-        NULL);
-    poe_window_set_event_handler(
-        window,
-        poe_renderer_handle_window_event,
-        renderer);
-
+    poe_price_check_view_set_application((PoePriceCheckView *)renderer->ui_view, application);
+    poe_price_check_view_set_paste_callback((PoePriceCheckView *)renderer->ui_view,
+        poe_window_read_clipboard_utf8, NULL);
+    poe_window_set_event_handler(window, poe_renderer_handle_window_event, renderer);
     *out_renderer = renderer;
     return 1;
 }
 
 void poe_renderer_input_begin(PoeRenderer *renderer)
 {
-    if (renderer != NULL && renderer->input_begin != NULL) {
-        renderer->input_begin(renderer->state);
-    }
+    if (renderer != NULL && renderer->input_begin != NULL) renderer->input_begin(renderer->state);
 }
 
 void poe_renderer_input_end(PoeRenderer *renderer)
 {
-    if (renderer != NULL && renderer->input_end != NULL) {
-        renderer->input_end(renderer->state);
-    }
+    if (renderer != NULL && renderer->input_end != NULL) renderer->input_end(renderer->state);
 }
 
 int poe_renderer_present(PoeRenderer *renderer)
 {
-    if (renderer == NULL || renderer->present == NULL) {
-        return 0;
-    }
-
-    return renderer->present(renderer->state);
+    return renderer != NULL && renderer->present != NULL ? renderer->present(renderer->state) : 0;
 }
 
 void poe_renderer_destroy(PoeRenderer *renderer)
 {
-    if (renderer == NULL) {
-        return;
-    }
-
-    if (renderer->window != NULL) {
-        poe_window_set_event_handler(renderer->window, NULL, NULL);
-    }
-
-    if (renderer->destroy != NULL) {
-        renderer->destroy(renderer->state);
-    }
-
+    if (renderer == NULL) return;
+    if (renderer->window != NULL) poe_window_set_event_handler(renderer->window, NULL, NULL);
+    if (renderer->destroy != NULL) renderer->destroy(renderer->state);
     free(renderer);
 }
