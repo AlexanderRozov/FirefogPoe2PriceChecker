@@ -117,10 +117,72 @@ static void poe_ui_build_navigation(PoePriceCheckView *view)
     }
 }
 
+static void poe_ui_build_league_selector(PoePriceCheckView *view)
+{
+    PoeApplicationState *application = view->application;
+    const PoeLeagueCatalog *catalog;
+    const char *selected_label;
+    size_t selected_index = 0;
+    size_t index;
+    if (application == NULL) return;
+    if (application->league_catalog_state != 1 ||
+        !poe_league_catalog_validate(&application->league_catalog)) {
+        nk_layout_row_dynamic(view->context, poe_ui_px(view, 26.0f), 1);
+        nk_label_colored(view->context,
+            application->league_catalog_state < 0
+                ? "League catalog unavailable — keeping the saved league."
+                : "Loading available leagues...",
+            NK_TEXT_LEFT, poe_ui_muted_color(view));
+        return;
+    }
+
+    catalog = &application->league_catalog;
+    selected_label = application->settings.selected_league_id;
+    for (index = 0; index < catalog->count; ++index) {
+        if (strcmp(catalog->entries[index].id, application->settings.selected_league_id) == 0) {
+            selected_index = index;
+            selected_label = catalog->entries[index].name;
+            break;
+        }
+    }
+    nk_layout_row_begin(view->context, NK_DYNAMIC, poe_ui_px(view, 34.0f), 2);
+    nk_layout_row_push(view->context, 0.18f);
+    nk_label(view->context, "LEAGUE", NK_TEXT_LEFT);
+    nk_layout_row_push(view->context, 0.82f);
+    if (nk_combo_begin_label(view->context, selected_label,
+            nk_vec2(poe_ui_px(view, 260.0f), poe_ui_px(view, 240.0f)))) {
+        nk_layout_row_dynamic(view->context, poe_ui_px(view, 28.0f), 1);
+        for (index = 0; index < catalog->count; ++index) {
+            if (nk_combo_item_label(view->context, catalog->entries[index].name, NK_TEXT_LEFT)) {
+                PoeApplicationIntent intent;
+                memset(&intent, 0, sizeof(intent));
+                intent.type = POE_INTENT_UPDATE_SETTINGS;
+                intent.data.settings = application->settings;
+                (void)snprintf(intent.data.settings.selected_league_id,
+                    sizeof(intent.data.settings.selected_league_id), "%s",
+                    catalog->entries[index].id);
+                poe_ui_dispatch(view, &intent);
+                nk_combo_close(view->context);
+                break;
+            }
+        }
+        nk_combo_end(view->context);
+    }
+    nk_layout_row_end(view->context);
+    if (selected_index == 0 && strcmp(catalog->entries[0].id,
+            application->settings.selected_league_id) != 0) {
+        nk_layout_row_dynamic(view->context, poe_ui_px(view, 20.0f), 1);
+        nk_label_colored(view->context,
+            "The saved league is not in the current economy catalog. Select an available league.",
+            NK_TEXT_LEFT, poe_ui_muted_color(view));
+    }
+}
+
 static void poe_ui_build_price_page(PoePriceCheckView *view)
 {
     struct nk_context *context = view->context;
     PoeApplicationIntent intent;
+    poe_ui_build_league_selector(view);
     nk_layout_row_dynamic(context, poe_ui_px(view, 22.0f), 1);
     nk_label(context, "ITEM DESCRIPTION", NK_TEXT_LEFT);
     nk_layout_row_dynamic(context, poe_ui_px(view, 160.0f), 1);
