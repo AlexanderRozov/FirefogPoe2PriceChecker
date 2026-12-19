@@ -1,0 +1,51 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 4, "minor": 2, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "windows-vcpkg",
+      "displayName": "Windows x64 - Ninja Multi-Config + vcpkg",
+      "generator": "Ninja Multi-Config",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "architecture": { "value": "x64", "strategy": "external" },
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+        "POE_RENDERER_D3D12": "ON",
+        "POE_RENDERER_VULKAN": "ON",
+        "POE_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "windows-vs2026",
+      "displayName": "Visual Studio 2026 - x64",
+      "generator": "Visual Studio 18 2026",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "architecture": "x64",
+      "cacheVariables": {
+        "POE_RENDERER_D3D12": "ON",
+        "POE_RENDERER_VULKAN": "ON",
+        "POE_BUILD_TESTS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "debug", "configurePreset": "windows-vcpkg", "configuration": "Debug" },
+    { "name": "release", "configurePreset": "windows-vcpkg", "configuration": "Release" },
+    { "name": "vs-debug", "configurePreset": "windows-vs2026", "configuration": "Debug" },
+    { "name": "vs-release", "configurePreset": "windows-vs2026", "configuration": "Release" }
+  ],
+  "testPresets": [
+    {
+      "name": "debug-tests",
+      "configurePreset": "windows-vcpkg",
+      "configuration": "Debug",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "vs-debug-tests",
+      "configurePreset": "windows-vs2026",
+      "configuration": "Debug",
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}
