@@ -1,6 +1,7 @@
 #include "renderer/renderer_internal.h"
 
 #include <stdlib.h>
+#include <stdio.h>
 
 #include "platform/windows/window.h"
 #include "ui/price_check_view.h"
@@ -22,8 +23,12 @@ static void poe_renderer_hotkey_capture_changed(void *user_data, int active)
     PoeRenderer *renderer = (PoeRenderer *)user_data;
     if (renderer != NULL && renderer->window != NULL) {
         poe_window_set_hotkey_capture_mode(renderer->window, active);
-        if (!active && renderer->application != NULL)
+        if (!active && renderer->application != NULL) {
             poe_window_apply_settings(renderer->window, &renderer->application->settings);
+            if (poe_window_hotkeys_have_errors(renderer->window))
+                (void)snprintf(renderer->application->status, sizeof(renderer->application->status),
+                    "One or more global shortcuts could not be registered. They may be used by another application.");
+        }
     }
 }
 
