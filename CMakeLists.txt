@@ -61,7 +61,7 @@ add_library(poe_platform STATIC
 )
 target_include_directories(poe_platform PUBLIC src)
 target_compile_definitions(poe_platform PRIVATE ${POE_WINDOWS_DEFINITIONS})
-target_link_libraries(poe_platform PUBLIC poe_core user32 nuklear)
+target_link_libraries(poe_platform PUBLIC poe_core user32 shell32 nuklear)
 
 add_library(poe_renderer STATIC src/renderer/renderer.c)
 target_include_directories(poe_renderer PUBLIC src)
