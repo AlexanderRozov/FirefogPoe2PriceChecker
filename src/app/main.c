@@ -30,6 +30,7 @@ static int poe_app_run(void)
     PoeWindow window;
     PoeRenderer *renderer = NULL;
     size_t loaded_history_count = 0;
+    unsigned long long last_history_save_attempt = 0;
     int exit_code = 0;
 
     poe_config_defaults(&config);
@@ -37,6 +38,7 @@ static int poe_app_run(void)
     if (config.backend == POE_BACKEND_VULKAN) config.backend = POE_BACKEND_AUTO;
     poe_application_init(&application, &config);
     (void)poe_history_load(poe_app_load_history_item, &application, &loaded_history_count);
+    last_history_save_attempt = application.history_revision;
     if (loaded_history_count > 0) {
         (void)snprintf(application.status, sizeof(application.status),
             "Loaded %u saved item checks.", (unsigned)loaded_history_count);
@@ -67,6 +69,10 @@ static int poe_app_run(void)
                 L"Rendering error", MB_OK | MB_ICONERROR);
             exit_code = 3;
             break;
+        }
+        if (application.history_revision != last_history_save_attempt) {
+            last_history_save_attempt = application.history_revision;
+            (void)poe_history_save(application.recent_count, poe_app_get_history_item, &application);
         }
         Sleep(1);
     }
