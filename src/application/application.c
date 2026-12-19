@@ -29,6 +29,7 @@ static void poe_application_add_recent(PoeApplicationState *application, const P
     application->recent[application->recent_count].item = *item;
     application->recent[application->recent_count].sequence = application->next_sequence++;
     ++application->recent_count;
+    ++application->history_revision;
 }
 
 static int poe_application_search_match(const PoeRecentCheck *entry, const PoeItemSearchQuery *query)
@@ -76,6 +77,7 @@ int poe_application_dispatch(PoeApplicationState *application, const PoeApplicat
         application->recent_count = 0;
         application->search_match_count = 0;
         application->has_selected_item = 0;
+        ++application->history_revision;
         poe_application_set_status(application, "Recent checks cleared.");
         return 1;
     case POE_INTENT_UPDATE_SETTINGS:
