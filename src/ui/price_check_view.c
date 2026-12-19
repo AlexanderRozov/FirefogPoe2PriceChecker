@@ -436,10 +436,9 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
         for (index = 0; index < POE_HOTKEY_ACTION_COUNT; ++index) {
             char binding_label[96];
             PoeHotkey *binding = &hotkeys[index];
-            const char *key_name = binding->virtual_key >= 'A' && binding->virtual_key <= 'Z'
-                ? NULL : NULL;
             char key_buffer[16];
             size_t position = 0;
+            nk_bool enabled = (nk_bool)binding->enabled;
             if ((binding->modifiers & POE_HOTKEY_MOD_CONTROL) != 0) { memcpy(binding_label + position, "Ctrl + ", 7); position += 7; }
             if ((binding->modifiers & POE_HOTKEY_MOD_ALT) != 0) { memcpy(binding_label + position, "Alt + ", 6); position += 6; }
             if ((binding->modifiers & POE_HOTKEY_MOD_SHIFT) != 0) { memcpy(binding_label + position, "Shift + ", 8); position += 8; }
@@ -451,13 +450,12 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
             } else {
                 (void)snprintf(key_buffer, sizeof(key_buffer), "VK %u", binding->virtual_key);
             }
-            (void)key_name;
             (void)snprintf(binding_label + position, sizeof(binding_label) - position, "%s", key_buffer);
             nk_layout_row_dynamic(context, poe_ui_px(view, 26.0f), 1);
             nk_label(context, action_names[index], NK_TEXT_LEFT);
             nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 34.0f), 3);
             nk_layout_row_push(context, 0.18f);
-            if (nk_checkbox_label(context, "On", (nk_bool *)&binding->enabled)) changed = nk_true;
+            if (nk_checkbox_label(context, "On", &enabled)) { binding->enabled = (int)enabled; changed = nk_true; }
             nk_layout_row_push(context, 0.52f);
             if (nk_button_label(context, view->hotkey_capture_action == (int)index
                     ? "Press keys..." : binding_label))
