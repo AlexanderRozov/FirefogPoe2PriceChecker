@@ -605,7 +605,9 @@ nk_d3d12_init(ID3D12Device *device, int width, int height, unsigned int max_vert
     D3D12_CPU_DESCRIPTOR_HANDLE cbv_handle;
     unsigned int frame_index;
 
-    /* Do plain object / ref copys */
+    memset(&d3d12, 0, sizeof(d3d12));
+
+    /* Do plain object / ref copies */
     d3d12.max_vertex_buffer = max_vertex_buffer;
     d3d12.max_index_buffer = max_index_buffer;
     d3d12.max_user_textures = max_user_textures;
@@ -653,6 +655,10 @@ nk_d3d12_init(ID3D12Device *device, int width, int height, unsigned int max_vert
     desc.Flags = D3D12_RESOURCE_FLAG_NONE;
     hr = ID3D12Device_CreateCommittedResource(device, &d3d12.heap_prop_upload, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, NULL, &IID_ID3D12Resource, &d3d12.upload_buffer[frame_index]);
     NK_ASSERT(SUCCEEDED(hr));
+    if (FAILED(hr)) {
+        nk_d3d12_shutdown();
+        return NULL;
+    }
     }
     /* Create constant buffer */
     {
@@ -670,6 +676,10 @@ nk_d3d12_init(ID3D12Device *device, int width, int height, unsigned int max_vert
     desc.Flags = D3D12_RESOURCE_FLAG_NONE;
     hr = ID3D12Device_CreateCommittedResource(device, &d3d12.heap_prop_default, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER, NULL, &IID_ID3D12Resource, &d3d12.const_buffer[frame_index]);
     NK_ASSERT(SUCCEEDED(hr));
+    if (FAILED(hr)) {
+        nk_d3d12_shutdown();
+        return NULL;
+    }
     }
     /* Create vertex buffer */
     {
@@ -687,6 +697,10 @@ nk_d3d12_init(ID3D12Device *device, int width, int height, unsigned int max_vert
     desc.Flags = D3D12_RESOURCE_FLAG_NONE;
     hr = ID3D12Device_CreateCommittedResource(device, &d3d12.heap_prop_default, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER, NULL, &IID_ID3D12Resource, &d3d12.vertex_buffer[frame_index]);
     NK_ASSERT(SUCCEEDED(hr));
+    if (FAILED(hr)) {
+        nk_d3d12_shutdown();
+        return NULL;
+    }
     }
     /* Create index buffer */
     {
@@ -704,6 +718,10 @@ nk_d3d12_init(ID3D12Device *device, int width, int height, unsigned int max_vert
     desc.Flags = D3D12_RESOURCE_FLAG_NONE;
     hr = ID3D12Device_CreateCommittedResource(device, &d3d12.heap_prop_default, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_INDEX_BUFFER, NULL, &IID_ID3D12Resource, &d3d12.index_buffer[frame_index]);
     NK_ASSERT(SUCCEEDED(hr));
+    if (FAILED(hr)) {
+        nk_d3d12_shutdown();
+        return NULL;
+    }
     }
 
     }
@@ -717,6 +735,10 @@ nk_d3d12_init(ID3D12Device *device, int width, int height, unsigned int max_vert
         desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
         hr = ID3D12Device_CreateDescriptorHeap(device, &desc, &IID_ID3D12DescriptorHeap, &d3d12.desc_heap[frame_index]);
         NK_ASSERT(SUCCEEDED(hr));
+        if (FAILED(hr)) {
+            nk_d3d12_shutdown();
+            return NULL;
+        }
         ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(d3d12.desc_heap[frame_index], &d3d12.cpu_descriptor_handle[frame_index]);
         ID3D12DescriptorHeap_GetGPUDescriptorHandleForHeapStart(d3d12.desc_heap[frame_index], &d3d12.gpu_descriptor_handle[frame_index]);
         d3d12.gpu_vertex_buffer_address[frame_index] = ID3D12Resource_GetGPUVirtualAddress(d3d12.vertex_buffer[frame_index]);
@@ -730,6 +752,10 @@ nk_d3d12_init(ID3D12Device *device, int width, int height, unsigned int max_vert
     /* Create root signature */
     hr = ID3D12Device_CreateRootSignature(device, 0, nk_d3d12_vertex_shader, sizeof(nk_d3d12_vertex_shader), &IID_ID3D12RootSignature, &d3d12.root_signature);
     NK_ASSERT(SUCCEEDED(hr));
+    if (FAILED(hr)) {
+        nk_d3d12_shutdown();
+        return NULL;
+    }
 
     /* Create pipeline state */
     {
@@ -772,6 +798,10 @@ nk_d3d12_init(ID3D12Device *device, int width, int height, unsigned int max_vert
     /* Create PSO */
     hr = ID3D12Device_CreateGraphicsPipelineState(device, &desc, &IID_ID3D12PipelineState, &d3d12.pipeline_state);
     NK_ASSERT(SUCCEEDED(hr));
+    if (FAILED(hr)) {
+        nk_d3d12_shutdown();
+        return NULL;
+    }
     }
 
     /* First time const buffer init */
@@ -968,9 +998,9 @@ void nk_d3d12_shutdown(void)
 
     unsigned int frame_index;
     /* DirectX 12 cleanup */
-    ID3D12Device_Release(d3d12.device);
-    ID3D12PipelineState_Release(d3d12.pipeline_state);
-    ID3D12RootSignature_Release(d3d12.root_signature);
+    if (d3d12.pipeline_state) ID3D12PipelineState_Release(d3d12.pipeline_state);
+    if (d3d12.root_signature) ID3D12RootSignature_Release(d3d12.root_signature);
+    if (d3d12.device) ID3D12Device_Release(d3d12.device);
     for (frame_index = 0; frame_index < 2; ++frame_index) {
         if (d3d12.desc_heap[frame_index]) ID3D12DescriptorHeap_Release(d3d12.desc_heap[frame_index]);
         if (d3d12.upload_buffer[frame_index]) ID3D12Resource_Release(d3d12.upload_buffer[frame_index]);
@@ -982,4 +1012,5 @@ void nk_d3d12_shutdown(void)
         ID3D12Resource_Release(d3d12.font_texture);
     if(d3d12.font_upload_buffer)
         ID3D12Resource_Release(d3d12.font_upload_buffer);
+    memset(&d3d12, 0, sizeof(d3d12));
 }
