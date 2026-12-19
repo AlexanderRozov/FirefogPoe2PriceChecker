@@ -108,4 +108,8 @@ if(POE_BUILD_TESTS)
     add_executable(poe_application_tests tests/application_tests.c)
     target_link_libraries(poe_application_tests PRIVATE poe_application)
     add_test(NAME poe_application_tests COMMAND poe_application_tests)
+
+    add_executable(poe_market_tests tests/market_tests.c)
+    target_link_libraries(poe_market_tests PRIVATE poe_core)
+    add_test(NAME poe_market_tests COMMAND poe_market_tests)
 endif()
