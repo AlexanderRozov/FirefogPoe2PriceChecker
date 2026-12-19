@@ -30,7 +30,7 @@ Typography uses Windows Segoe UI at effective-DPI font sizes from 12 to 72 px. I
 
 ## Interaction
 
-Ctrl+1..4 switches the main pages. Global Ctrl+Shift+P toggles the application window and Ctrl+Shift+S opens Settings by default; both bindings can be changed. The Settings page has its own seven-section navigation. The notification-area icon remains available while the main window is hidden; its context menu provides Open, Settings and Exit. Clicking the window close button hides it to the tray by default, while Exit explicitly terminates the process.  Nuklear's Tab navigation moves focus through controls. Ctrl+C/Ctrl+X/Ctrl+V use the Win32 Unicode clipboard adapter. The primary action uses amber; secondary actions use raised surfaces. Keep status text explicit and never present an estimate without a real market response.
+Ctrl+1..4 switches the main pages. Global Ctrl+Shift+P toggles the main window, Ctrl+Shift+S opens Settings and Ctrl+Shift+O toggles the overlay by default; all three can be rebound. Global Ctrl+Shift+P toggles the application window and Ctrl+Shift+S opens Settings by default; both bindings can be changed. The Settings page has its own seven-section navigation. The notification-area icon remains available while the main window is hidden; its context menu provides Open, Settings and Exit. Clicking the window close button hides it to the tray by default, while Exit explicitly terminates the process.  Nuklear's Tab navigation moves focus through controls. Ctrl+C/Ctrl+X/Ctrl+V use the Win32 Unicode clipboard adapter. The primary action uses amber; secondary actions use raised surfaces. Keep status text explicit and never present an estimate without a real market response.
 
 ## Implementation
 
