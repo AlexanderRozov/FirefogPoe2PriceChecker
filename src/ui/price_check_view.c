@@ -57,20 +57,17 @@ static void poe_ui_apply_theme(struct nk_context *context, PoeTheme theme)
     colors[NK_COLOR_CHART_COLOR_HIGHLIGHT] = POE_COLOR_ACCENT_HOVER;
     colors[NK_COLOR_SCROLLBAR] = input;
     colors[NK_COLOR_SCROLLBAR_CURSOR] = muted;
-    colors[NK_COLOR_SCROLLBAR_CURSOR_HOVER] = POE_COLOR_SECONDARY;
+    colors[NK_COLOR_SCROLLBAR_CURSOR_HOVER] = secondary;
     colors[NK_COLOR_SCROLLBAR_CURSOR_ACTIVE] = POE_COLOR_ACCENT;
     colors[NK_COLOR_TAB_HEADER] = panel;
     nk_style_from_table(context, colors);
-    (void)secondary;
 }
 
 static void poe_ui_dispatch(PoePriceCheckView *view, PoeApplicationIntent *intent)
 {
-    if (view->application != NULL && poe_application_dispatch(view->application, intent)) {
-        (void)snprintf(view->status_text, sizeof(view->status_text), "%s", view->application->status);
-    } else if (view->application != NULL) {
-        (void)snprintf(view->status_text, sizeof(view->status_text), "%s", view->application->status);
-    }
+    if (view->application == NULL) return;
+    (void)poe_application_dispatch(view->application, intent);
+    (void)snprintf(view->status_text, sizeof(view->status_text), "%s", view->application->status);
 }
 
 static nk_bool poe_ui_primary_button(struct nk_context *context, const char *label)
