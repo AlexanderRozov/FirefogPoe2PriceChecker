@@ -75,6 +75,10 @@ static LRESULT CALLBACK poe_overlay_window_proc(HWND hwnd, UINT message, WPARAM 
         HPEN border = CreatePen(PS_SOLID, 1, RGB(75, 82, 94));
         HGDIOBJ old_brush;
         HGDIOBJ old_pen;
+        HGDIOBJ old_font = NULL;
+        HFONT body_font;
+        HFONT title_font;
+        UINT dpi;
         RECT text_rect;
         int line = 0;
         PoeApplicationState *application = overlay->application;
@@ -88,6 +92,14 @@ static LRESULT CALLBACK poe_overlay_window_proc(HWND hwnd, UINT message, WPARAM 
         DeleteObject(background);
         DeleteObject(border);
         SetBkMode(dc, TRANSPARENT);
+        dpi = GetDpiForWindow(hwnd);
+        body_font = CreateFontW(-MulDiv(9, (int)dpi, 72), 0, 0, 0, FW_NORMAL,
+            FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+            CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
+        title_font = CreateFontW(-MulDiv(10, (int)dpi, 72), 0, 0, 0, FW_SEMIBOLD,
+            FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+            CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
+        if (title_font != NULL) old_font = SelectObject(dc, title_font);
 
         text_rect.left = 18;
         text_rect.right = client.right - 18;
@@ -95,6 +107,10 @@ static LRESULT CALLBACK poe_overlay_window_proc(HWND hwnd, UINT message, WPARAM 
         text_rect.bottom = 40;
         poe_overlay_draw_text(dc, &text_rect, "FIREF0G  /  PATH OF EXILE 2",
             RGB(220, 174, 91), DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+        if (body_font != NULL) {
+            if (old_font != NULL) SelectObject(dc, old_font);
+            old_font = SelectObject(dc, body_font);
+        }
 
         if (application != NULL && application->settings.overlay_show_item_info) {
             text_rect.top = 48 + line * 25;
@@ -129,6 +145,9 @@ static LRESULT CALLBACK poe_overlay_window_proc(HWND hwnd, UINT message, WPARAM 
                 RGB(145, 154, 166), DT_LEFT | DT_VCENTER | DT_SINGLELINE);
         }
 
+        if (old_font != NULL) SelectObject(dc, old_font);
+        if (body_font != NULL) DeleteObject(body_font);
+        if (title_font != NULL) DeleteObject(title_font);
         EndPaint(hwnd, &paint);
         return 0;
     }
@@ -197,6 +216,11 @@ void poe_overlay_window_apply_settings(PoeOverlayWindow *overlay)
     height = MulDiv(POE_OVERLAY_HEIGHT, (int)dpi, 96);
     SetWindowPos(overlay->hwnd, HWND_TOPMOST, settings->overlay_x, settings->overlay_y,
         width, height, SWP_NOACTIVATE | SWP_FRAMECHANGED);
+    {
+        HRGN region = CreateRoundRectRgn(0, 0, width + 1, height + 1, 18, 18);
+        if (region != NULL && !SetWindowRgn(overlay->hwnd, region, TRUE))
+            DeleteObject(region);
+    }
 
     opacity = (BYTE)(settings->overlay_opacity * 255.0f + 0.5f);
     SetLayeredWindowAttributes(overlay->hwnd, 0, opacity, LWA_ALPHA);
@@ -217,8 +241,8 @@ void poe_overlay_window_refresh(PoeOverlayWindow *overlay)
         item_name = application->selected_item.name;
         item_base = application->selected_item.base_type;
     }
-    (void)snprintf(snapshot, sizeof(snapshot), "%llu|%s|%s|%s",
-        application->history_revision, application->status, item_name, item_base);
+    (void)snprintf(snapshot, sizeof(snapshot), "%llu|%d|%s|%s|%s",
+        application->history_revision, application->has_selected_item, application->status, item_name, item_base);
     if (strcmp(snapshot, overlay->last_snapshot) != 0) {
         (void)snprintf(overlay->last_snapshot, sizeof(overlay->last_snapshot), "%s", snapshot);
         InvalidateRect(overlay->hwnd, NULL, TRUE);
