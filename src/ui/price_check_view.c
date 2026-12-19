@@ -20,39 +20,48 @@ static float poe_ui_px(const PoePriceCheckView *view, float value)
     return value * (view->scale > 0.1f ? view->scale : 1.0f);
 }
 
-static void poe_ui_apply_theme(struct nk_context *context)
+static void poe_ui_apply_theme(struct nk_context *context, PoeTheme theme)
 {
     struct nk_color colors[NK_COLOR_COUNT];
+    struct nk_color window = theme == POE_THEME_LIGHT ? nk_rgb(245, 246, 248) : POE_COLOR_WINDOW;
+    struct nk_color panel = theme == POE_THEME_LIGHT ? nk_rgb(232, 235, 239) : POE_COLOR_PANEL;
+    struct nk_color raised = theme == POE_THEME_LIGHT ? nk_rgb(220, 224, 230) : POE_COLOR_RAISED;
+    struct nk_color input = theme == POE_THEME_LIGHT ? nk_rgb(255, 255, 255) : POE_COLOR_INPUT;
+    struct nk_color border = theme == POE_THEME_LIGHT ? nk_rgb(195, 201, 209) : POE_COLOR_BORDER;
+    struct nk_color text = theme == POE_THEME_LIGHT ? nk_rgb(34, 38, 44) : POE_COLOR_TEXT;
+    struct nk_color secondary = theme == POE_THEME_LIGHT ? nk_rgb(83, 91, 102) : POE_COLOR_SECONDARY;
+    struct nk_color muted = theme == POE_THEME_LIGHT ? nk_rgb(112, 120, 130) : POE_COLOR_MUTED;
     memcpy(colors, nk_default_color_style, sizeof(colors));
-    colors[NK_COLOR_TEXT] = POE_COLOR_TEXT;
-    colors[NK_COLOR_WINDOW] = POE_COLOR_WINDOW;
-    colors[NK_COLOR_HEADER] = POE_COLOR_PANEL;
-    colors[NK_COLOR_BORDER] = POE_COLOR_BORDER;
-    colors[NK_COLOR_BUTTON] = POE_COLOR_RAISED;
+    colors[NK_COLOR_TEXT] = text;
+    colors[NK_COLOR_WINDOW] = window;
+    colors[NK_COLOR_HEADER] = panel;
+    colors[NK_COLOR_BORDER] = border;
+    colors[NK_COLOR_BUTTON] = raised;
     colors[NK_COLOR_BUTTON_HOVER] = POE_COLOR_ACCENT_HOVER;
     colors[NK_COLOR_BUTTON_ACTIVE] = POE_COLOR_ACCENT;
-    colors[NK_COLOR_TOGGLE] = POE_COLOR_PANEL;
-    colors[NK_COLOR_TOGGLE_HOVER] = POE_COLOR_RAISED;
+    colors[NK_COLOR_TOGGLE] = panel;
+    colors[NK_COLOR_TOGGLE_HOVER] = raised;
     colors[NK_COLOR_TOGGLE_CURSOR] = POE_COLOR_ACCENT;
-    colors[NK_COLOR_SELECT] = POE_COLOR_RAISED;
+    colors[NK_COLOR_SELECT] = raised;
     colors[NK_COLOR_SELECT_ACTIVE] = POE_COLOR_ACCENT;
-    colors[NK_COLOR_SLIDER] = POE_COLOR_PANEL;
+    colors[NK_COLOR_SLIDER] = panel;
     colors[NK_COLOR_SLIDER_CURSOR] = POE_COLOR_ACCENT;
     colors[NK_COLOR_SLIDER_CURSOR_HOVER] = POE_COLOR_ACCENT_HOVER;
     colors[NK_COLOR_SLIDER_CURSOR_ACTIVE] = POE_COLOR_ACCENT;
-    colors[NK_COLOR_PROPERTY] = POE_COLOR_INPUT;
-    colors[NK_COLOR_EDIT] = POE_COLOR_INPUT;
+    colors[NK_COLOR_PROPERTY] = input;
+    colors[NK_COLOR_EDIT] = input;
     colors[NK_COLOR_EDIT_CURSOR] = POE_COLOR_TEXT;
-    colors[NK_COLOR_COMBO] = POE_COLOR_PANEL;
-    colors[NK_COLOR_CHART] = POE_COLOR_PANEL;
+    colors[NK_COLOR_COMBO] = panel;
+    colors[NK_COLOR_CHART] = panel;
     colors[NK_COLOR_CHART_COLOR] = POE_COLOR_ACCENT;
     colors[NK_COLOR_CHART_COLOR_HIGHLIGHT] = POE_COLOR_ACCENT_HOVER;
-    colors[NK_COLOR_SCROLLBAR] = POE_COLOR_INPUT;
-    colors[NK_COLOR_SCROLLBAR_CURSOR] = POE_COLOR_MUTED;
+    colors[NK_COLOR_SCROLLBAR] = input;
+    colors[NK_COLOR_SCROLLBAR_CURSOR] = muted;
     colors[NK_COLOR_SCROLLBAR_CURSOR_HOVER] = POE_COLOR_SECONDARY;
     colors[NK_COLOR_SCROLLBAR_CURSOR_ACTIVE] = POE_COLOR_ACCENT;
-    colors[NK_COLOR_TAB_HEADER] = POE_COLOR_PANEL;
+    colors[NK_COLOR_TAB_HEADER] = panel;
     nk_style_from_table(context, colors);
+    (void)secondary;
 }
 
 static int poe_ui_has_text(const char *text)
@@ -333,12 +342,19 @@ void poe_price_check_view_init(PoePriceCheckView *view, struct nk_context *conte
     view->scale = 1.0f;
     view->search_rarity = POE_ITEM_RARITY_UNKNOWN;
     (void)snprintf(view->status_text, sizeof(view->status_text), "Ready. Paste an item description to begin.");
-    if (context != NULL) poe_ui_apply_theme(context);
+    if (context != NULL) poe_ui_apply_theme(context, view->theme);
 }
 
 void poe_price_check_view_set_application(PoePriceCheckView *view, PoeApplicationState *application)
 {
     if (view != NULL) view->application = application;
+}
+
+void poe_price_check_view_set_theme(PoePriceCheckView *view, PoeTheme theme)
+{
+    if (view == NULL || (theme != POE_THEME_DARK && theme != POE_THEME_LIGHT)) return;
+    view->theme = theme;
+    if (view->context != NULL) poe_ui_apply_theme(view->context, theme);
 }
 
 void poe_price_check_view_set_scale(PoePriceCheckView *view, float scale)
