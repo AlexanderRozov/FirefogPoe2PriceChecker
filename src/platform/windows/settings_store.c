@@ -9,6 +9,7 @@
 
 #define POE_HISTORY_MAGIC 0x31483250u
 #define POE_HISTORY_VERSION 1u
+#define POE_HISTORY_MAX_ENTRIES 32u
 
 static int poe_settings_append(wchar_t *buffer, size_t capacity, const wchar_t *suffix)
 {
@@ -119,7 +120,7 @@ int poe_history_load(PoeHistoryLoadItemCallback callback, void *user_data, size_
 
     if (!ReadFile(file, header, sizeof(header), &bytes_read, NULL) ||
         bytes_read != sizeof(header) || header[0] != POE_HISTORY_MAGIC ||
-        header[1] != POE_HISTORY_VERSION || header[2] > POE_RECENT_CHECK_CAPACITY) {
+        header[1] != POE_HISTORY_VERSION || header[2] > POE_HISTORY_MAX_ENTRIES) {
         CloseHandle(file);
         return 0;
     }
@@ -156,7 +157,7 @@ int poe_history_save(size_t item_count, PoeHistoryGetItemCallback get_item, void
     size_t index;
     int succeeded = 0;
 
-    if (item_count > POE_RECENT_CHECK_CAPACITY || get_item == NULL ||
+    if (item_count > POE_HISTORY_MAX_ENTRIES || get_item == NULL ||
         !poe_history_path(directory, sizeof(directory) / sizeof(directory[0]),
             file_path, sizeof(file_path) / sizeof(file_path[0]), 1)) return 0;
     wcscpy(temporary_path, file_path);
