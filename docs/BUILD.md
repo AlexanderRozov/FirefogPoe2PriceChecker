@@ -1,0 +1,38 @@
+# Build
+
+## Requirements
+
+- Windows 10/11 x64.
+- CMake 4.2+ (the Visual Studio 2026 generator requires CMake 4.2).
+- Visual Studio 2026 with the Desktop development with C++ workload, or CLion with an MSVC toolchain.
+- Windows 10/11 SDK.
+- Ninja for the vcpkg/Ninja preset.
+- Vulkan SDK is optional; DX12 is the active renderer implementation.
+
+## Ninja Multi-Config + vcpkg
+
+Set `VCPKG_ROOT` to your vcpkg checkout, then run:
+
+    cmake --preset windows-vcpkg
+    cmake --build --preset debug
+    ctest --preset debug-tests
+
+Release:
+
+    cmake --build --preset release
+
+## Visual Studio 2026 generator
+
+    cmake --preset windows-vs2026
+    cmake --build --preset vs-debug
+    ctest --preset vs-debug-tests
+
+Open the repository folder in Visual Studio 2026 or CLion and select the matching CMake configure preset. The project does not maintain a separate solution or IDE-specific build definition.
+
+## Renderer options
+
+- `POE_RENDERER_D3D12=ON|OFF`
+- `POE_RENDERER_VULKAN=ON|OFF`
+- `POE_BUILD_TESTS=ON|OFF`
+
+Vulkan is currently only an API/device bootstrap and is not selectable by the application yet. DX12 must remain enabled because it is the only backend with a working swap-chain presentation path. Setting `POE_RENDERER_D3D12=OFF` is rejected by CMake until Vulkan presentation is implemented.
