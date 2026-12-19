@@ -2,6 +2,7 @@
 
 #include <string.h>
 #include <wchar.h>
+#include <wctype.h>
 
 #define POE_ID_ITEM_INPUT 1001
 #define POE_ID_CHECK_BUTTON 1002
@@ -111,6 +112,7 @@ int poe_price_check_view_create(PoePriceCheckView *view, HWND parent)
 
     if (view->item_input != NULL) {
         SendMessageW(view->item_input, WM_SETFONT, (WPARAM)view->body_font, TRUE);
+        SendMessageW(view->item_input, EM_SETLIMITTEXT, 65535, 0);
     }
 
     view->check_button = poe_view_create_button(
@@ -168,13 +170,16 @@ void poe_price_check_view_layout(PoePriceCheckView *view, int width, int height)
     MoveWindow(view->clear_button, margin + 262, action_y, 90, action_height, TRUE);
 
     MoveWindow(view->status_label, margin, action_y + 52, content_width, 28, TRUE);
-    MoveWindow(
-        view->result_panel,
-        margin,
-        action_y + 94,
-        content_width,
-        height - action_y - 126,
-        TRUE);
+    {
+        const int result_height = height - action_y - 126;
+        MoveWindow(
+            view->result_panel,
+            margin,
+            action_y + 94,
+            content_width,
+            result_height > 80 ? result_height : 80,
+            TRUE);
+    }
 }
 
 static int poe_view_paste_from_clipboard(HWND owner, HWND destination)
@@ -219,6 +224,38 @@ static int poe_view_paste_from_clipboard(HWND owner, HWND destination)
     return succeeded;
 }
 
+static int poe_view_has_item_text(HWND input)
+{
+    int text_length;
+    wchar_t *text;
+    int has_content = 0;
+    int index;
+
+    text_length = GetWindowTextLengthW(input);
+    if (text_length <= 0) {
+        return 0;
+    }
+
+    text = (wchar_t *)HeapAlloc(
+        GetProcessHeap(),
+        HEAP_ZERO_MEMORY,
+        ((SIZE_T)text_length + 1) * sizeof(wchar_t));
+    if (text == NULL) {
+        return 0;
+    }
+
+    GetWindowTextW(input, text, text_length + 1);
+    for (index = 0; index < text_length; ++index) {
+        if (!iswspace((wint_t)text[index])) {
+            has_content = 1;
+            break;
+        }
+    }
+
+    HeapFree(GetProcessHeap(), 0, text);
+    return has_content;
+}
+
 int poe_price_check_view_handle_command(
     PoePriceCheckView *view,
     HWND control,
@@ -250,7 +287,7 @@ int poe_price_check_view_handle_command(
     }
 
     if (control == view->check_button) {
-        if (GetWindowTextLengthW(view->item_input) == 0) {
+        if (!poe_view_has_item_text(view->item_input)) {
             SetWindowTextW(view->status_label, L"Paste an item description first.");
         } else {
             SetWindowTextW(
