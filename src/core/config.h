@@ -18,11 +18,12 @@ typedef enum PoeTheme {
     POE_THEME_LIGHT
 } PoeTheme;
 
-#define POE_HOTKEY_ACTION_COUNT 2
+#define POE_HOTKEY_ACTION_COUNT 3
 
 typedef enum PoeHotkeyAction {
     POE_HOTKEY_TOGGLE_WINDOW = 0,
-    POE_HOTKEY_OPEN_SETTINGS = 1
+    POE_HOTKEY_OPEN_SETTINGS = 1,
+    POE_HOTKEY_TOGGLE_OVERLAY = 2
 } PoeHotkeyAction;
 
 enum {
