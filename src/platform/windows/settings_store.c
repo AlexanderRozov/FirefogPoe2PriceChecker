@@ -98,7 +98,7 @@ int poe_settings_save(const PoeAppConfig *config)
     return WritePrivateProfileStringW(L"Appearance", L"Scale", value, file_path) != 0;
 }
 
-int poe_history_load(PoeApplicationState *application)
+int poe_history_load(PoeHistoryLoadItemCallback callback, void *user_data, size_t *loaded_count)
 {
     wchar_t directory[MAX_PATH * 4];
     wchar_t file_path[MAX_PATH * 4];
@@ -107,9 +107,9 @@ int poe_history_load(PoeApplicationState *application)
     DWORD bytes_read;
     DWORD index;
     char item_text[POE_ITEM_TEXT_CAPACITY];
-    PoeApplicationIntent intent;
 
-    if (application == NULL ||
+    if (loaded_count != NULL) *loaded_count = 0;
+    if (callback == NULL ||
         !poe_history_path(directory, sizeof(directory) / sizeof(directory[0]),
             file_path, sizeof(file_path) / sizeof(file_path[0]), 0)) return 0;
 
@@ -124,8 +124,6 @@ int poe_history_load(PoeApplicationState *application)
         return 0;
     }
 
-    memset(&intent, 0, sizeof(intent));
-    intent.type = POE_INTENT_CHECK_ITEM;
     for (index = 0; index < header[2]; ++index) {
         DWORD text_length;
         if (!ReadFile(file, &text_length, sizeof(text_length), &bytes_read, NULL) ||
@@ -140,19 +138,14 @@ int poe_history_load(PoeApplicationState *application)
             return 0;
         }
         item_text[text_length] = '\0';
-        intent.data.item_text = item_text;
-        (void)poe_application_dispatch(application, &intent);
+        if (callback(user_data, item_text) && loaded_count != NULL) ++*loaded_count;
     }
 
     CloseHandle(file);
-    if (application->recent_count > 0) {
-        (void)snprintf(application->status, sizeof(application->status),
-            "Loaded %u saved item checks.", (unsigned)application->recent_count);
-    }
     return 1;
 }
 
-int poe_history_save(const PoeApplicationState *application)
+int poe_history_save(size_t item_count, PoeHistoryGetItemCallback get_item, void *user_data)
 {
     wchar_t directory[MAX_PATH * 4];
     wchar_t file_path[MAX_PATH * 4];
@@ -163,7 +156,7 @@ int poe_history_save(const PoeApplicationState *application)
     size_t index;
     int succeeded = 0;
 
-    if (application == NULL ||
+    if (item_count > POE_RECENT_CHECK_CAPACITY || get_item == NULL ||
         !poe_history_path(directory, sizeof(directory) / sizeof(directory[0]),
             file_path, sizeof(file_path) / sizeof(file_path[0]), 1)) return 0;
     wcscpy(temporary_path, file_path);
@@ -176,14 +169,16 @@ int poe_history_save(const PoeApplicationState *application)
 
     header[0] = POE_HISTORY_MAGIC;
     header[1] = POE_HISTORY_VERSION;
-    header[2] = (DWORD)application->recent_count;
+    header[2] = (DWORD)item_count;
     if (!WriteFile(file, header, sizeof(header), &bytes_written, NULL) ||
         bytes_written != sizeof(header)) goto cleanup;
 
-    for (index = 0; index < application->recent_count; ++index) {
-        const char *text = application->recent[index].item.raw_text;
-        size_t text_length = strlen(text);
+    for (index = 0; index < item_count; ++index) {
+        const char *text = get_item(user_data, index);
+        size_t text_length;
         DWORD length;
+        if (text == NULL) goto cleanup;
+        text_length = strlen(text);
         if (text_length == 0 || text_length >= POE_ITEM_TEXT_CAPACITY) goto cleanup;
         length = (DWORD)text_length;
         if (!WriteFile(file, &length, sizeof(length), &bytes_written, NULL) ||
@@ -207,3 +202,4 @@ cleanup:
     DeleteFileW(temporary_path);
     return 0;
 }
+
