@@ -741,7 +741,7 @@ nk_d3d12_init(ID3D12Device *device, int width, int height, unsigned int max_vert
     desc.SampleDesc.Quality = 0;
     desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
     desc.Flags = D3D12_RESOURCE_FLAG_NONE;
-    hr = ID3D12Device_CreateCommittedResource(device, &d3d12.heap_prop_default, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COMMON, NULL, &IID_ID3D12Resource, &d3d12.const_buffer[frame_index]);
+    hr = ID3D12Device_CreateCommittedResource(device, &d3d12.heap_prop_default, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER, NULL, &IID_ID3D12Resource, &d3d12.const_buffer[frame_index]);
     NK_ASSERT(SUCCEEDED(hr));
     }
     /* Create vertex buffer */
@@ -758,7 +758,7 @@ nk_d3d12_init(ID3D12Device *device, int width, int height, unsigned int max_vert
     desc.SampleDesc.Quality = 0;
     desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
     desc.Flags = D3D12_RESOURCE_FLAG_NONE;
-    hr = ID3D12Device_CreateCommittedResource(device, &d3d12.heap_prop_default, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COMMON, NULL, &IID_ID3D12Resource, &d3d12.vertex_buffer[frame_index]);
+    hr = ID3D12Device_CreateCommittedResource(device, &d3d12.heap_prop_default, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER, NULL, &IID_ID3D12Resource, &d3d12.vertex_buffer[frame_index]);
     NK_ASSERT(SUCCEEDED(hr));
     }
     /* Create index buffer */
@@ -775,7 +775,7 @@ nk_d3d12_init(ID3D12Device *device, int width, int height, unsigned int max_vert
     desc.SampleDesc.Quality = 0;
     desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
     desc.Flags = D3D12_RESOURCE_FLAG_NONE;
-    hr = ID3D12Device_CreateCommittedResource(device, &d3d12.heap_prop_default, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COMMON, NULL, &IID_ID3D12Resource, &d3d12.index_buffer[frame_index]);
+    hr = ID3D12Device_CreateCommittedResource(device, &d3d12.heap_prop_default, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_INDEX_BUFFER, NULL, &IID_ID3D12Resource, &d3d12.index_buffer[frame_index]);
     NK_ASSERT(SUCCEEDED(hr));
     }
 
