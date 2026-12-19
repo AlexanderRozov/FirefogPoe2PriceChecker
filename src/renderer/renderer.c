@@ -20,8 +20,11 @@ static int poe_renderer_handle_window_event(void *user_data, HWND hwnd,
 static void poe_renderer_hotkey_capture_changed(void *user_data, int active)
 {
     PoeRenderer *renderer = (PoeRenderer *)user_data;
-    if (renderer != NULL && renderer->window != NULL)
+    if (renderer != NULL && renderer->window != NULL) {
         poe_window_set_hotkey_capture_mode(renderer->window, active);
+        if (!active && renderer->application != NULL)
+            poe_window_apply_settings(renderer->window, &renderer->application->settings);
+    }
 }
 
 static int poe_renderer_create_d3d12(PoeRenderer *renderer, PoeWindow *window)
