@@ -2,13 +2,22 @@
 
 ## Foundation
 - [x] C17/CMake base and IDE presets.
-- [x] Win32 window shell.
+- [x] Win32 window shell and message dispatch.
 - [x] Backend abstraction and initial DX12/Vulkan API bootstrap.
 - [x] DX12 device, direct command queue, command allocators and command list.
 - [x] DX12 flip-model swap chain, RTVs, frame fences and present loop.
 - [x] DX12 resize handling and orderly GPU wait during shutdown.
 - [ ] Persist settings and expose backend selector.
-- [ ] Integrate Nuklear shared UI.
+
+## User interface
+- [x] Initial Price Check screen with multiline item input.
+- [x] Clipboard Paste and input Clear actions.
+- [x] Check Price empty-input validation and honest placeholder result state.
+- [x] Initial dark palette and custom amber/secondary button rendering.
+- [ ] Replace temporary Win32 controls with shared Nuklear widgets.
+- [ ] Add reusable panels, text fields, tabs, tooltips and keyboard navigation.
+- [ ] Add Recent Checks, Item Search and Settings screens.
+- [ ] Connect UI actions to application intents and view models.
 
 ## Rendering
 - [x] DX12 clear pass and synchronized presentation.
@@ -19,8 +28,8 @@
 - [ ] GPU selection and diagnostics for hybrid-GPU systems.
 
 ## Price checker
-- [ ] Item input workflow, reviewed against current GGG rules.
 - [ ] Item parser and normalized item model.
 - [ ] Trade API client, throttling and cache.
+- [ ] Price result model, confidence and source presentation.
 - [ ] RU/EN localization.
 - [ ] Settings, diagnostics and packaging.
