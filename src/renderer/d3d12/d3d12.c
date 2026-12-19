@@ -49,9 +49,17 @@ int poe_d3d12_handle_event(
         poe_price_check_view_handle_key(&state->ui_view, (unsigned int)'4', 1);
         return 1;
     }
-    if (state != NULL && (message == WM_KEYDOWN || message == WM_SYSKEYDOWN) &&
-        (GetKeyState(VK_CONTROL) & 0x8000) != 0) {
-        poe_price_check_view_handle_key(&state->ui_view, (unsigned int)wparam, 1);
+    if (state != NULL && (message == WM_KEYDOWN || message == WM_SYSKEYDOWN)) {
+        unsigned int modifiers = 0;
+        if ((GetKeyState(VK_CONTROL) & 0x8000) != 0) modifiers |= POE_HOTKEY_MOD_CONTROL;
+        if ((GetKeyState(VK_MENU) & 0x8000) != 0) modifiers |= POE_HOTKEY_MOD_ALT;
+        if ((GetKeyState(VK_SHIFT) & 0x8000) != 0) modifiers |= POE_HOTKEY_MOD_SHIFT;
+        if ((GetKeyState(VK_LWIN) & 0x8000) != 0 ||
+            (GetKeyState(VK_RWIN) & 0x8000) != 0) modifiers |= POE_HOTKEY_MOD_WINDOWS;
+        if (poe_price_check_view_capture_hotkey(&state->ui_view, (unsigned int)wparam, modifiers))
+            return 1;
+        if ((modifiers & POE_HOTKEY_MOD_CONTROL) != 0)
+            poe_price_check_view_handle_key(&state->ui_view, (unsigned int)wparam, 1);
     }
     return nk_d3d12_handle_event(hwnd, message, wparam, lparam);
 }
