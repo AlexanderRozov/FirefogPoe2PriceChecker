@@ -139,6 +139,14 @@ static int poe_app_run(void)
             CloseHandle(league_catalog_thread);
             league_catalog_thread = NULL;
         }
+        if (application.league_refresh_requested && league_catalog_thread == NULL) {
+            application.league_refresh_requested = 0;
+            memset(&league_catalog_load, 0, sizeof(league_catalog_load));
+            application.league_catalog_state = 0;
+            league_catalog_thread = CreateThread(NULL, 0, poe_app_league_catalog_worker,
+                &league_catalog_load, 0, NULL);
+            if (league_catalog_thread == NULL) application.league_catalog_state = -1;
+        }
         poe_renderer_input_begin(renderer);
         poe_window_events(&window);
         poe_renderer_input_end(renderer);
