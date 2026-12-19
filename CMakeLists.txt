@@ -78,7 +78,7 @@ add_library(poe_platform STATIC
 )
 target_include_directories(poe_platform PUBLIC src)
 target_compile_definitions(poe_platform PRIVATE ${POE_WINDOWS_DEFINITIONS})
-target_link_libraries(poe_platform PUBLIC user32)
+target_link_libraries(poe_platform PUBLIC user32 nuklear)
 
 add_library(poe_renderer STATIC
     src/renderer/renderer.c
@@ -100,7 +100,7 @@ if(POE_RENDERER_D3D12)
     target_link_libraries(poe_d3d12 PUBLIC d3d12 dxgi dxguid nuklear poe_ui)
 
     target_compile_definitions(poe_renderer PRIVATE POE_HAS_D3D12=1)
-    target_link_libraries(poe_renderer PUBLIC poe_d3d12)
+    target_link_libraries(poe_renderer PUBLIC poe_d3d12 poe_platform)
 endif()
 
 if(POE_RENDERER_VULKAN)
