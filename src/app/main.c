@@ -4,6 +4,7 @@
 #include "platform/windows/window.h"
 #include "platform/windows/overlay_window.h"
 #include "platform/windows/poe_ninja_provider.h"
+#include "market/league_service.h"
 #include "renderer/renderer.h"
 
 #include <stdio.h>
@@ -54,15 +55,22 @@ static int poe_app_config_equal(const PoeAppConfig *left, const PoeAppConfig *ri
 }
 
 typedef struct PoeLeagueCatalogLoad {
+    PoeLeagueService *service;
     PoeLeagueCatalog catalog;
+    int force_refresh;
     int succeeded;
 } PoeLeagueCatalogLoad;
 
 static DWORD WINAPI poe_app_league_catalog_worker(void *user_data)
 {
     PoeLeagueCatalogLoad *load = (PoeLeagueCatalogLoad *)user_data;
-    if (load != NULL)
-        load->succeeded = poe_ninja_league_catalog_provider(NULL, &load->catalog);
+    const PoeLeagueCatalog *catalog;
+    if (load == NULL || load->service == NULL) return 0;
+    load->succeeded = poe_league_service_refresh(load->service,
+        (uint64_t)GetTickCount64(), load->force_refresh) == POE_LEAGUE_REFRESH_OK;
+    catalog = poe_league_service_catalog(load->service);
+    if (catalog != NULL) load->catalog = *catalog;
+    else load->succeeded = 0;
     return 0;
 }
 
@@ -75,6 +83,7 @@ static int poe_app_run(void)
     PoeRenderer *renderer = NULL;
     HANDLE league_catalog_thread = NULL;
     PoeLeagueCatalogLoad league_catalog_load;
+    PoeLeagueService league_service;
     size_t loaded_history_count = 0;
     unsigned long long last_history_save_attempt = 0;
     PoeAppConfig last_applied_settings;
@@ -121,6 +130,10 @@ static int poe_app_run(void)
 
     last_applied_settings = application.settings;
     memset(&league_catalog_load, 0, sizeof(league_catalog_load));
+    poe_league_service_init(&league_service, poe_ninja_league_catalog_provider,
+        NULL, 30ULL * 60ULL * 1000ULL);
+    league_catalog_load.service = &league_service;
+    league_catalog_load.force_refresh = 0;
     league_catalog_thread = CreateThread(NULL, 0, poe_app_league_catalog_worker,
         &league_catalog_load, 0, NULL);
     if (league_catalog_thread == NULL) application.league_catalog_state = -1;
@@ -142,6 +155,8 @@ static int poe_app_run(void)
         if (application.league_refresh_requested && league_catalog_thread == NULL) {
             application.league_refresh_requested = 0;
             memset(&league_catalog_load, 0, sizeof(league_catalog_load));
+            league_catalog_load.service = &league_service;
+            league_catalog_load.force_refresh = 1;
             application.league_catalog_state = 0;
             league_catalog_thread = CreateThread(NULL, 0, poe_app_league_catalog_worker,
                 &league_catalog_load, 0, NULL);
