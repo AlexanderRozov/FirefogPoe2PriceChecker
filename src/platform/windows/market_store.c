@@ -107,7 +107,7 @@ static int poe_market_read_record(FILE *file, PoeMarketObservation *item)
         !isfinite(item->median_price) || !isfinite(item->lower_quantile) ||
         !isfinite(item->upper_quantile) || item->median_price < 0.0 ||
         item->lower_quantile < 0.0 || item->lower_quantile > item->median_price ||
-        item->upper_quantile < item->median_price || listing_count > SIZE_MAX) return -1;
+        item->upper_quantile < item->median_price ) return -1;
     item->listing_count = (size_t)listing_count;
     item->source = source;
     return 1;
