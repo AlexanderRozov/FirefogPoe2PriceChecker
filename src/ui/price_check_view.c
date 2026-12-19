@@ -1,418 +1,237 @@
 #include "ui/price_check_view.h"
 
+#include <stdio.h>
 #include <string.h>
-#include <wchar.h>
-#include <wctype.h>
 
-#define POE_ID_ITEM_INPUT 1001
-#define POE_ID_CHECK_BUTTON 1002
-#define POE_ID_PASTE_BUTTON 1003
-#define POE_ID_CLEAR_BUTTON 1004
+#define POE_COLOR_WINDOW nk_rgb(23, 25, 29)
+#define POE_COLOR_PANEL nk_rgb(32, 35, 41)
+#define POE_COLOR_RAISED nk_rgb(40, 45, 52)
+#define POE_COLOR_INPUT nk_rgb(18, 20, 24)
+#define POE_COLOR_BORDER nk_rgb(56, 62, 71)
+#define POE_COLOR_TEXT nk_rgb(229, 231, 235)
+#define POE_COLOR_SECONDARY nk_rgb(161, 167, 176)
+#define POE_COLOR_MUTED nk_rgb(115, 123, 134)
+#define POE_COLOR_ACCENT nk_rgb(201, 154, 69)
+#define POE_COLOR_ACCENT_HOVER nk_rgb(217, 173, 92)
 
-static HWND poe_view_create_label(
-    HWND parent,
-    const wchar_t *text,
-    int identifier,
-    HFONT font)
+static void poe_price_check_apply_style(struct nk_context *context)
 {
-    HWND label = CreateWindowExW(
-        0,
-        L"STATIC",
-        text,
-        WS_CHILD | WS_VISIBLE | SS_LEFT,
-        0,
-        0,
-        0,
-        0,
-        parent,
-        (HMENU)(INT_PTR)identifier,
-        GetModuleHandleW(NULL),
-        NULL);
+    struct nk_color colors[NK_COLOR_COUNT];
 
-    if (label != NULL && font != NULL) {
-        SendMessageW(label, WM_SETFONT, (WPARAM)font, TRUE);
-    }
+    memcpy(colors, nk_default_color_style, sizeof(colors));
+    colors[NK_COLOR_TEXT] = POE_COLOR_TEXT;
+    colors[NK_COLOR_WINDOW] = POE_COLOR_WINDOW;
+    colors[NK_COLOR_HEADER] = POE_COLOR_PANEL;
+    colors[NK_COLOR_BORDER] = POE_COLOR_BORDER;
+    colors[NK_COLOR_BUTTON] = POE_COLOR_RAISED;
+    colors[NK_COLOR_BUTTON_HOVER] = POE_COLOR_ACCENT_HOVER;
+    colors[NK_COLOR_BUTTON_ACTIVE] = POE_COLOR_ACCENT;
+    colors[NK_COLOR_TOGGLE] = POE_COLOR_PANEL;
+    colors[NK_COLOR_TOGGLE_HOVER] = POE_COLOR_RAISED;
+    colors[NK_COLOR_TOGGLE_CURSOR] = POE_COLOR_ACCENT;
+    colors[NK_COLOR_SELECT] = POE_COLOR_RAISED;
+    colors[NK_COLOR_SELECT_ACTIVE] = POE_COLOR_ACCENT;
+    colors[NK_COLOR_SLIDER] = POE_COLOR_PANEL;
+    colors[NK_COLOR_SLIDER_CURSOR] = POE_COLOR_ACCENT;
+    colors[NK_COLOR_SLIDER_CURSOR_HOVER] = POE_COLOR_ACCENT_HOVER;
+    colors[NK_COLOR_SLIDER_CURSOR_ACTIVE] = POE_COLOR_ACCENT;
+    colors[NK_COLOR_PROPERTY] = POE_COLOR_INPUT;
+    colors[NK_COLOR_EDIT] = POE_COLOR_INPUT;
+    colors[NK_COLOR_EDIT_CURSOR] = POE_COLOR_TEXT;
+    colors[NK_COLOR_COMBO] = POE_COLOR_PANEL;
+    colors[NK_COLOR_CHART] = POE_COLOR_PANEL;
+    colors[NK_COLOR_CHART_COLOR] = POE_COLOR_ACCENT;
+    colors[NK_COLOR_CHART_COLOR_HIGHLIGHT] = POE_COLOR_ACCENT_HOVER;
+    colors[NK_COLOR_SCROLLBAR] = POE_COLOR_INPUT;
+    colors[NK_COLOR_SCROLLBAR_CURSOR] = POE_COLOR_MUTED;
+    colors[NK_COLOR_SCROLLBAR_CURSOR_HOVER] = POE_COLOR_SECONDARY;
+    colors[NK_COLOR_SCROLLBAR_CURSOR_ACTIVE] = POE_COLOR_ACCENT;
+    colors[NK_COLOR_TAB_HEADER] = POE_COLOR_PANEL;
 
-    return label;
+    nk_style_from_table(context, colors);
 }
 
-static HWND poe_view_create_button(
-    HWND parent,
-    const wchar_t *text,
-    int identifier,
-    HFONT font)
+static void poe_price_check_build_navigation(PoePriceCheckView *view)
 {
-    HWND button = CreateWindowExW(
-        0,
-        L"BUTTON",
-        text,
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW,
-        0,
-        0,
-        0,
-        0,
-        parent,
-        (HMENU)(INT_PTR)identifier,
-        GetModuleHandleW(NULL),
-        NULL);
-
-    if (button != NULL && font != NULL) {
-        SendMessageW(button, WM_SETFONT, (WPARAM)font, TRUE);
-    }
-
-    return button;
-}
-
-int poe_price_check_view_create(PoePriceCheckView *view, HWND parent)
-{
-    if (view == NULL || parent == NULL) {
-        return 0;
-    }
-
-    memset(view, 0, sizeof(*view));
-
-    view->body_font = CreateFontW(
-        -18, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
-        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-        CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
-    view->title_font = CreateFontW(
-        -25, 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE,
-        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-        CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
-
-    if (view->body_font == NULL || view->title_font == NULL) {
-        poe_price_check_view_destroy(view);
-        return 0;
-    }
-
-    view->title_label = poe_view_create_label(
-        parent, L"PRICE CHECK", 1010, view->title_font);
-    view->description_label = poe_view_create_label(
-        parent,
-        L"Paste an item description to inspect its market value.",
-        1011,
-        view->body_font);
-    view->input_label = poe_view_create_label(
-        parent, L"ITEM DESCRIPTION", 1012, view->body_font);
-
-    view->item_input = CreateWindowExW(
-        WS_EX_CLIENTEDGE,
-        L"EDIT",
-        L"",
-        WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_MULTILINE |
-            ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL,
-        0,
-        0,
-        0,
-        0,
-        parent,
-        (HMENU)(INT_PTR)POE_ID_ITEM_INPUT,
-        GetModuleHandleW(NULL),
-        NULL);
-
-    if (view->item_input != NULL) {
-        SendMessageW(view->item_input, WM_SETFONT, (WPARAM)view->body_font, TRUE);
-        SendMessageW(view->item_input, EM_SETLIMITTEXT, 65535, 0);
-    }
-
-    view->check_button = poe_view_create_button(
-        parent, L"Check price", POE_ID_CHECK_BUTTON, view->body_font);
-    view->paste_button = poe_view_create_button(
-        parent, L"Paste", POE_ID_PASTE_BUTTON, view->body_font);
-    view->clear_button = poe_view_create_button(
-        parent, L"Clear", POE_ID_CLEAR_BUTTON, view->body_font);
-    view->status_label = poe_view_create_label(
-        parent,
-        L"Ready. Pricing service integration is not connected yet.",
-        1013,
-        view->body_font);
-    view->result_panel = poe_view_create_label(
-        parent,
-        L"PRICE ESTIMATE\n\nNo item checked yet.",
-        1014,
-        view->body_font);
-
-    if (view->title_label == NULL ||
-        view->description_label == NULL ||
-        view->input_label == NULL ||
-        view->item_input == NULL ||
-        view->check_button == NULL ||
-        view->paste_button == NULL ||
-        view->clear_button == NULL ||
-        view->status_label == NULL ||
-        view->result_panel == NULL) {
-        poe_price_check_view_destroy(view);
-        return 0;
-    }
-
-    poe_price_check_view_layout(view, 1100, 720);
-    return 1;
-}
-
-void poe_price_check_view_layout(PoePriceCheckView *view, int width, int height)
-{
-    const int margin = 32;
-    const int content_width = width - margin * 2;
-    const int action_y = 270;
-    const int action_height = 38;
-
-    if (view == NULL || content_width <= 0) {
-        return;
-    }
-
-    MoveWindow(view->title_label, margin, 28, content_width, 38, TRUE);
-    MoveWindow(view->description_label, margin, 72, content_width, 28, TRUE);
-    MoveWindow(view->input_label, margin, 118, content_width, 24, TRUE);
-    MoveWindow(view->item_input, margin, 146, content_width, 108, TRUE);
-
-    MoveWindow(view->check_button, margin, action_y, 150, action_height, TRUE);
-    MoveWindow(view->paste_button, margin + 162, action_y, 90, action_height, TRUE);
-    MoveWindow(view->clear_button, margin + 262, action_y, 90, action_height, TRUE);
-
-    MoveWindow(view->status_label, margin, action_y + 52, content_width, 28, TRUE);
-    {
-        const int result_height = height - action_y - 126;
-        MoveWindow(
-            view->result_panel,
-            margin,
-            action_y + 94,
-            content_width,
-            result_height > 80 ? result_height : 80,
-            TRUE);
-    }
-}
-
-static int poe_view_paste_from_clipboard(HWND owner, HWND destination)
-{
-    HANDLE clipboard_data;
-    const wchar_t *clipboard_text;
-    wchar_t *copy;
-    SIZE_T length;
-    int succeeded = 0;
-
-    if (!OpenClipboard(owner)) {
-        return 0;
-    }
-
-    clipboard_data = GetClipboardData(CF_UNICODETEXT);
-    if (clipboard_data == NULL) {
-        CloseClipboard();
-        return 0;
-    }
-
-    clipboard_text = (const wchar_t *)GlobalLock(clipboard_data);
-    if (clipboard_text == NULL) {
-        CloseClipboard();
-        return 0;
-    }
-
-    length = wcslen(clipboard_text);
-    copy = (wchar_t *)HeapAlloc(
-        GetProcessHeap(),
-        0,
-        (length + 1) * sizeof(wchar_t));
-
-    if (copy != NULL) {
-        memcpy(copy, clipboard_text, (length + 1) * sizeof(wchar_t));
-        SetWindowTextW(destination, copy);
-        HeapFree(GetProcessHeap(), 0, copy);
-        succeeded = 1;
-    }
-
-    GlobalUnlock(clipboard_data);
-    CloseClipboard();
-    return succeeded;
-}
-
-static int poe_view_has_item_text(HWND input)
-{
-    int text_length;
-    wchar_t *text;
-    int has_content = 0;
+    static const char *labels[] = {
+        "Price Check",
+        "Item Search",
+        "Recent Checks",
+        "Settings"
+    };
     int index;
 
-    text_length = GetWindowTextLengthW(input);
-    if (text_length <= 0) {
-        return 0;
+    nk_layout_row_dynamic(view->context, 38.0f, 4);
+    for (index = 0; index < (int)(sizeof(labels) / sizeof(labels[0])); ++index) {
+        int selected = view->active_page == (PoePriceCheckPage)index;
+        if (nk_selectable_label(
+                view->context,
+                labels[index],
+                NK_TEXT_CENTERED,
+                &selected)) {
+            view->active_page = (PoePriceCheckPage)index;
+        }
     }
+}
 
-    text = (wchar_t *)HeapAlloc(
-        GetProcessHeap(),
-        HEAP_ZERO_MEMORY,
-        ((SIZE_T)text_length + 1) * sizeof(wchar_t));
-    if (text == NULL) {
-        return 0;
-    }
+static void poe_price_check_build_price_page(PoePriceCheckView *view)
+{
+    struct nk_context *context = view->context;
 
-    GetWindowTextW(input, text, text_length + 1);
-    for (index = 0; index < text_length; ++index) {
-        if (!iswspace((wint_t)text[index])) {
-            has_content = 1;
-            break;
+    nk_layout_row_dynamic(context, 24.0f, 1);
+    nk_label(context, "ITEM DESCRIPTION", NK_TEXT_LEFT);
+
+    nk_layout_row_dynamic(context, 180.0f, 1);
+    (void)nk_edit_string_zero_terminated(
+        context,
+        NK_EDIT_BOX | NK_EDIT_MULTILINE,
+        view->item_text,
+        (int)sizeof(view->item_text),
+        nk_filter_default);
+
+    nk_layout_row_begin(context, NK_STATIC, 40.0f, 3);
+    nk_layout_row_push(context, 150.0f);
+    if (nk_button_label(context, "Check Price")) {
+        if (view->item_text[0] == '\0') {
+            (void)snprintf(
+                view->status_text,
+                sizeof(view->status_text),
+                "Enter an item description first.");
+        } else {
+            view->has_checked_item = 1;
+            (void)snprintf(
+                view->status_text,
+                sizeof(view->status_text),
+                "Item captured. Pricing provider is not connected yet.");
         }
     }
 
-    HeapFree(GetProcessHeap(), 0, text);
-    return has_content;
+    nk_layout_row_push(context, 90.0f);
+    if (nk_button_label(context, "Paste")) {
+        (void)snprintf(
+            view->status_text,
+            sizeof(view->status_text),
+            "Clipboard integration is being moved to the platform adapter.");
+    }
+
+    nk_layout_row_push(context, 90.0f);
+    if (nk_button_label(context, "Clear")) {
+        view->item_text[0] = '\0';
+        view->has_checked_item = 0;
+        (void)snprintf(view->status_text, sizeof(view->status_text), "Input cleared.");
+    }
+    nk_layout_row_end(context);
+
+    nk_layout_row_dynamic(context, 30.0f, 1);
+    nk_label_colored(context, view->status_text, NK_TEXT_LEFT, POE_COLOR_SECONDARY);
+
+    nk_layout_row_dynamic(context, 26.0f, 1);
+    nk_label(context, "PRICE ESTIMATE", NK_TEXT_LEFT);
+
+    nk_layout_row_dynamic(context, 68.0f, 1);
+    nk_group_begin(
+        context,
+        "price-result",
+        NK_WINDOW_BORDER | NK_WINDOW_NO_SCROLLBAR);
+    nk_label_wrap(
+        context,
+        view->has_checked_item
+            ? "No estimate available. The market service is not connected."
+            : "No item checked yet.");
+    nk_group_end(context);
 }
 
-int poe_price_check_view_handle_command(
+static void poe_price_check_build_placeholder_page(
     PoePriceCheckView *view,
-    HWND control,
-    WORD notification)
+    const char *heading,
+    const char *description)
 {
-    if (view == NULL || notification != BN_CLICKED) {
-        return 0;
-    }
+    nk_layout_row_dynamic(view->context, 28.0f, 1);
+    nk_label(view->context, heading, NK_TEXT_LEFT);
 
-    if (control == view->paste_button) {
-        if (!poe_view_paste_from_clipboard(
-                GetParent(view->item_input),
-                view->item_input)) {
-            SetWindowTextW(view->status_label, L"Clipboard does not contain text.");
-        } else {
-            SetWindowTextW(view->status_label, L"Item text pasted from clipboard.");
-        }
-        return 1;
-    }
-
-    if (control == view->clear_button) {
-        SetWindowTextW(view->item_input, L"");
-        SetWindowTextW(view->status_label, L"Input cleared.");
-        SetWindowTextW(
-            view->result_panel,
-            L"PRICE ESTIMATE\n\nNo item checked yet.");
-        SetFocus(view->item_input);
-        return 1;
-    }
-
-    if (control == view->check_button) {
-        if (!poe_view_has_item_text(view->item_input)) {
-            SetWindowTextW(view->status_label, L"Paste an item description first.");
-        } else {
-            SetWindowTextW(
-                view->status_label,
-                L"Item captured. Market pricing provider will be connected in a later step.");
-            SetWindowTextW(
-                view->result_panel,
-                L"PRICE ESTIMATE\n\nPricing provider is not configured. No price has been estimated.");
-        }
-        return 1;
-    }
-
-    return 0;
+    nk_layout_row_dynamic(view->context, 64.0f, 1);
+    nk_label_wrap(view->context, description);
 }
 
-void poe_price_check_view_destroy(PoePriceCheckView *view)
+void poe_price_check_view_init(
+    PoePriceCheckView *view,
+    struct nk_context *context)
 {
-    HWND controls[9];
-    size_t index;
-
     if (view == NULL) {
         return;
     }
 
-    controls[0] = view->title_label;
-    controls[1] = view->description_label;
-    controls[2] = view->input_label;
-    controls[3] = view->item_input;
-    controls[4] = view->check_button;
-    controls[5] = view->paste_button;
-    controls[6] = view->clear_button;
-    controls[7] = view->status_label;
-    controls[8] = view->result_panel;
-
-    for (index = 0; index < sizeof(controls) / sizeof(controls[0]); ++index) {
-        if (controls[index] != NULL) {
-            DestroyWindow(controls[index]);
-        }
-    }
-
-    if (view->body_font != NULL) {
-        DeleteObject(view->body_font);
-    }
-    if (view->title_font != NULL) {
-        DeleteObject(view->title_font);
-    }
-
     memset(view, 0, sizeof(*view));
+    view->context = context;
+    (void)snprintf(
+        view->status_text,
+        sizeof(view->status_text),
+        "Ready. Paste an item description to begin.");
+
+    if (context != NULL) {
+        poe_price_check_apply_style(context);
+    }
 }
 
-int poe_price_check_view_draw_item(
+void poe_price_check_view_build(
     PoePriceCheckView *view,
-    const DRAWITEMSTRUCT *draw_item)
+    int width,
+    int height)
 {
-    HBRUSH background_brush;
-    HBRUSH border_brush;
-    HFONT font;
-    HGDIOBJ previous_font;
-    RECT text_rect;
-    COLORREF background_color;
-    COLORREF border_color;
-    COLORREF text_color;
-    wchar_t caption[64];
-    int is_primary;
+    struct nk_context *context;
 
-    if (view == NULL || draw_item == NULL || draw_item->CtlType != ODT_BUTTON) {
-        return 0;
+    if (view == NULL || view->context == NULL || width <= 0 || height <= 0) {
+        return;
     }
 
-    is_primary = draw_item->hwndItem == view->check_button;
-    background_color = is_primary ? RGB(201, 154, 69) : RGB(40, 45, 52);
-    border_color = is_primary ? RGB(217, 173, 92) : RGB(56, 62, 71);
-    text_color = is_primary ? RGB(23, 25, 29) : RGB(229, 231, 235);
+    context = view->context;
+    if (nk_begin(
+            context,
+            "Firefog PoE2 Price Checker",
+            nk_rect(0.0f, 0.0f, (float)width, (float)height),
+            NK_WINDOW_NO_SCROLLBAR)) {
+        nk_layout_row_dynamic(context, 34.0f, 1);
+        nk_label(context, "PRICE CHECK", NK_TEXT_LEFT);
 
-    if ((draw_item->itemState & ODS_DISABLED) != 0) {
-        background_color = RGB(45, 48, 54);
-        border_color = RGB(56, 62, 71);
-        text_color = RGB(115, 123, 134);
-    } else if ((draw_item->itemState & ODS_SELECTED) != 0) {
-        background_color = is_primary ? RGB(169, 126, 51) : RGB(32, 35, 41);
-    } else if ((draw_item->itemState & ODS_HOTLIGHT) != 0) {
-        background_color = is_primary ? RGB(217, 173, 92) : RGB(49, 55, 64);
-    }
+        nk_layout_row_dynamic(context, 24.0f, 1);
+        nk_label_colored(
+            context,
+            "A compact market companion for Path of Exile 2.",
+            NK_TEXT_LEFT,
+            POE_COLOR_SECONDARY);
 
-    background_brush = CreateSolidBrush(background_color);
-    border_brush = CreateSolidBrush(border_color);
-    if (background_brush == NULL || border_brush == NULL) {
-        if (background_brush != NULL) {
-            DeleteObject(background_brush);
+        nk_layout_row_dynamic(context, 12.0f, 1);
+        nk_spacing(context, 1);
+
+        poe_price_check_build_navigation(view);
+
+        nk_layout_row_dynamic(context, 10.0f, 1);
+        nk_spacing(context, 1);
+
+        if (nk_group_begin(
+                context,
+                "page-content",
+                NK_WINDOW_BORDER | NK_WINDOW_NO_SCROLLBAR)) {
+            if (view->active_page == POE_PRICE_CHECK_PAGE_PRICE) {
+                poe_price_check_build_price_page(view);
+            } else if (view->active_page == POE_PRICE_CHECK_PAGE_SEARCH) {
+                poe_price_check_build_placeholder_page(
+                    view,
+                    "ITEM SEARCH",
+                    "Search by item name and category. The search provider is not connected yet.");
+            } else if (view->active_page == POE_PRICE_CHECK_PAGE_RECENT) {
+                poe_price_check_build_placeholder_page(
+                    view,
+                    "RECENT CHECKS",
+                    "Previously checked items will appear here when history storage is implemented.");
+            } else {
+                poe_price_check_build_placeholder_page(
+                    view,
+                    "SETTINGS",
+                    "Language, renderer and cache settings will be available here.");
+            }
+            nk_group_end(context);
         }
-        if (border_brush != NULL) {
-            DeleteObject(border_brush);
-        }
-        return 0;
     }
-
-    FillRect(draw_item->hDC, &draw_item->rcItem, background_brush);
-    FrameRect(draw_item->hDC, &draw_item->rcItem, border_brush);
-
-    GetWindowTextW(draw_item->hwndItem, caption, (int)(sizeof(caption) / sizeof(caption[0])));
-    text_rect = draw_item->rcItem;
-    InflateRect(&text_rect, -8, -4);
-
-    SetBkMode(draw_item->hDC, TRANSPARENT);
-    SetTextColor(draw_item->hDC, text_color);
-    font = view->body_font;
-    previous_font = SelectObject(draw_item->hDC, font);
-    DrawTextW(
-        draw_item->hDC,
-        caption,
-        -1,
-        &text_rect,
-        DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-
-    if (previous_font != NULL) {
-        SelectObject(draw_item->hDC, previous_font);
-    }
-
-    if ((draw_item->itemState & ODS_FOCUS) != 0) {
-        RECT focus_rect = draw_item->rcItem;
-        InflateRect(&focus_rect, -4, -4);
-        DrawFocusRect(draw_item->hDC, &focus_rect);
-    }
-
-    DeleteObject(background_brush);
-    DeleteObject(border_brush);
-    return 1;
+    nk_end(context);
 }
