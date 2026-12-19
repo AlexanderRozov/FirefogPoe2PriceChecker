@@ -44,7 +44,7 @@ target_compile_definitions(nuklear PUBLIC
     NK_INCLUDE_FONT_BAKING NK_INCLUDE_DEFAULT_FONT
 )
 
-add_library(poe_core STATIC src/core/config.c src/core/item.c)
+add_library(poe_core STATIC src/core/config.c src/core/item.c src/market/market.c)
 target_include_directories(poe_core PUBLIC src)
 
 add_library(poe_application STATIC src/application/application.c)
