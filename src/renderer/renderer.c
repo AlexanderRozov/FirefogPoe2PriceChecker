@@ -53,6 +53,20 @@ int poe_renderer_create(
     return 1;
 }
 
+void poe_renderer_input_begin(PoeRenderer *renderer)
+{
+    if (renderer != NULL && renderer->input_begin != NULL) {
+        renderer->input_begin(renderer->state);
+    }
+}
+
+void poe_renderer_input_end(PoeRenderer *renderer)
+{
+    if (renderer != NULL && renderer->input_end != NULL) {
+        renderer->input_end(renderer->state);
+    }
+}
+
 int poe_renderer_present(PoeRenderer *renderer)
 {
     if (renderer == NULL || renderer->present == NULL) {
