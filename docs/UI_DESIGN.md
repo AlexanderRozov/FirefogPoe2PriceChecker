@@ -28,7 +28,7 @@ Typography: Segoe UI, 13–14 px body text, 12 px secondary text and 16–18 px 
 
 The first screen contains a title, short description, multiline item-description field, Check Price primary action, Paste and Clear secondary actions, a status line and a result area.
 
-The current implementation is a native Win32 shell. It supports text entry, clipboard paste, clearing, empty-input validation and explicit placeholder states. The market provider is not connected; the UI must never display a fabricated estimate.
+The current implementation uses Nuklear with the D3D12 sample renderer backend. It supports multiline UTF-8 text entry, Ctrl+C/Ctrl+X/Ctrl+V through Win32 clipboard callbacks, a Paste button, clearing, empty/whitespace validation and explicit placeholder states. The market provider is not connected; the UI must never display a fabricated estimate.
 
 ## Interaction states
 
@@ -42,4 +42,4 @@ Buttons must distinguish normal, hover, pressed, focused and disabled states. Th
 
 ## UI implementation direction
 
-The current native controls are an initial functional shell, not the final cross-renderer UI. The planned implementation is Nuklear with a shared widget layer and backend-specific draw-command rendering. Do not let UI code depend on D3D12 or Vulkan types.
+The shared Nuklear view is now separate from Win32 and graphics APIs. The D3D12 adapter consumes its draw commands; the same view API is intended for the future Vulkan adapter. Do not let UI code depend on D3D12 or Vulkan types.
