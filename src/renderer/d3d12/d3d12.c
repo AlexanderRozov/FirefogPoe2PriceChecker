@@ -14,7 +14,6 @@
 
 typedef struct PoeD3D12State {
     HWND hwnd;
-    PoeWindow *window;
     PoePriceCheckView ui_view;
     int nuklear_initialized;
     ID3D12Device *device;
@@ -34,7 +33,7 @@ typedef struct PoeD3D12State {
     UINT64 frame_fence_values[POE_D3D12_FRAME_COUNT];
 } PoeD3D12State;
 
-static int poe_d3d12_handle_window_event(
+int poe_d3d12_handle_event(
     void *user_data,
     HWND hwnd,
     UINT message,
@@ -175,10 +174,6 @@ static void poe_d3d12_destroy(void *opaque_state)
         return;
     }
 
-    if (state->window != NULL) {
-        poe_window_set_event_handler(state->window, NULL, NULL);
-    }
-
     if (state->nuklear_initialized) {
         nk_d3d12_shutdown();
         state->nuklear_initialized = 0;
@@ -307,12 +302,12 @@ static int poe_d3d12_present(void *opaque_state)
         ID3D12GraphicsCommandList_ClearRenderTargetView(state->command_list, rtv_handle, clear_color, 0, NULL);
     }
 
+    poe_price_check_view_build(&state->ui_view, (int)state->width, (int)state->height);
+    nk_d3d12_render(state->command_list, NK_ANTI_ALIASING_ON);
+
     barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
     barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
     ID3D12GraphicsCommandList_ResourceBarrier(state->command_list, 1, &barrier);
-
-    poe_price_check_view_build(&state->ui_view, (int)state->width, (int)state->height);
-    nk_d3d12_render(state->command_list, NK_ANTI_ALIASING_ON);
 
     if (FAILED(ID3D12GraphicsCommandList_Close(state->command_list))) {
         return 0;
@@ -488,7 +483,6 @@ int poe_d3d12_create(PoeRenderer *renderer, PoeWindow *window)
         return 0;
     }
 
-    state->window = window;
     {
         struct nk_context *context;
         struct nk_font_atlas *font_atlas = NULL;
@@ -511,7 +505,6 @@ int poe_d3d12_create(PoeRenderer *renderer, PoeWindow *window)
         poe_price_check_view_init(&state->ui_view, context);
 
         nk_d3d12_font_stash_begin(&font_atlas);
-        nk_d3d12_font_stash_end(state->command_list);
 
         if (FAILED(ID3D12CommandAllocator_Reset(state->command_allocators[0])) ||
             FAILED(ID3D12GraphicsCommandList_Reset(
@@ -554,9 +547,6 @@ int poe_d3d12_create(PoeRenderer *renderer, PoeWindow *window)
     renderer->input_begin = poe_d3d12_input_begin;
     renderer->input_end = poe_d3d12_input_end;
     renderer->present = poe_d3d12_present;
-    poe_window_set_event_handler(
-        window,
-        poe_d3d12_handle_window_event,
-        state);
+    renderer->handle_event = poe_d3d12_handle_event;
     return 1;
 }
