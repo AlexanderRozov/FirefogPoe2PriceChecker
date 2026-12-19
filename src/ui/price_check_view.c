@@ -418,13 +418,33 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
         break;
 
     case POE_SETTINGS_PAGE_OVERLAY:
-        poe_ui_settings_heading(view, "OVERLAY", "Overlay configuration will become active with the dedicated overlay window and renderer.");
-        nk_layout_row_dynamic(context, poe_ui_px(view, 34.0f), 1);
-        nk_label(context, "Overlay is not available yet.", NK_TEXT_LEFT);
-        nk_layout_row_dynamic(context, poe_ui_px(view, 58.0f), 1);
-        nk_label_colored(context,
-            "Position, opacity, click-through behavior and per-widget visibility are intentionally not exposed as active controls until an actual overlay surface exists.",
-            NK_TEXT_LEFT, poe_ui_muted_color(view));
+        poe_ui_settings_heading(view, "OVERLAY", "Saved overlay preferences. Runtime window and rendering are the next implementation stage.");
+        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+        if (nk_checkbox_label(context, "Enable overlay when runtime is available", &overlay_enabled)) changed = nk_true;
+        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+        if (nk_checkbox_label(context, "Click-through (do not intercept mouse input)", &overlay_click_through)) changed = nk_true;
+        nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
+        nk_label(context, "Overlay position (screen coordinates)", NK_TEXT_LEFT);
+        nk_layout_row_begin(context, NK_DYNAMIC, poe_ui_px(view, 36.0f), 2);
+        nk_layout_row_push(context, 0.5f);
+        if (nk_property_int(context, "X", -10000, &overlay_x, 10000, 10, 1.0f)) changed = nk_true;
+        nk_layout_row_push(context, 0.5f);
+        if (nk_property_int(context, "Y", -10000, &overlay_y, 10000, 10, 1.0f)) changed = nk_true;
+        nk_layout_row_end(context);
+        nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
+        nk_label(context, "Opacity", NK_TEXT_LEFT);
+        nk_layout_row_dynamic(context, poe_ui_px(view, 36.0f), 1);
+        if (nk_property_float(context, "Opacity", 0.25f, &overlay_opacity, 1.0f, 0.05f, 0.01f)) changed = nk_true;
+        nk_layout_row_dynamic(context, poe_ui_px(view, 28.0f), 1);
+        nk_label(context, "Visible elements", NK_TEXT_LEFT);
+        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+        if (nk_checkbox_label(context, "Item information", &overlay_show_item_info)) changed = nk_true;
+        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+        if (nk_checkbox_label(context, "Price check panel", &overlay_show_price_check)) changed = nk_true;
+        nk_layout_row_dynamic(context, poe_ui_px(view, 30.0f), 1);
+        if (nk_checkbox_label(context, "Status and notifications", &overlay_show_status)) changed = nk_true;
+        nk_layout_row_dynamic(context, poe_ui_px(view, 48.0f), 1);
+        nk_label_colored(context, "These values are persisted now. The overlay does not appear until its separate Win32 surface and renderer are implemented.", NK_TEXT_LEFT, poe_ui_muted_color(view));
         break;
 
     case POE_SETTINGS_PAGE_HOTKEYS: {
@@ -525,6 +545,14 @@ static void poe_ui_build_settings_page(PoePriceCheckView *view)
         settings.always_on_top = (int)always_on_top;
         settings.confirm_clear_history = (int)confirm_clear_history;
         memcpy(settings.hotkeys, hotkeys, sizeof(hotkeys));
+        settings.overlay_enabled = (int)overlay_enabled;
+        settings.overlay_x = overlay_x;
+        settings.overlay_y = overlay_y;
+        settings.overlay_opacity = overlay_opacity;
+        settings.overlay_click_through = (int)overlay_click_through;
+        settings.overlay_show_item_info = (int)overlay_show_item_info;
+        settings.overlay_show_price_check = (int)overlay_show_price_check;
+        settings.overlay_show_status = (int)overlay_show_status;
         memset(&intent, 0, sizeof(intent));
         intent.type = POE_INTENT_UPDATE_SETTINGS;
         intent.data.settings = settings;
