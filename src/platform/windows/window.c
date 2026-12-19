@@ -165,6 +165,7 @@ static void poe_window_show_tray_menu(PoeWindow *window)
     SetForegroundWindow(window->hwnd);
     (void)TrackPopupMenu(menu, TPM_RIGHTBUTTON | TPM_BOTTOMALIGN | TPM_LEFTALIGN,
         cursor.x, cursor.y, 0, window->hwnd, NULL);
+    (void)PostMessageW(window->hwnd, WM_NULL, 0, 0);
     DestroyMenu(menu);
 }
 
@@ -230,6 +231,14 @@ static LRESULT CALLBACK poe_window_proc(HWND hwnd, UINT message, WPARAM wparam, 
             SWP_NOZORDER | SWP_NOACTIVATE);
         break;
     }
+    case WM_QUERYENDSESSION:
+        return TRUE;
+    case WM_ENDSESSION:
+        if (wparam != 0) {
+            window->closing = 1;
+            DestroyWindow(hwnd);
+        }
+        return 0;
     case WM_CLOSE:
         if (window->close_to_tray) {
             ShowWindow(hwnd, SW_HIDE);
