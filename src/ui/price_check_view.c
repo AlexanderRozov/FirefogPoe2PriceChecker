@@ -20,6 +20,16 @@ static float poe_ui_px(const PoePriceCheckView *view, float value)
     return value * (view->scale > 0.1f ? view->scale : 1.0f);
 }
 
+static struct nk_color poe_ui_secondary_color(const PoePriceCheckView *view)
+{
+    return view->theme == POE_THEME_LIGHT ? nk_rgb(83, 91, 102) : POE_COLOR_SECONDARY;
+}
+
+static struct nk_color poe_ui_muted_color(const PoePriceCheckView *view)
+{
+    return view->theme == POE_THEME_LIGHT ? nk_rgb(112, 120, 130) : POE_COLOR_MUTED;
+}
+
 static void poe_ui_apply_theme(struct nk_context *context, PoeTheme theme)
 {
     struct nk_color colors[NK_COLOR_COUNT];
@@ -50,7 +60,7 @@ static void poe_ui_apply_theme(struct nk_context *context, PoeTheme theme)
     colors[NK_COLOR_SLIDER_CURSOR_ACTIVE] = POE_COLOR_ACCENT;
     colors[NK_COLOR_PROPERTY] = input;
     colors[NK_COLOR_EDIT] = input;
-    colors[NK_COLOR_EDIT_CURSOR] = POE_COLOR_TEXT;
+    colors[NK_COLOR_EDIT_CURSOR] = text;
     colors[NK_COLOR_COMBO] = panel;
     colors[NK_COLOR_CHART] = panel;
     colors[NK_COLOR_CHART_COLOR] = POE_COLOR_ACCENT;
@@ -135,7 +145,7 @@ static void poe_ui_build_price_page(PoePriceCheckView *view)
     nk_layout_row_end(context);
 
     nk_layout_row_dynamic(context, poe_ui_px(view, 32.0f), 1);
-    nk_label_colored(context, view->status_text, NK_TEXT_LEFT, POE_COLOR_SECONDARY);
+    nk_label_colored(context, view->status_text, NK_TEXT_LEFT, poe_ui_secondary_color(view));
     nk_layout_row_dynamic(context, poe_ui_px(view, 25.0f), 1);
     nk_label(context, "PARSED ITEM", NK_TEXT_LEFT);
     nk_layout_row_dynamic(context, poe_ui_px(view, 74.0f), 1);
@@ -154,7 +164,7 @@ static void poe_ui_build_price_page(PoePriceCheckView *view)
             }
             nk_label_colored(context, line, NK_TEXT_LEFT, POE_COLOR_SECONDARY);
         } else {
-            nk_label_colored(context, "The parsed item preview will appear here.", NK_TEXT_LEFT, POE_COLOR_MUTED);
+            nk_label_colored(context, "The parsed item preview will appear here.", NK_TEXT_LEFT, poe_ui_muted_color(view));
         }
         nk_group_end(context);
     }
