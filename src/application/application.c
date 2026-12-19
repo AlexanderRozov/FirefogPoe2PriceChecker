@@ -95,3 +95,22 @@ const PoeRecentCheck *poe_application_recent_at(const PoeApplicationState *appli
     if (application == NULL || index >= application->recent_count) return NULL;
     return &application->recent[application->recent_count - index - 1];
 }
+
+const PoeRecentCheck *poe_application_search_result_at(
+    const PoeApplicationState *application, size_t result_index, size_t *recent_index)
+{
+    size_t index;
+    size_t match_index = 0;
+    if (application == NULL || result_index >= application->search_match_count) return NULL;
+
+    for (index = 0; index < application->recent_count; ++index) {
+        const PoeRecentCheck *entry = poe_application_recent_at(application, index);
+        if (entry == NULL || !poe_application_search_match(entry, &application->last_search)) continue;
+        if (match_index == result_index) {
+            if (recent_index != NULL) *recent_index = index;
+            return entry;
+        }
+        ++match_index;
+    }
+    return NULL;
+}
