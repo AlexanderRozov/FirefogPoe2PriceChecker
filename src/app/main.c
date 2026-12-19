@@ -83,7 +83,7 @@ static int poe_app_run(void)
         return 1;
     }
 
-    if (!poe_overlay_window_create(&overlay, &application)) {
+    if (!poe_overlay_window_create(&overlay, &application) && application.settings.overlay_enabled) {
         (void)snprintf(application.status, sizeof(application.status),
             "Overlay window initialization failed; the main application remains available.");
     }
@@ -107,14 +107,22 @@ static int poe_app_run(void)
         {
             int overlay_toggle_requests = poe_window_take_overlay_toggle_request(&window);
             if ((overlay_toggle_requests & 1) != 0) {
-                application.settings.overlay_enabled = !application.settings.overlay_enabled;
-                poe_overlay_window_apply_settings(&overlay);
+                if (overlay.hwnd != NULL) {
+                    application.settings.overlay_enabled = !application.settings.overlay_enabled;
+                    poe_overlay_window_apply_settings(&overlay);
+                } else {
+                    (void)snprintf(application.status, sizeof(application.status),
+                        "Overlay window is unavailable; check the application startup diagnostics.");
+                }
             }
         }
         poe_overlay_window_refresh(&overlay);
         if (!poe_app_config_equal(&last_applied_settings, &application.settings)) {
             poe_window_apply_settings(&window, &application.settings);
             poe_overlay_window_apply_settings(&overlay);
+            if (overlay.hwnd == NULL && application.settings.overlay_enabled)
+                (void)snprintf(application.status, sizeof(application.status),
+                    "Overlay window is unavailable; the preference was saved but cannot be displayed.");
             if (poe_window_hotkeys_have_errors(&window))
                 (void)snprintf(application.status, sizeof(application.status),
                     "One or more global shortcuts could not be registered. They may be used by another application.");
