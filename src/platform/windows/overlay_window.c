@@ -44,6 +44,18 @@ static LRESULT CALLBACK poe_overlay_window_proc(HWND hwnd, UINT message, WPARAM 
         return HTCAPTION;
     case WM_MOUSEACTIVATE:
         return MA_NOACTIVATE;
+    case WM_DPICHANGED: {
+        const RECT *suggested = (const RECT *)lparam;
+        if (overlay->application != NULL && suggested != NULL) {
+            overlay->application->settings.overlay_x = suggested->left;
+            overlay->application->settings.overlay_y = suggested->top;
+            SetWindowPos(hwnd, HWND_TOPMOST, suggested->left, suggested->top,
+                suggested->right - suggested->left, suggested->bottom - suggested->top,
+                SWP_NOACTIVATE | SWP_NOZORDER);
+            poe_overlay_window_apply_settings(overlay);
+        }
+        return 0;
+    }
     case WM_EXITSIZEMOVE:
         if (overlay->application != NULL) {
             RECT bounds;
