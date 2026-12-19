@@ -24,7 +24,7 @@ typedef struct PoeWindow {
     int close_to_tray;
     int always_on_top;
     unsigned int hotkey_registration_errors;
-    int overlay_toggle_requested;
+    unsigned int overlay_toggle_requests;
     PoeWindowEventHandler event_handler;
     void *event_handler_data;
 } PoeWindow;
