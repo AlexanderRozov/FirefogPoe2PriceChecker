@@ -33,11 +33,9 @@ static void poe_application_add_recent(PoeApplicationState *application, const P
 
 static int poe_application_search_match(const PoeRecentCheck *entry, const PoeItemSearchQuery *query)
 {
-    const char *name = entry->item.name;
-    const char *base = entry->item.base_type;
     if (query->rarity != POE_ITEM_RARITY_UNKNOWN && entry->item.rarity != query->rarity) return 0;
-    if (query->text[0] == '\0') return 1;
-    return strstr(name, query->text) != NULL || strstr(base, query->text) != NULL;
+    return poe_item_contains_text(entry->item.name, query->text) ||
+        poe_item_contains_text(entry->item.base_type, query->text);
 }
 
 int poe_application_dispatch(PoeApplicationState *application, const PoeApplicationIntent *intent)
@@ -76,7 +74,7 @@ int poe_application_dispatch(PoeApplicationState *application, const PoeApplicat
     case POE_INTENT_UPDATE_SETTINGS:
         if (!poe_config_is_valid(&intent->data.settings)) return 0;
         application->settings = intent->data.settings;
-        poe_application_set_status(application, "Settings updated for this session.");
+        poe_application_set_status(application, "Settings updated. They will be saved on exit.");
         return 1;
     default:
         return 0;
