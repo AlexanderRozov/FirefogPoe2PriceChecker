@@ -9,6 +9,7 @@
 #include <dxgi1_4.h>
 #include "renderer/d3d12/nuklear_d3d12_backend.h"
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 
 #define POE_D3D12_FRAME_COUNT 2
@@ -17,6 +18,7 @@ typedef struct PoeD3D12State {
     HWND hwnd;
     PoePriceCheckView ui_view;
     struct nk_font *dpi_fonts[10];
+    char system_font_path[MAX_PATH];
     int nuklear_initialized;
     ID3D12Device *device;
     ID3D12CommandQueue *command_queue;
@@ -374,6 +376,14 @@ int poe_d3d12_create(PoeRenderer *renderer, PoeWindow *window)
     }
 
     state->hwnd = window->hwnd;
+    {
+        char windows_directory[MAX_PATH];
+        UINT path_length = GetWindowsDirectoryA(windows_directory, MAX_PATH);
+        if (path_length > 0 && path_length < MAX_PATH) {
+            (void)snprintf(state->system_font_path, sizeof(state->system_font_path),
+                "%s\\Fonts\\segoeui.ttf", windows_directory);
+        }
+    }
     state->next_fence_value = 1;
     if (!GetClientRect(window->hwnd, &client_rect)) {
         poe_d3d12_destroy(state);
@@ -533,7 +543,7 @@ int poe_d3d12_create(PoeRenderer *renderer, PoeWindow *window)
             for (font_index = 0; font_index < 10; ++font_index) {
                 state->dpi_fonts[font_index] = nk_font_atlas_add_from_file(
                     font_atlas,
-                    "C:\\Windows\\Fonts\\segoeui.ttf",
+                    state->system_font_path,
                     font_sizes[font_index],
                     NULL);
             }
