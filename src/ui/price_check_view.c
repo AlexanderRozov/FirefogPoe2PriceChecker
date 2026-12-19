@@ -2,6 +2,8 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <windows.h>
+#include <shellapi.h>
 
 #define POE_COLOR_WINDOW nk_rgb(23, 25, 29)
 #define POE_COLOR_PANEL nk_rgb(32, 35, 41)
@@ -194,6 +196,35 @@ static void poe_ui_build_league_selector(PoePriceCheckView *view)
     }
 }
 
+static int poe_ui_open_trade_site(const char *league_id)
+{
+    static const char hex[] = "0123456789ABCDEF";
+    char encoded_league[POE_LEAGUE_ID_CAPACITY * 3];
+    char url[512];
+    size_t source_index;
+    size_t target_index = 0;
+    HINSTANCE result;
+    if (league_id == NULL || league_id[0] == '\0') league_id = "Standard";
+    for (source_index = 0; league_id[source_index] != '\0'; ++source_index) {
+        unsigned char value = (unsigned char)league_id[source_index];
+        if ((value >= 'A' && value <= 'Z') || (value >= 'a' && value <= 'z') ||
+            (value >= '0' && value <= '9') || value == '-' || value == '_' ||
+            value == '.' || value == '~') {
+            encoded_league[target_index++] = (char)value;
+        } else {
+            encoded_league[target_index++] = '%';
+            encoded_league[target_index++] = hex[value >> 4];
+            encoded_league[target_index++] = hex[value & 0x0F];
+        }
+    }
+    encoded_league[target_index] = '\0';
+    if (snprintf(url, sizeof(url),
+            "https://www.pathofexile.com/trade2/search/poe2/%s",
+            encoded_league) < 0) return 0;
+    result = ShellExecuteA(NULL, "open", url, NULL, NULL, SW_SHOWNORMAL);
+    return (INT_PTR)result > 32;
+}
+
 static void poe_ui_build_price_page(PoePriceCheckView *view)
 {
     struct nk_context *context = view->context;
@@ -228,6 +259,16 @@ static void poe_ui_build_price_page(PoePriceCheckView *view)
         (void)snprintf(view->status_text, sizeof(view->status_text), "Input cleared.");
     }
     nk_layout_row_end(context);
+
+    nk_layout_row_dynamic(context, poe_ui_px(view, 32.0f), 1);
+    if (nk_button_label(context, "Open selected league on official Trade site")) {
+        const char *league_id = view->application != NULL
+            ? view->application->settings.selected_league_id : "Standard";
+        (void)snprintf(view->status_text, sizeof(view->status_text),
+            "%s", poe_ui_open_trade_site(league_id)
+                ? "Opened the official Trade website. Complete the search manually."
+                : "Could not open the official Trade website.");
+    }
 
     nk_layout_row_dynamic(context, poe_ui_px(view, 32.0f), 1);
     nk_label_colored(context, view->status_text, NK_TEXT_LEFT, poe_ui_secondary_color(view));
