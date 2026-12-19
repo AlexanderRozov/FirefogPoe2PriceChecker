@@ -101,6 +101,7 @@ void poe_window_configure_clipboard(struct nk_context *context)
 #define POE_TRAY_MENU_OPEN 1001
 #define POE_TRAY_MENU_SETTINGS 1002
 #define POE_TRAY_MENU_EXIT 1003
+#define POE_TRAY_MENU_CONFIG_FOLDER 1004
 
 static int poe_window_add_tray_icon(PoeWindow *window)
 {
@@ -133,6 +134,21 @@ static void poe_window_remove_tray_icon(PoeWindow *window)
     window->tray_added = 0;
 }
 
+static void poe_window_open_config_folder(PoeWindow *window)
+{
+    wchar_t path[MAX_PATH * 4];
+    DWORD length;
+    const wchar_t suffix[] = L"\\Firefog\\Poe2PriceChecker";
+    size_t capacity = sizeof(path) / sizeof(path[0]);
+    size_t suffix_length = sizeof(suffix) / sizeof(suffix[0]) - 1;
+
+    if (window == NULL || window->hwnd == NULL) return;
+    length = GetEnvironmentVariableW(L"APPDATA", path, (DWORD)capacity);
+    if (length == 0 || length >= capacity || (size_t)length + suffix_length >= capacity) return;
+    memcpy(path + length, suffix, (suffix_length + 1) * sizeof(wchar_t));
+    (void)ShellExecuteW(window->hwnd, L"open", path, NULL, NULL, SW_SHOWNORMAL);
+}
+
 static void poe_window_show_tray_menu(PoeWindow *window)
 {
     HMENU menu;
@@ -142,6 +158,7 @@ static void poe_window_show_tray_menu(PoeWindow *window)
     if (menu == NULL) return;
     (void)AppendMenuW(menu, MF_STRING, POE_TRAY_MENU_OPEN, L"Open");
     (void)AppendMenuW(menu, MF_STRING, POE_TRAY_MENU_SETTINGS, L"Settings");
+    (void)AppendMenuW(menu, MF_STRING, POE_TRAY_MENU_CONFIG_FOLDER, L"Open config folder");
     (void)AppendMenuW(menu, MF_SEPARATOR, 0, NULL);
     (void)AppendMenuW(menu, MF_STRING, POE_TRAY_MENU_EXIT, L"Exit");
     GetCursorPos(&cursor);
@@ -180,6 +197,9 @@ static LRESULT CALLBACK poe_window_proc(HWND hwnd, UINT message, WPARAM wparam, 
         case POE_TRAY_MENU_SETTINGS:
             poe_window_show(window);
             PostMessageW(hwnd, POE_WINDOW_MESSAGE_OPEN_SETTINGS, 0, 0);
+            return 0;
+        case POE_TRAY_MENU_CONFIG_FOLDER:
+            poe_window_open_config_folder(window);
             return 0;
         case POE_TRAY_MENU_EXIT:
             window->closing = 1;
