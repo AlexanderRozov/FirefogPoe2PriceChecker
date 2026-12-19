@@ -1,6 +1,150 @@
 #include "platform/windows/window.h"
 
 #include <string.h>
+#include <wchar.h>
+
+#include <nuklear.h>
+
+
+static void poe_window_clipboard_copy(
+    nk_handle user_data,
+    const char *text,
+    int length)
+{
+    int wide_length;
+    HGLOBAL clipboard_memory;
+    wchar_t *wide_text;
+
+    (void)user_data;
+
+    if (text == NULL || length <= 0) {
+        return;
+    }
+
+    wide_length = MultiByteToWideChar(
+        CP_UTF8,
+        MB_ERR_INVALID_CHARS,
+        text,
+        length,
+        NULL,
+        0);
+    if (wide_length <= 0) {
+        return;
+    }
+
+    clipboard_memory = GlobalAlloc(
+        GMEM_MOVEABLE,
+        ((SIZE_T)wide_length + 1) * sizeof(wchar_t));
+    if (clipboard_memory == NULL) {
+        return;
+    }
+
+    wide_text = (wchar_t *)GlobalLock(clipboard_memory);
+    if (wide_text == NULL) {
+        GlobalFree(clipboard_memory);
+        return;
+    }
+
+    if (MultiByteToWideChar(
+            CP_UTF8,
+            MB_ERR_INVALID_CHARS,
+            text,
+            length,
+            wide_text,
+            wide_length) != wide_length) {
+        GlobalUnlock(clipboard_memory);
+        GlobalFree(clipboard_memory);
+        return;
+    }
+
+    wide_text[wide_length] = L'\\0';
+    GlobalUnlock(clipboard_memory);
+
+    if (!OpenClipboard(NULL)) {
+        GlobalFree(clipboard_memory);
+        return;
+    }
+
+    EmptyClipboard();
+    if (SetClipboardData(CF_UNICODETEXT, clipboard_memory) == NULL) {
+        GlobalFree(clipboard_memory);
+    }
+    CloseClipboard();
+}
+
+static void poe_window_clipboard_paste(
+    nk_handle user_data,
+    struct nk_text_edit *edit)
+{
+    HANDLE clipboard_data;
+    const wchar_t *wide_text;
+    char *utf8_text;
+    int wide_length;
+    int utf8_length;
+
+    (void)user_data;
+
+    if (edit == NULL || !OpenClipboard(NULL)) {
+        return;
+    }
+
+    clipboard_data = GetClipboardData(CF_UNICODETEXT);
+    if (clipboard_data == NULL) {
+        CloseClipboard();
+        return;
+    }
+
+    wide_text = (const wchar_t *)GlobalLock(clipboard_data);
+    if (wide_text == NULL) {
+        CloseClipboard();
+        return;
+    }
+
+    wide_length = (int)wcslen(wide_text);
+    utf8_length = WideCharToMultiByte(
+        CP_UTF8,
+        WC_ERR_INVALID_CHARS,
+        wide_text,
+        wide_length,
+        NULL,
+        0,
+        NULL,
+        NULL);
+    if (utf8_length > 0) {
+        utf8_text = (char *)HeapAlloc(
+            GetProcessHeap(),
+            0,
+            (SIZE_T)utf8_length);
+        if (utf8_text != NULL) {
+            if (WideCharToMultiByte(
+                    CP_UTF8,
+                    WC_ERR_INVALID_CHARS,
+                    wide_text,
+                    wide_length,
+                    utf8_text,
+                    utf8_length,
+                    NULL,
+                    NULL) == utf8_length) {
+                (void)nk_textedit_paste(edit, utf8_text, utf8_length);
+            }
+            HeapFree(GetProcessHeap(), 0, utf8_text);
+        }
+    }
+
+    GlobalUnlock(clipboard_data);
+    CloseClipboard();
+}
+
+void poe_window_configure_clipboard(struct nk_context *context)
+{
+    if (context == NULL) {
+        return;
+    }
+
+    context->clip.userdata = nk_handle_ptr(NULL);
+    context->clip.copy = poe_window_clipboard_copy;
+    context->clip.paste = poe_window_clipboard_paste;
+}
 
 #define POE_WINDOW_CLASS_NAME L"FirefogPoe2PriceCheckerWindow"
 
