@@ -23,9 +23,13 @@
 - [x] Language preference, dark/light theme and UI scale settings.
 - [x] Tray/window behavior settings and clear-history confirmation preference.
 - [x] Ctrl+1..4 page shortcuts and Nuklear Tab keyboard focus navigation.
+- [x] Split Settings into dedicated General, Appearance, Window, Overlay, Hotkeys, Data and Diagnostics sections (runtime controls remain tracked below).
 - [x] Dark/light palettes and DPI-specific Segoe UI fonts.
 - [x] Per-monitor-v2 DPI awareness and DPI-scaled layout metrics.
-- [ ] Settings navigation with dedicated General, Appearance, Overlay, Hotkeys, Game, Data and Diagnostics subpages.
+- [x] Settings navigation with dedicated General, Appearance, Window, Overlay, Hotkeys, Data and Diagnostics subpages.
+- [ ] Persisted Overlay position, opacity, interaction mode and per-element visibility controls (requires overlay window/runtime).
+- [ ] Editable global hotkeys, modifier capture, registration lifecycle and conflict detection.
+- [ ] Diagnostics file logging, severity filtering, error viewer and log retention.
 - [ ] Configurable global hotkeys and shortcut conflict detection.
 - [ ] Localization resources and translated UI strings.
 - [ ] Item detail view and richer search filters.
