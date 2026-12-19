@@ -40,7 +40,11 @@ static void poe_ui_apply_theme(struct nk_context *context, PoeTheme theme)
     struct nk_color text = theme == POE_THEME_LIGHT ? nk_rgb(34, 38, 44) : POE_COLOR_TEXT;
     struct nk_color secondary = theme == POE_THEME_LIGHT ? nk_rgb(83, 91, 102) : POE_COLOR_SECONDARY;
     struct nk_color muted = theme == POE_THEME_LIGHT ? nk_rgb(112, 120, 130) : POE_COLOR_MUTED;
-    memcpy(colors, nk_default_color_style, sizeof(colors));
+    int color_index;
+
+    /* Nuklear 4.13.4 does not expose nk_default_color_style as public API. */
+    for (color_index = 0; color_index < NK_COLOR_COUNT; ++color_index)
+        colors[color_index] = nk_rgb(40, 43, 49);
     colors[NK_COLOR_TEXT] = text;
     colors[NK_COLOR_WINDOW] = window;
     colors[NK_COLOR_HEADER] = panel;

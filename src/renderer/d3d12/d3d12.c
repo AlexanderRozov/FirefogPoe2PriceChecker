@@ -129,7 +129,11 @@ static int poe_d3d12_create_back_buffers(PoeD3D12State *state)
     D3D12_CPU_DESCRIPTOR_HANDLE handle;
     UINT index;
 
-    handle = ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(state->rtv_heap);
+    /*
+     * On Win32 the C ABI writes the handle through an out-parameter and
+     * returns that pointer. The COBJMACROS helper therefore takes two arguments.
+     */
+    ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(state->rtv_heap, &handle);
 
     for (index = 0; index < POE_D3D12_FRAME_COUNT; ++index) {
         if (FAILED(IDXGISwapChain_GetBuffer(
@@ -297,7 +301,7 @@ static int poe_d3d12_present(void *opaque_state)
     barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
     ID3D12GraphicsCommandList_ResourceBarrier(state->command_list, 1, &barrier);
 
-    rtv_handle = ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(state->rtv_heap);
+    ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(state->rtv_heap, &rtv_handle);
     rtv_handle.ptr += (SIZE_T)state->frame_index * state->rtv_descriptor_size;
 
     viewport.TopLeftX = 0.0f;

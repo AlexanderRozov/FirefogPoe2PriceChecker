@@ -1,13 +1,20 @@
 #define WIN32_LEAN_AND_MEAN
 #define COBJMACROS
 #include <d3d12.h>
+#include <assert.h>
+/*
+ * NK_ASSERT is defined only inside NK_IMPLEMENTATION. This file includes the
+ * Nuklear header without the implementation, so provide the same default.
+ */
+#ifndef NK_ASSERT
+#define NK_ASSERT(expr) assert(expr)
+#endif
 #include <nuklear.h>
 #include <stdlib.h>
 #include <stddef.h>
 #include <string.h>
 #include <float.h>
 #include <limits.h>
-#include <assert.h>
 
 #include "renderer/d3d12/nuklear_d3d12_backend.h"
 #include "nuklear_d3d12_vertex_shader.h"
@@ -744,8 +751,17 @@ nk_d3d12_init(ID3D12Device *device, int width, int height, unsigned int max_vert
             nk_d3d12_shutdown();
             return NULL;
         }
-        ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(d3d12.desc_heap[frame_index], &d3d12.cpu_descriptor_handle[frame_index]);
-        ID3D12DescriptorHeap_GetGPUDescriptorHandleForHeapStart(d3d12.desc_heap[frame_index], &d3d12.gpu_descriptor_handle[frame_index]);
+        /*
+         * The Windows SDK C interface exposes these structure-returning
+         * methods through output parameters. Calling the vtable directly
+         * avoids incompatible COBJMACROS definitions across SDK headers.
+         */
+        d3d12.desc_heap[frame_index]->lpVtbl->GetCPUDescriptorHandleForHeapStart(
+            d3d12.desc_heap[frame_index],
+            &d3d12.cpu_descriptor_handle[frame_index]);
+        d3d12.desc_heap[frame_index]->lpVtbl->GetGPUDescriptorHandleForHeapStart(
+            d3d12.desc_heap[frame_index],
+            &d3d12.gpu_descriptor_handle[frame_index]);
         d3d12.gpu_vertex_buffer_address[frame_index] = ID3D12Resource_GetGPUVirtualAddress(d3d12.vertex_buffer[frame_index]);
         d3d12.gpu_index_buffer_address[frame_index] = ID3D12Resource_GetGPUVirtualAddress(d3d12.index_buffer[frame_index]);
         cbv.BufferLocation = ID3D12Resource_GetGPUVirtualAddress(d3d12.const_buffer[frame_index]);
