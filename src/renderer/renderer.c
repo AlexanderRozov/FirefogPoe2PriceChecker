@@ -1,11 +1,30 @@
 #include "renderer/renderer_internal.h"
+
 #include <stdlib.h>
+
+#include "platform/windows/window.h"
 
 #ifdef POE_HAS_D3D12
 int poe_d3d12_create(PoeRenderer *renderer, PoeWindow *window);
 #endif
 
-int poe_renderer_create(PoeRenderer **out_renderer, PoeRendererBackend backend, PoeWindow *window)
+static int poe_renderer_create_d3d12(
+    PoeRenderer *renderer,
+    PoeWindow *window)
+{
+#ifdef POE_HAS_D3D12
+    return poe_d3d12_create(renderer, window);
+#else
+    (void)renderer;
+    (void)window;
+    return 0;
+#endif
+}
+
+int poe_renderer_create(
+    PoeRenderer **out_renderer,
+    PoeRendererBackend backend,
+    PoeWindow *window)
 {
     PoeRenderer *renderer;
 
@@ -15,7 +34,8 @@ int poe_renderer_create(PoeRenderer **out_renderer, PoeRendererBackend backend, 
 
     *out_renderer = NULL;
 
-    if (backend == POE_BACKEND_VULKAN) {
+    if (backend != POE_BACKEND_AUTO &&
+        backend != POE_BACKEND_D3D12) {
         return 0;
     }
 
@@ -24,17 +44,13 @@ int poe_renderer_create(PoeRenderer **out_renderer, PoeRendererBackend backend, 
         return 0;
     }
 
-    if (backend == POE_BACKEND_AUTO || backend == POE_BACKEND_D3D12) {
-#ifdef POE_HAS_D3D12
-        if (poe_d3d12_create(renderer, window)) {
-            *out_renderer = renderer;
-            return 1;
-        }
-#endif
+    if (!poe_renderer_create_d3d12(renderer, window)) {
+        free(renderer);
+        return 0;
     }
 
-    free(renderer);
-    return 0;
+    *out_renderer = renderer;
+    return 1;
 }
 
 int poe_renderer_present(PoeRenderer *renderer)
