@@ -41,6 +41,13 @@ static LRESULT CALLBACK poe_window_proc(
     }
 
     switch (message) {
+    case WM_GETMINMAXINFO: {
+        MINMAXINFO *size_info = (MINMAXINFO *)lparam;
+        size_info->ptMinTrackSize.x = 720;
+        size_info->ptMinTrackSize.y = 560;
+        return 0;
+    }
+
     case WM_CREATE:
         if (!poe_price_check_view_create(&window->price_check_view, hwnd)) {
             return -1;
