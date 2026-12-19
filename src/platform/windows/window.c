@@ -145,6 +145,7 @@ int poe_window_read_clipboard_utf8(
     const wchar_t *wide_text;
     int wide_length;
     int utf8_length;
+    int converted_length;
     int succeeded = 0;
 
     (void)user_data;
@@ -172,13 +173,27 @@ int poe_window_read_clipboard_utf8(
         WC_ERR_INVALID_CHARS,
         wide_text,
         wide_length,
-        destination,
-        (int)(capacity - 1),
+        NULL,
+        0,
         NULL,
         NULL);
-    if (utf8_length > 0) {
-        destination[utf8_length] = '\0';
-        succeeded = 1;
+
+    if (utf8_length > 0 && (size_t)utf8_length < capacity) {
+        converted_length = WideCharToMultiByte(
+            CP_UTF8,
+            WC_ERR_INVALID_CHARS,
+            wide_text,
+            wide_length,
+            destination,
+            utf8_length,
+            NULL,
+            NULL);
+        if (converted_length == utf8_length) {
+            destination[utf8_length] = '\0';
+            succeeded = 1;
+        } else {
+            destination[0] = '\0';
+        }
     }
 
     GlobalUnlock(clipboard_data);
