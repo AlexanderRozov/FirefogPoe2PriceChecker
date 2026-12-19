@@ -201,6 +201,10 @@ static LRESULT CALLBACK poe_window_proc(HWND hwnd, UINT message, WPARAM wparam, 
             PostMessageW(hwnd, POE_WINDOW_MESSAGE_OPEN_SETTINGS, 0, 0);
             return 0;
         }
+        if (wparam == POE_WINDOW_HOTKEY_ID_BASE + POE_HOTKEY_TOGGLE_OVERLAY) {
+            window->overlay_toggle_requested = 1;
+            return 0;
+        }
         break;
     case WM_COMMAND:
         switch (LOWORD(wparam)) {
@@ -420,6 +424,15 @@ void poe_window_apply_settings(PoeWindow *window, const PoeAppConfig *config)
 int poe_window_hotkeys_have_errors(const PoeWindow *window)
 {
     return window != NULL && window->hotkey_registration_errors != 0;
+}
+
+int poe_window_take_overlay_toggle_request(PoeWindow *window)
+{
+    int requested;
+    if (window == NULL) return 0;
+    requested = window->overlay_toggle_requested;
+    window->overlay_toggle_requested = 0;
+    return requested;
 }
 
 float poe_window_get_scale(const PoeWindow *window)
