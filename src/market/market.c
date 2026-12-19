@@ -36,8 +36,8 @@ int poe_league_catalog_validate(const PoeLeagueCatalog *catalog)
 const PoeLeague *poe_league_find(const PoeLeagueCatalog *catalog, const char *league_id)
 {
     size_t index;
-    if (catalog == NULL || !poe_market_text_is_valid(league_id, POE_LEAGUE_ID_CAPACITY, 0) ||
-        catalog->count > POE_LEAGUE_CATALOG_CAPACITY) return NULL;
+    if (!poe_league_catalog_validate(catalog) ||
+        !poe_market_text_is_valid(league_id, POE_LEAGUE_ID_CAPACITY, 0)) return NULL;
     for (index = 0; index < catalog->count; ++index)
         if (strcmp(catalog->entries[index].id, league_id) == 0)
             return &catalog->entries[index];
