@@ -10,6 +10,10 @@ typedef int (*PoeWindowEventHandler)(
     WPARAM wparam,
     LPARAM lparam);
 
+struct nk_context;
+
+void poe_window_configure_clipboard(struct nk_context *context);
+
 typedef struct PoeWindow {
     HWND hwnd;
     int closing;
