@@ -87,6 +87,26 @@ int poe_settings_load(PoeAppConfig *config)
     loaded.close_to_tray = GetPrivateProfileIntW(L"Window", L"CloseToTray", loaded.close_to_tray, file_path) != 0;
     loaded.always_on_top = GetPrivateProfileIntW(L"Window", L"AlwaysOnTop", loaded.always_on_top, file_path) != 0;
     loaded.confirm_clear_history = GetPrivateProfileIntW(L"Behavior", L"ConfirmClearHistory", loaded.confirm_clear_history, file_path) != 0;
+    {
+        static const wchar_t *enabled_keys[POE_HOTKEY_ACTION_COUNT] = {
+            L"ToggleWindowEnabled", L"OpenSettingsEnabled"
+        };
+        static const wchar_t *key_keys[POE_HOTKEY_ACTION_COUNT] = {
+            L"ToggleWindowKey", L"OpenSettingsKey"
+        };
+        static const wchar_t *modifier_keys[POE_HOTKEY_ACTION_COUNT] = {
+            L"ToggleWindowModifiers", L"OpenSettingsModifiers"
+        };
+        unsigned int index;
+        for (index = 0; index < POE_HOTKEY_ACTION_COUNT; ++index) {
+            loaded.hotkeys[index].enabled = GetPrivateProfileIntW(L"Hotkeys", enabled_keys[index],
+                loaded.hotkeys[index].enabled, file_path) != 0;
+            loaded.hotkeys[index].virtual_key = (unsigned int)GetPrivateProfileIntW(L"Hotkeys",
+                key_keys[index], (int)loaded.hotkeys[index].virtual_key, file_path);
+            loaded.hotkeys[index].modifiers = (unsigned int)GetPrivateProfileIntW(L"Hotkeys",
+                modifier_keys[index], (int)loaded.hotkeys[index].modifiers, file_path);
+        }
+    }
 
     if (!poe_config_is_valid(&loaded)) return 0;
     *config = loaded;
@@ -122,7 +142,28 @@ int poe_settings_save(const PoeAppConfig *config)
     (void)swprintf(value, value_capacity, L"%d", config->always_on_top);
     if (!WritePrivateProfileStringW(L"Window", L"AlwaysOnTop", value, file_path)) return 0;
     (void)swprintf(value, value_capacity, L"%d", config->confirm_clear_history);
-    return WritePrivateProfileStringW(L"Behavior", L"ConfirmClearHistory", value, file_path) != 0;
+    if (!WritePrivateProfileStringW(L"Behavior", L"ConfirmClearHistory", value, file_path)) return 0;
+    {
+        static const wchar_t *enabled_keys[POE_HOTKEY_ACTION_COUNT] = {
+            L"ToggleWindowEnabled", L"OpenSettingsEnabled"
+        };
+        static const wchar_t *key_keys[POE_HOTKEY_ACTION_COUNT] = {
+            L"ToggleWindowKey", L"OpenSettingsKey"
+        };
+        static const wchar_t *modifier_keys[POE_HOTKEY_ACTION_COUNT] = {
+            L"ToggleWindowModifiers", L"OpenSettingsModifiers"
+        };
+        unsigned int index;
+        for (index = 0; index < POE_HOTKEY_ACTION_COUNT; ++index) {
+            (void)swprintf(value, value_capacity, L"%d", config->hotkeys[index].enabled);
+            if (!WritePrivateProfileStringW(L"Hotkeys", enabled_keys[index], value, file_path)) return 0;
+            (void)swprintf(value, value_capacity, L"%u", config->hotkeys[index].virtual_key);
+            if (!WritePrivateProfileStringW(L"Hotkeys", key_keys[index], value, file_path)) return 0;
+            (void)swprintf(value, value_capacity, L"%u", config->hotkeys[index].modifiers);
+            if (!WritePrivateProfileStringW(L"Hotkeys", modifier_keys[index], value, file_path)) return 0;
+        }
+    }
+    return 1;
 }
 
 int poe_history_load(PoeHistoryLoadItemCallback callback, void *user_data, size_t *loaded_count)
