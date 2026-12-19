@@ -184,9 +184,11 @@ static void poe_ui_build_league_selector(PoePriceCheckView *view)
         nk_combo_end(view->context);
     }
     nk_layout_row_end(view->context);
-    nk_layout_row_dynamic(view->context, poe_ui_px(view, 28.0f), 1);
-    if (nk_button_label(view->context, "Refresh league list"))
-        application->league_refresh_requested = 1;
+    if (application->league_catalog_state != 0) {
+        nk_layout_row_dynamic(view->context, poe_ui_px(view, 28.0f), 1);
+        if (nk_button_label(view->context, "Refresh league list"))
+            application->league_refresh_requested = 1;
+    }
     if (selected_index == 0 && strcmp(catalog->entries[0].id,
             application->settings.selected_league_id) != 0) {
         nk_layout_row_dynamic(view->context, poe_ui_px(view, 20.0f), 1);
