@@ -538,7 +538,7 @@ int poe_d3d12_create(PoeRenderer *renderer, PoeWindow *window)
             }
             if (state->dpi_fonts[0] == NULL) {
                 struct nk_font *fallback = nk_font_atlas_add_default(font_atlas, 16.0f, NULL);
-                for (font_index = 0; font_index < 5; ++font_index)
+                for (font_index = 0; font_index < 10; ++font_index)
                     state->dpi_fonts[font_index] = fallback;
             } else {
                 font_atlas->default_font = state->dpi_fonts[0];
